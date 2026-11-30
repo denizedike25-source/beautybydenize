@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="lv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rezervācija — Beauty by Denize</title>
+<meta name="description" content="Rezervē vizīti pie Denizes tiešsaistē.">
+<meta property="og:title" content="Rezervācija — Beauty by Denize">
+<meta property="og:image" content="assets/img/denize.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&amp;family=Jost:wght@300;400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#2A1910}
+a{color:#F6E9E4}a:hover{color:#D6B98C}
+.cap{font-family:Jost,sans-serif;text-transform:uppercase;letter-spacing:.28em;font-size:12px;font-weight:500}
+.disp{font-family:'Cormorant Garamond',serif;font-weight:400;text-transform:uppercase;letter-spacing:.1em;margin:0;line-height:1.1}
+.opt{width:100%;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 22px;font:inherit;text-align:left;cursor:pointer;border-radius:4px;min-height:44px}
+.day{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px;font:inherit;cursor:pointer;border-radius:4px;min-width:64px}
+.tm{min-height:52px;padding:4px 10px;line-height:1.2;font:inherit;font-size:15px;cursor:pointer;border-radius:4px}
+.fld{min-height:48px;border:1px solid rgba(214,185,140,.35);background:#2A1910;padding:0 14px;font:inherit;color:#F6E9E4;box-sizing:border-box;width:100%}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 30px;text-decoration:none;font-family:Jost,sans-serif;text-transform:uppercase;letter-spacing:.22em;font-size:12px;font-weight:500;cursor:pointer;border-radius:0}
+.dd{position:relative}
+.ddm{visibility:hidden;opacity:0;transform:translate(-50%,6px);transition:opacity .15s,transform .15s,visibility .15s}
+.dd:hover .ddm,.dd:focus-within .ddm{visibility:visible;opacity:1;transform:translate(-50%,0)}
+.ddm a:hover{background:#F6F0EA}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<noscript><p style="font-family: sans-serif; padding: 24px">Lai skatītu šo lapu, lūdzu, ieslēdz JavaScript.</p></noscript>
+
+<template id="dc-page">
+<div style="font-family: Jost, sans-serif; color: #F6E9E4; background: #2A1910; font-weight: 300">
+<template data-import name="Header" active="Rezervacija" hint-size="100%,96px"></template>
+
+<section style="position: relative; overflow: hidden; padding: 104px 6vw 64px; margin-bottom: 32px">
+<img src="/_blob/79f24a418d62ab44a6d1614a3c9cefa2" alt="" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 55%">
+<div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(30,18,11,.72)"></div>
+<div style="position: relative; max-width: 1240px; margin: 0 auto; text-align: left; display: flex; flex-direction: column; align-items: flex-start; gap: 16px">
+<span class="cap" style="color: #D6B98C">Tiešsaistes rezervācija</span>
+<h1 class="disp" style="font-size: 64px; letter-spacing: .12em">Rezervē savu laiku</h1>
+<div style="display: flex; flex-wrap: wrap; gap: 10px 28px; justify-content: flex-start; margin-top: 12px">
+<template data-for list="{{ steps }}" as="s" hint-placeholder-count="4">
+<template data-if value="{{ s.on }}" hint-placeholder-val="{{ false }}"><span class="cap" style="font-size: 11px; color: #F6E9E4; border-bottom: 1px solid #D6B98C; padding-bottom: 6px">{{ s.label }}</span></template>
+<template data-if value="{{ s.off }}" hint-placeholder-val="{{ true }}"><span class="cap" style="font-size: 11px; color: #D6B98C; padding-bottom: 7px">{{ s.label }}</span></template>
+</template>
+</div>
+</div>
+</section>
+
+<section style="padding: 24px 6vw 96px">
+<div style="max-width: 1240px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-start">
+
+<div style="flex: 999 1 560px; min-width: 0; background: #3B2418; border-radius: 4px; padding: 40px; box-sizing: border-box">
+
+<template data-if value="{{ s1 }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 28px">
+<h2 class="disp" style="font-size: 32px">1. Izvēlies pakalpojumu</h2>
+<template data-for list="{{ groups }}" as="g" hint-placeholder-count="3">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span class="cap" style="font-size: 10px; color: #D6B98C">{{ g.name }}</span>
+<template data-for list="{{ g.items }}" as="it" hint-placeholder-count="3">
+<template data-if value="{{ it.on }}" hint-placeholder-val="{{ false }}"><button type="button" class="opt" onClick="{{ it.pick }}" style="background: #D6B98C; color: #2A1910; border: 1px solid #D6B98C"><span><span class="disp" style="font-size: 21px; display: block">{{ it.name }}</span><span style="font-size: 13px; opacity: .8">{{ it.dur }}</span></span><span class="disp" style="font-size: 24px">{{ it.price }}</span></button></template>
+<template data-if value="{{ it.off }}" hint-placeholder-val="{{ true }}"><button type="button" class="opt" onClick="{{ it.pick }}" style="background: transparent; color: #F6E9E4; border: 1px solid rgba(214,185,140,.35)"><span><span class="disp" style="font-size: 21px; display: block">{{ it.name }}</span><span style="font-size: 13px; color: #D6B98C">{{ it.dur }}</span></span><span class="disp" style="font-size: 24px">{{ it.price }}</span></button></template>
+</template>
+</div>
+</template>
+<template data-if value="{{ isBridal }}" hint-placeholder-val="{{ false }}">
+<div style="background: #2A1910; border-radius: 4px; padding: 20px 22px; display: flex; flex-direction: column; gap: 10px; font-size: 14px; line-height: 1.65; color: #E6D3C8">
+<img src="/_blob/3d102fb66ccfe9ccd75800a7c008b60a" alt="Līgava baltajā rīta halātā ar gredzenu" style="width: 100%; height: 220px; object-fit: cover; object-position: center 32%; border-radius: 4px; display: block">
+<strong style="font-weight: 500; color: #F6E9E4">Kas ietilpst 70 €?</strong>
+<div><strong style="font-weight: 500; color: #F6E9E4">1. Iepazīšanās</strong> — mierīgā gaisotnē izrunājam visas kāzu grima detaļas.</div>
+<div><strong style="font-weight: 500; color: #F6E9E4">2. Izmēģinājuma grims</strong> — redzi savu vēlmju rezultātu, grima noturību un to, kā kosmētika draudzējas ar Tavu ādu.</div>
+<div><strong style="font-weight: 500; color: #F6E9E4">3. Kāzu rīts</strong> — 90 minūtes tikai Tev, bez steigas, lai diena sākas mierīgi un skaisti.</div>
+</div>
+</template>
+</div>
+</template>
+
+<template data-if value="{{ s2 }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 28px">
+<h2 class="disp" style="font-size: 32px">2. Izvēlies datumu un laiku</h2>
+<div style="display: flex; flex-direction: column; gap: 14px; max-width: 560px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<template data-if value="{{ canPrev }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ prevMo }}" aria-label="Iepriekšējais mēnesis" style="width: 44px; height: 44px; border-radius: 50%; border: 1px solid #D6B98C; background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D6B98C" stroke-width="1.5"><path d="M15 5l-7 7 7 7"></path></svg></button></template>
+<template data-if value="{{ noPrev }}" hint-placeholder-val="{{ true }}"><span style="width: 44px; height: 44px"></span></template>
+<label style="display: flex; align-items: center; gap: 8px"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Mēnesis</span><select value="{{ mo }}" onChange="{{ setMo }}" style="min-height: 44px; border: 1px solid rgba(214,185,140,.35); background: #2A1910; padding: 0 14px; font-family: 'Cormorant Garamond', serif; font-size: 22px; color: #F6E9E4; text-transform: capitalize"><template data-for list="{{ monthOpts }}" as="o" hint-placeholder-count="6"><option value="{{ o.v }}">{{ o.label }}</option></template></select></label>
+<template data-if value="{{ canNext }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ nextMo }}" aria-label="Nākamais mēnesis" style="width: 44px; height: 44px; border-radius: 50%; border: 1px solid #D6B98C; background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D6B98C" stroke-width="1.5"><path d="M9 5l7 7-7 7"></path></svg></button></template>
+<template data-if value="{{ noNext }}" hint-placeholder-val="{{ false }}"><span style="width: 44px; height: 44px"></span></template>
+</div>
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; text-align: center">
+<template data-for list="{{ wdHead }}" as="w" hint-placeholder-count="7"><span class="cap" style="font-size: 10px; letter-spacing: .14em; color: #D6B98C; padding: 6px 0">{{ w }}</span></template>
+<template data-for list="{{ cells }}" as="c" hint-placeholder-count="30">
+<template data-if value="{{ c.blank }}" hint-placeholder-val="{{ false }}"><span></span></template>
+<template data-if value="{{ c.dis }}" hint-placeholder-val="{{ false }}"><span style="min-height: 44px; display: flex; align-items: center; justify-content: center; font-size: 15px; color: #6E5546">{{ c.n }}</span></template>
+<template data-if value="{{ c.on }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ c.pick }}" style="min-height: 44px; border-radius: 50%; aspect-ratio: 1; border: 0; background: #D6B98C; color: #2A1910; font: inherit; font-size: 15px; cursor: pointer">{{ c.n }}</button></template>
+<template data-if value="{{ c.off }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ c.pick }}" style="min-height: 44px; border-radius: 50%; aspect-ratio: 1; border: 1px solid rgba(214,185,140,.35); background: transparent; color: #F6E9E4; font: inherit; font-size: 15px; cursor: pointer">{{ c.n }}</button></template>
+</template>
+</div>
+</div>
+<template data-if value="{{ noDay }}" hint-placeholder-val="{{ true }}"><p style="margin: 0; font-size: 15px; color: #D6B98C">Izvēlies dienu, lai redzētu brīvos laikus.</p></template>
+<template data-for list="{{ timeGroups }}" as="g" hint-placeholder-count="3">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span class="cap" style="font-size: 10px; color: #D6B98C">{{ g.label }}</span>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px">
+<template data-for list="{{ g.times }}" as="t" hint-placeholder-count="6">
+<template data-if value="{{ t.on }}" hint-placeholder-val="{{ false }}"><button type="button" class="tm" onClick="{{ t.pick }}" style="background: #D6B98C; color: #2A1910; border: 1px solid #D6B98C">{{ t.label }}<template data-if value="{{ t.extra }}" hint-placeholder-val="{{ false }}"><span style="display: block; font-size: 11px; opacity: .8">+15 €</span></template></button></template>
+<template data-if value="{{ t.off }}" hint-placeholder-val="{{ true }}"><button type="button" class="tm" onClick="{{ t.pick }}" style="background: transparent; color: #F6E9E4; border: 1px solid rgba(214,185,140,.35)">{{ t.label }}<template data-if value="{{ t.extra }}" hint-placeholder-val="{{ false }}"><span style="display: block; font-size: 11px; color: #D6B98C">+15 €</span></template></button></template>
+<template data-if value="{{ t.taken }}" hint-placeholder-val="{{ false }}"><button type="button" class="tm" disabled style="background: transparent; color: #7A6152; border: 1px dashed rgba(214,185,140,.35); text-decoration: line-through; cursor: not-allowed">{{ t.label }}</button></template>
+</template>
+</div>
+</div>
+</template>
+<template data-if value="{{ showPlace }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 10px; border-top: 1px solid rgba(214,185,140,.35); padding-top: 24px">
+<span class="cap" style="font-size: 10px; color: #D6B98C">Kur notiks vizīte?</span>
+<template data-for list="{{ places }}" as="pl" hint-placeholder-count="2">
+<template data-if value="{{ pl.on }}" hint-placeholder-val="{{ false }}"><button type="button" class="opt" onClick="{{ pl.pick }}" style="background: #D6B98C; color: #2A1910; border: 1px solid #D6B98C"><span><span class="disp" style="font-size: 21px; display: block">{{ pl.name }}</span><span style="font-size: 13px; opacity: .8">{{ pl.sub }}</span></span><span class="disp" style="font-size: 22px">{{ pl.price }}</span></button></template>
+<template data-if value="{{ pl.locked }}" hint-placeholder-val="{{ false }}"><button type="button" class="opt" disabled style="background: transparent; color: #8C7565; border: 1px dashed rgba(214,185,140,.35); cursor: not-allowed"><span><span class="disp" style="font-size: 21px; display: block">{{ pl.name }}</span><span style="font-size: 13px">Laminēšana un sejas procedūras notiek tikai studijā</span></span><span class="disp" style="font-size: 22px">—</span></button></template>
+<template data-if value="{{ pl.off }}" hint-placeholder-val="{{ true }}"><button type="button" class="opt" onClick="{{ pl.pick }}" style="background: transparent; color: #F6E9E4; border: 1px solid rgba(214,185,140,.35)"><span><span class="disp" style="font-size: 21px; display: block">{{ pl.name }}</span><span style="font-size: 13px; color: #D6B98C">{{ pl.sub }}</span></span><span class="disp" style="font-size: 22px">{{ pl.price }}</span></button></template>
+</template>
+<template data-if value="{{ visit }}" hint-placeholder-val="{{ false }}">
+<div style="background: #2A1910; border-radius: 4px; padding: 20px 22px; display: flex; flex-direction: column; gap: 12px; font-size: 14px; line-height: 1.65; color: #E6D3C8">
+<div><strong style="font-weight: 500; color: #F6E9E4">Par ko ir 30 €?</strong> Uz pasākumu vedu līdzi visu savu studiju — vairāk nekā 30 priekšmetu: kosmētiku, otas, apgaismojumu, krēslu un pārējo aprīkojumu. Tas viss jāsapako, jāiekrāmē, jāpārved, jāiznes un jāuzstāda, un ceļā kaut kas var arī saplīst.</div>
+<div><strong style="font-weight: 500; color: #F6E9E4">Kas ietilpst 0,40 €/km?</strong> Tā nav tikai degviela. Laiks, ko pavadu ceļā, ir laiks, kurā studijā varētu apkalpot citu klienti — tāpēc ceļa izdevumos ietilpst arī mans laiks.</div>
+</div>
+</template>
+</div>
+</template>
+</div>
+</template>
+
+<template data-if value="{{ s3 }}" hint-placeholder-val="{{ false }}">
+<form style="display: flex; flex-direction: column; gap: 18px">
+<h2 class="disp" style="font-size: 32px; margin-bottom: 8px">3. Tavi dati</h2>
+<label style="display: flex; flex-direction: column; gap: 8px"><span class="cap" style="font-size: 10px">Vārds, uzvārds</span><input class="fld" type="text" value="{{ name }}" onInput="{{ setName }}" onChange="{{ setName }}"></label>
+<label style="display: flex; flex-direction: column; gap: 8px"><span class="cap" style="font-size: 10px">Tālrunis</span><input class="fld" type="tel" value="{{ phone }}" onInput="{{ setPhone }}" onChange="{{ setPhone }}"></label>
+<template data-if value="{{ visit }}" hint-placeholder-val="{{ false }}"><label style="display: flex; flex-direction: column; gap: 8px"><span class="cap" style="font-size: 10px">Adrese, kur atbraukt</span><input class="fld" type="text" value="{{ addr }}" onInput="{{ setAddr }}" onChange="{{ setAddr }}"></label><span style="font-size: 13px; color: #D6B98C; margin-top: -8px">Attālumu no Raudas ielas 4 un ceļa izdevumus turp un atpakaļ (0,40 €/km) sistēma aprēķina automātiski pēc adreses.</span></template>
+<label style="display: flex; flex-direction: column; gap: 8px"><span class="cap" style="font-size: 10px">Komentārs (piem., ādas īpatnības, vēlmes)</span><textarea class="fld" rows="3" style="padding: 12px 14px; resize: vertical"></textarea></label>
+<label style="display: flex; gap: 12px; align-items: flex-start; font-size: 14px; line-height: 1.5"><input type="checkbox" style="width: 20px; height: 20px; margin: 0; accent-color: #D6B98C"><span>Piekrītu, ka mani dati tiek izmantoti rezervācijas apstrādei.</span></label>
+</form>
+</template>
+
+<template data-if value="{{ s4 }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 20px; align-items: flex-start; padding: 24px 0">
+<svg aria-hidden="true" width="56" height="56" viewBox="0 0 56 56" fill="none" stroke="#D6B98C" stroke-width="1.5"><circle cx="28" cy="28" r="26"></circle><path d="M17 29l7 7 15-16"></path></svg>
+<h2 class="disp" style="font-size: 44px">Paldies, {{ firstName }}!</h2>
+<p style="margin: 0; font-size: 17px; line-height: 1.7; color: #E6D3C8">Tava rezervācija ir saņemta. Apstiprinājumu nosūtīšu īsziņā. Ja vajadzēs kaut ko mainīt, droši raksti man.</p>
+<p class="disp" style="font-size: 30px; font-style: italic; text-transform: none; letter-spacing: .02em; color: #D6B98C">Uz tikšanos, Denize</p>
+<button type="button" class="btn" onClick="{{ restart }}" style="border: 1px solid #D6B98C; background: transparent; color: #D6B98C">Jauna rezervācija</button>
+</div>
+</template>
+
+<template data-if value="{{ nav }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 32px; padding-top: 24px; border-top: 1px solid rgba(214,185,140,.35)">
+<template data-if value="{{ canBack }}" hint-placeholder-val="{{ false }}"><button type="button" class="btn" onClick="{{ back }}" style="border: 1px solid #D6B98C; background: transparent; color: #D6B98C">Atpakaļ</button></template>
+<template data-if value="{{ noBack }}" hint-placeholder-val="{{ true }}"><span></span></template>
+<template data-if value="{{ ready }}" hint-placeholder-val="{{ false }}"><button type="button" class="btn" onClick="{{ next }}" style="border: 0; background: #D6B98C; color: #2A1910">{{ nextLabel }}</button></template>
+<template data-if value="{{ notReady }}" hint-placeholder-val="{{ true }}"><button type="button" class="btn" disabled style="border: 0; background: #5A3826; color: #A89383; cursor: not-allowed">{{ nextLabel }}</button></template>
+</div>
+</template>
+</div>
+
+<aside style="flex: 1 1 320px; min-width: 0; background: #1E120B; color: #F6E9E4; border: 1px solid rgba(214,185,140,.35); border-radius: 4px; padding: 32px 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px; box-shadow: none">
+<div style="display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px dashed rgba(214,185,140,.35); padding-bottom: 14px"><span class="disp" style="font-size: 22px">Tava rezervācija</span><span class="cap" style="font-size: 9px; color: #D6B98C">Beauty by Denize</span></div>
+<div style="display: flex; justify-content: space-between; gap: 16px; border-bottom: 1px dashed rgba(214,185,140,.35); padding-bottom: 14px"><div style="display: flex; flex-direction: column; gap: 4px"><span class="cap" style="font-size: 9px; color: #D6B98C">Pakalpojums</span><span style="font-size: 16px; font-weight: 400">{{ sumSvc }}</span><span style="font-size: 13px; color: #D6B98C">{{ sumDur }}</span></div></div>
+<div style="display: flex; flex-direction: column; gap: 4px; border-bottom: 1px dashed rgba(214,185,140,.35); padding-bottom: 14px"><span class="cap" style="font-size: 9px; color: #D6B98C">Datums un laiks</span><span style="font-size: 16px">{{ sumWhen }}</span></div>
+<div style="display: flex; flex-direction: column; gap: 4px; border-bottom: 1px dashed rgba(214,185,140,.35); padding-bottom: 14px"><span class="cap" style="font-size: 9px; color: #D6B98C">Vieta</span><span style="font-size: 15px">{{ sumPlace }}</span></div>
+<template data-if value="{{ visit }}" hint-placeholder-val="{{ false }}"><div style="display: flex; justify-content: space-between; font-size: 15px; color: #E6D3C8"><span>Izbraukums</span><span>+30 €</span></div><div style="display: flex; justify-content: space-between; font-size: 15px; color: #E6D3C8; margin-top: 8px"><span>{{ kmLabel }}</span><span>{{ kmCost }}</span></div></template>
+<template data-if value="{{ hasExtra }}" hint-placeholder-val="{{ false }}"><div style="display: flex; justify-content: space-between; font-size: 15px; color: #E6D3C8"><span>Piemaksa ārpus standarta laika</span><span>+15 €</span></div></template>
+<div style="display: flex; justify-content: space-between; align-items: baseline; border-top: 2px solid #D6B98C; padding-top: 16px"><span class="cap" style="font-size: 11px">Kopā</span><span class="disp" style="font-size: 34px">{{ sumPrice }}</span></div>
+<p style="margin: 0; font-size: 12px; line-height: 1.6; color: #D6B98C">Samaksa uz vietas. Piemaksu nosaka vizītes sākuma laiks. Ja nevari ierasties, lūdzu, paziņo vismaz [24 h] iepriekš.</p>
+</aside>
+
+</div>
+</section>
+
+<template data-import name="Footer" hint-size="100%,300px"></template>
+</div>
+</template>
+<script type="text/x-dc" data-name="page">
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { mo: 0, step: 1, svc: null, day: null, time: null, name: '', phone: '', place: 'studio', addr: '', km: '' }; }
+  renderVals() {
+    const st = this.state, set = (o) => this.setState(o);
+    const svcs = [
+      ['Make-up', 'Soft glam vai glamour look', '75 min', 40], ['Make-up', 'Bridal morning ritual', '90 min', 70], ['Make-up', 'Meistarklase', '3 h', 80],
+      ['Laminēšana', 'Uzacu laminēšana', '30–35 min', 35], ['Laminēšana', 'Skropstu laminēšana', '30 min', 35], ['Laminēšana', 'Skropstu & uzacu laminēšana', '60 min', 65],
+      ['Sejas procedūras', 'Sebo Balance Therapy', '75 min', 35], ['Sejas procedūras', 'Glow Energy Facial', '75 min', 40], ['Sejas procedūras', 'Triple Acid Custom Peel', '75 min', 35]
+    ];
+    const groups = ['Make-up', 'Laminēšana', 'Sejas procedūras'].map((g) => ({
+      name: g,
+      items: svcs.map((s, i) => ({ s, i })).filter((x) => x.s[0] === g).map(({ s, i }) => ({
+        name: s[1], dur: s[2], price: s[3] + '€', on: st.svc === i, off: st.svc !== i, pick: () => set({ svc: i, time: null })
+      }))
+    }));
+    const wds = ['Sv', 'P', 'O', 'T', 'C', 'Pk', 'S'];
+    const mons = ['janv.', 'febr.', 'marts', 'apr.', 'maijs', 'jūn.', 'jūl.', 'aug.', 'sept.', 'okt.', 'nov.', 'dec.'];
+    const base = new Date(); base.setHours(0, 0, 0, 0);
+    const maxD = new Date(base); maxD.setFullYear(base.getFullYear() + 2);
+    const monFull = ['janvāris', 'februāris', 'marts', 'aprīlis', 'maijs', 'jūnijs', 'jūlijs', 'augusts', 'septembris', 'oktobris', 'novembris', 'decembris'];
+    const mo = st.mo || 0;
+    const first = new Date(base.getFullYear(), base.getMonth() + mo, 1);
+    const dim = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+    const keyOf = (d) => d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+    const cells = [];
+    for (let b = 0; b < (first.getDay() + 6) % 7; b++) cells.push({ blank: true, dis: false, on: false, off: false, n: '' });
+    for (let n = 1; n <= dim; n++) {
+      const d = new Date(first.getFullYear(), first.getMonth(), n), k = keyOf(d), dis = d <= base || d > maxD;
+      cells.push({ n, blank: false, dis, on: !dis && st.day === k, off: !dis && st.day !== k, pick: () => set({ day: k, time: null }) });
+    }
+    const monthOpts = []; for (let i = 0; i <= 24; i++) { const d = new Date(base.getFullYear(), base.getMonth() + i, 1); monthOpts.push({ v: String(i), label: monFull[d.getMonth()] + ' ' + d.getFullYear() }); }
+    const dayDate = st.day === null ? null : (() => { const [y, m, dd] = st.day.split('-').map(Number); return new Date(y, m - 1, dd); })();
+    const seed = dayDate ? dayDate.getDate() + dayDate.getMonth() * 3 : 0;
+    const sv = st.svc === null ? null : svcs[st.svc];
+    const durMin = [75, 90, 180, 35, 30, 60, 75, 75, 75];
+    const dur = st.svc === null ? 60 : durMin[st.svc];
+    const fmt = (m) => String(Math.floor(m / 60)).padStart(2, '0') + ':' + (m % 60 ? '30' : '00');
+    const all = [];
+    if (st.day !== null) for (let m = 360; m + dur <= 1320; m += 30) all.push(m);
+    const isTaken = (m) => ((m / 30) * 7 + seed * 5) % 9 < 3;
+    const dSel = dayDate;
+    const nye = !!dSel && dSel.getMonth() === 11 && dSel.getDate() === 31;
+    const isExtra = (m) => (nye ? m >= 1260 : (m < 480 || m >= 1080));
+    const mk = (m) => { const t = fmt(m), tk = isTaken(m); return { label: t, extra: isExtra(m), taken: tk, on: !tk && st.time === t, off: !tk && st.time !== t, pick: () => set({ time: t }) }; };
+    const timeGroups = [['Rīts', 360, 720], ['Diena', 720, 1020], ['Vakars', 1020, 1320]]
+      .map(([label, a, b]) => ({ label, times: all.filter((m) => m >= a && m < b).map(mk) }))
+      .filter((g) => g.times.length);
+    const dd = dayDate;
+    const noVisit = [3, 4, 5, 6, 7, 8].includes(st.svc);
+    const visit = st.place === 'visit' && !noVisit;
+    // Demo: īstā lapā attālumu aprēķinās Google Maps pēc adreses (no Raudas ielas 4, Tukums).
+    const addrT = st.addr.trim();
+    const kmN = addrT.length < 4 ? 0 : 5 + (addrT.split('').reduce((a, ch) => a + ch.charCodeAt(0), 0) % 56);
+    const kmFee = visit ? Math.round(kmN * 2 * 0.4 * 100) / 100 : 0;
+    const ready = (st.step === 1 && sv !== null) || (st.step === 2 && st.time !== null) || (st.step === 3 && st.name.trim() !== '' && st.phone.trim() !== '' && (!visit || st.addr.trim() !== ''));
+    const labels = ['Pakalpojums', 'Datums un laiks', 'Tavi dati', 'Apstiprinājums'];
+    return {
+      steps: labels.map((l, i) => ({ label: (i + 1) + '. ' + l, on: st.step === i + 1, off: st.step !== i + 1 })),
+      s1: st.step === 1, s2: st.step === 2, s3: st.step === 3, s4: st.step === 4, nav: st.step < 4,
+      groups, cells, monthOpts, mo: String(mo), wdHead: ['P', 'O', 'T', 'C', 'Pk', 'S', 'Sv'],
+      setMo: (e) => set({ mo: parseInt(e.target.value, 10) }),
+      canPrev: mo > 0, noPrev: mo === 0, canNext: mo < 24, noNext: mo >= 24,
+      prevMo: () => set({ mo: Math.max(0, mo - 1) }), nextMo: () => set({ mo: Math.min(24, mo + 1) }),
+      timeGroups, noDay: st.day === null, hasTime: st.time !== null, isBridal: st.svc === 1, showPlace: st.time !== null && !noVisit,
+      name: st.name, phone: st.phone,
+      setName: (e) => set({ name: e.target.value }), setPhone: (e) => set({ phone: e.target.value }),
+      firstName: st.name.trim().split(' ')[0] || '',
+      canBack: st.step > 1, noBack: st.step === 1,
+      ready, notReady: !ready,
+      nextLabel: st.step === 3 ? 'Apstiprināt rezervāciju' : 'Tālāk',
+      next: () => ready && set({ step: st.step + 1 }), back: () => set({ step: st.step - 1 }),
+      restart: () => set({ step: 1, svc: null, day: null, time: null, name: '', phone: '', place: 'studio', addr: '', km: '' }),
+      places: [['studio', 'Pie manis', 'Raudas iela 4, Tukums', 'bez maksas'], ['visit', 'Atbraukšu pie Tevis', 'Ballītēm un pasākumiem · + ceļa izdevumi 0,40 €/km', '+30 €']].map(([k, name, sub, price]) => { const locked = k === 'visit' && noVisit; const on = !locked && (k === 'visit' ? visit : !visit); return { name, sub, price, locked, on, off: !locked && !on, pick: () => set({ place: k }) }; }),
+      visit, addr: st.addr, setAddr: (e) => set({ addr: e.target.value }),
+      km: st.km, setKm: (e) => set({ km: e.target.value }),
+      kmLabel: kmN > 0 ? ('Ceļš turp un atpakaļ: ' + kmN + ' km × 2 × 0,40 €') : 'Ceļa izdevumi (0,40 €/km)',
+      kmCost: kmN > 0 ? ('+' + kmFee.toFixed(2).replace('.', ',') + ' €') : 'pēc adreses',
+      sumPlace: visit ? ('Pie klientes' + (st.addr.trim() ? ' — ' + st.addr.trim() : '')) : 'Raudas iela 4, Tukums, LV-3101',
+      sumSvc: sv ? sv[1] : '—', sumDur: sv ? sv[2] : 'Vēl nav izvēlēts',
+      sumWhen: dd ? (wds[dd.getDay()] + ', ' + dd.getDate() + '. ' + mons[dd.getMonth()] + ' ' + dd.getFullYear() + (st.time ? ' · ' + st.time : '')) : '—',
+      hasExtra: !!sv && st.time !== null && isExtra(parseInt(st.time.slice(0, 2), 10) * 60 + parseInt(st.time.slice(3), 10)),
+      sumPrice: sv ? (sv[3] + (st.time !== null && isExtra(parseInt(st.time.slice(0, 2), 10) * 60 + parseInt(st.time.slice(3), 10)) ? 15 : 0) + (visit ? 30 + kmFee : 0)).toFixed(2).replace('.00', '').replace('.', ',') + ' €' + (visit && kmN === 0 ? ' + ceļš' : '') : '—'
+    };
+  }
+}
+</script>
+
+<template id="dc-Header">
+<header style="font-family: Jost, sans-serif; color: #2B1D16; background: #FFFFFF; box-sizing: border-box; position: relative">
+
+<template data-if value="{{ wide }}" hint-placeholder-val="{{ true }}">
+<div style="background: #2B1D16; color: #F6EEE6; text-align: center; padding: 10px 16px; font-size: 12px; letter-spacing: .12em"></div>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 5vw 14px">
+<div style="flex: 1 1 0; display: flex; gap: 18px; align-items: center; font-size: 13px">
+<a href="https://www.instagram.com/beautybydenize" aria-label="Instagram" style="color: #2B1D16; display: flex"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.5" cy="6.5" r=".8"></circle></svg></a>
+<a href="tel:+37126645508" style="color: #6B5446; text-decoration: none; white-space: nowrap">+371 26645508</a>
+</div>
+<a href="Main.dc.html" style="text-decoration: none; color: #2B1D16; display: flex; flex-direction: column; align-items: center; gap: 4px">
+<span style="font-family: 'Cormorant Garamond', serif; text-transform: uppercase; font-size: 30px; letter-spacing: .2em; line-height: 1; white-space: nowrap">Beauty by Denize</span>
+<span style="text-transform: uppercase; letter-spacing: .32em; font-size: 9px; font-weight: 500; color: #8A5A3C">Skaistumkopšanas speciāliste</span>
+</a>
+<div style="flex: 1 1 0; display: flex; justify-content: flex-end">
+<a href="Rezervacija.dc.html" style="display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 22px; background: #2B1D16; color: #FFFFFF; text-decoration: none; font-size: 13px; letter-spacing: .08em; border-radius: 999px; white-space: nowrap"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Rezervēt</a>
+</div>
+</div>
+<nav style="display: flex; justify-content: center; align-items: center; gap: 34px; padding: 10px 5vw 16px; border-bottom: 1px solid #EDE4DA; position: relative; z-index: 20">
+<a href="Main.dc.html" style="text-decoration: none; font-size: 14px; letter-spacing: .06em; padding: 10px 0; color: #2B1D16; font-weight: {{ main.fw }}; border-bottom: 2px solid {{ main.bd }}; white-space: nowrap">Sākums</a>
+<div class="dd">
+<a href="Pakalpojumi.dc.html" aria-haspopup="true" style="text-decoration: none; font-size: 14px; letter-spacing: .06em; padding: 10px 0; color: #2B1D16; font-weight: {{ svc.fw }}; border-bottom: 2px solid {{ svc.bd }}; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px">Pakalpojumi un cenas<svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 9l6 6 6-6"></path></svg></a>
+<div class="ddm" style="position: absolute; top: calc(100% + 10px); left: 50%; min-width: 230px; background: #FFFFFF; border: 1px solid #EDE4DA; box-shadow: 0 18px 40px rgba(43,29,22,.12); padding: 8px 0; display: flex; flex-direction: column">
+<a href="Pakalpojumi.dc.html" style="text-decoration: none; color: #2B1D16; font-size: 14px; letter-spacing: .04em; padding: 12px 22px; font-weight: {{ svcOnly.fw }}">Visi pakalpojumi un cenas</a>
+<a href="Ligavam.dc.html" style="text-decoration: none; color: #2B1D16; font-size: 14px; letter-spacing: .04em; padding: 12px 22px; font-weight: {{ lig.fw }}">Līgavām</a>
+<a href="Meistarklase.dc.html" style="text-decoration: none; color: #2B1D16; font-size: 14px; letter-spacing: .04em; padding: 12px 22px; font-weight: {{ mk.fw }}">Meistarklase</a>
+</div>
+</div>
+<a href="Portfolio.dc.html" style="text-decoration: none; font-size: 14px; letter-spacing: .06em; padding: 10px 0; color: #2B1D16; font-weight: {{ port.fw }}; border-bottom: 2px solid {{ port.bd }}; white-space: nowrap">Portfolio</a>
+<a href="Kontakti.dc.html" style="text-decoration: none; font-size: 14px; letter-spacing: .06em; padding: 10px 0; color: #2B1D16; font-weight: {{ kon.fw }}; border-bottom: 2px solid {{ kon.bd }}; white-space: nowrap">Kontakti</a>
+</nav>
+</template>
+
+<template data-if value="{{ narrow }}" hint-placeholder-val="{{ false }}">
+<div style="background: #2B1D16; color: #F6EEE6; text-align: center; padding: 8px 12px; font-size: 11px; letter-spacing: .12em"></div>
+<div style="display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid #EDE4DA">
+<button type="button" onClick="{{ toggle }}" aria-label="{{ menuLabel }}" style="width: 44px; height: 44px; border: 0; background: transparent; padding: 0; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #2B1D16">
+<template data-if value="{{ closed }}" hint-placeholder-val="{{ true }}"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 7h18M3 12h18M3 17h18"></path></svg></template>
+<template data-if value="{{ open }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M5 5l14 14M19 5L5 19"></path></svg></template>
+</button>
+<a href="Main.dc.html" style="text-decoration: none; color: #2B1D16; display: flex; flex-direction: column; align-items: center; gap: 3px">
+<span style="font-family: 'Cormorant Garamond', serif; text-transform: uppercase; font-size: 19px; letter-spacing: .16em; line-height: 1; white-space: nowrap">Beauty by Denize</span>
+<span style="text-transform: uppercase; letter-spacing: .26em; font-size: 7px; font-weight: 500; color: #8A5A3C; white-space: nowrap">Skaistumkopšanas speciāliste</span>
+</a>
+<a href="Rezervacija.dc.html" aria-label="Rezervēt" style="width: 44px; height: 44px; border-radius: 50%; background: #2B1D16; color: #fff; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg></a>
+</div>
+<template data-if value="{{ open }}" hint-placeholder-val="{{ false }}">
+<nav style="display: flex; flex-direction: column; padding: 8px 24px 28px; background: #fff; border-bottom: 1px solid #EDE4DA">
+<a href="Main.dc.html" style="text-decoration: none; color: #2B1D16; font-family: 'Cormorant Garamond', serif; font-size: 24px; letter-spacing: .04em; padding: 14px 0; border-bottom: 1px solid #F1EAE2; display: flex; justify-content: space-between; align-items: center">Sākums<span style="width: 6px; height: 6px; border-radius: 50%; background: {{ main.dot }}"></span></a>
+<a href="Pakalpojumi.dc.html" style="text-decoration: none; color: #2B1D16; font-family: 'Cormorant Garamond', serif; font-size: 24px; letter-spacing: .04em; padding: 14px 0 8px; display: flex; justify-content: space-between; align-items: center">Pakalpojumi un cenas<span style="width: 6px; height: 6px; border-radius: 50%; background: {{ svcOnly.dot }}"></span></a>
+<a href="Ligavam.dc.html" style="text-decoration: none; color: #6B5446; font-family: Jost, sans-serif; font-size: 16px; letter-spacing: .04em; padding: 10px 0 10px 18px; display: flex; justify-content: space-between; align-items: center; min-height: 44px; box-sizing: border-box">Līgavām<span style="width: 6px; height: 6px; border-radius: 50%; background: {{ lig.dot }}"></span></a>
+<a href="Meistarklase.dc.html" style="text-decoration: none; color: #6B5446; font-family: Jost, sans-serif; font-size: 16px; letter-spacing: .04em; padding: 10px 0 14px 18px; border-bottom: 1px solid #F1EAE2; display: flex; justify-content: space-between; align-items: center; min-height: 44px; box-sizing: border-box">Meistarklase<span style="width: 6px; height: 6px; border-radius: 50%; background: {{ mk.dot }}"></span></a>
+<a href="Portfolio.dc.html" style="text-decoration: none; color: #2B1D16; font-family: 'Cormorant Garamond', serif; font-size: 24px; letter-spacing: .04em; padding: 14px 0; border-bottom: 1px solid #F1EAE2; display: flex; justify-content: space-between; align-items: center">Portfolio<span style="width: 6px; height: 6px; border-radius: 50%; background: {{ port.dot }}"></span></a>
+<a href="Kontakti.dc.html" style="text-decoration: none; color: #2B1D16; font-family: 'Cormorant Garamond', serif; font-size: 24px; letter-spacing: .04em; padding: 14px 0; border-bottom: 1px solid #F1EAE2; display: flex; justify-content: space-between; align-items: center">Kontakti<span style="width: 6px; height: 6px; border-radius: 50%; background: {{ kon.dot }}"></span></a>
+<div style="display: flex; align-items: center; gap: 16px; padding-top: 22px; font-size: 14px; color: #6B5446">
+<a href="https://www.instagram.com/beautybydenize" aria-label="Instagram" style="color: #2B1D16; display: flex"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.5" cy="6.5" r=".8"></circle></svg></a>
+<a href="tel:+37126645508" style="color: #6B5446; text-decoration: none; white-space: nowrap">+371 26645508</a>
+</div>
+</nav>
+</template>
+</template>
+
+</header>
+</template>
+<script type="text/x-dc" data-name="Header">
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { narrow: false, open: false };
+    this.onMq = () => this.setState({ narrow: !!(this.mq && this.mq.matches) });
+  }
+  componentDidMount() {
+    try { this.mq = window.matchMedia('(max-width: 900px)'); this.onMq(); this.mq.addEventListener('change', this.onMq); } catch (e) {}
+  }
+  componentWillUnmount() {
+    try { this.mq && this.mq.removeEventListener('change', this.onMq); } catch (e) {}
+  }
+  renderVals() {
+    const a = this.props.active ?? 'Main';
+    const st = (on) => ({ fw: on ? '500' : '400', bd: on ? '#8A5A3C' : 'transparent', dot: on ? '#8A5A3C' : 'transparent' });
+    const n = this.state.narrow, o = this.state.open;
+    return {
+      main: st(a === 'Main'),
+      svc: st(a === 'Pakalpojumi' || a === 'Ligavam' || a === 'Meistarklase'),
+      svcOnly: st(a === 'Pakalpojumi'),
+      lig: st(a === 'Ligavam'),
+      mk: st(a === 'Meistarklase'),
+      port: st(a === 'Portfolio'),
+      kon: st(a === 'Kontakti'),
+      wide: !n, narrow: n, open: o, closed: !o,
+      menuLabel: o ? 'Aizvērt izvēlni' : 'Atvērt izvēlni',
+      toggle: () => this.setState({ open: !o }),
+      close: () => this.setState({ open: false })
+    };
+  }
+}
+</script>
+
+<template id="dc-Footer">
+<footer style="font-family: Jost, sans-serif; font-weight: 300; color: #2B1D16; background: #F6F0EA; box-sizing: border-box">
+<div style="display: flex; flex-wrap: wrap; gap: 40px; justify-content: space-between; padding: 52px 5vw 36px">
+<div style="flex: 1 1 260px; display: flex; flex-direction: column; gap: 12px">
+<span style="font-family: 'Cormorant Garamond', serif; text-transform: uppercase; font-size: 26px; letter-spacing: .2em; line-height: 1">Beauty by Denize</span>
+<span style="font-size: 15px; color: #6B5446; line-height: 1.6; max-width: 280px">Tavs nākamais skaistuma mirklis sākas šeit.</span>
+</div>
+<nav style="flex: 0 1 200px; display: flex; flex-direction: column; gap: 10px; font-size: 15px">
+<span style="font-weight: 500; font-size: 13px; letter-spacing: .12em; text-transform: uppercase">Pakalpojumi</span>
+<a href="Pakalpojumi.dc.html" style="color: #2B1D16; text-decoration: none">Make-up</a>
+<a href="Pakalpojumi.dc.html" style="color: #2B1D16; text-decoration: none">Laminēšana</a>
+<a href="Pakalpojumi.dc.html" style="color: #2B1D16; text-decoration: none">Sejas procedūras</a>
+<a href="Ligavam.dc.html" style="color: #2B1D16; text-decoration: none">Līgavām</a>
+<a href="Meistarklase.dc.html" style="color: #2B1D16; text-decoration: none">Meistarklase</a>
+</nav>
+<nav style="flex: 0 1 200px; display: flex; flex-direction: column; gap: 10px; font-size: 15px">
+<span style="font-weight: 500; font-size: 13px; letter-spacing: .12em; text-transform: uppercase">Informācija</span>
+<a href="Portfolio.dc.html" style="color: #2B1D16; text-decoration: none">Portfolio</a>
+<a href="Rezervacija.dc.html" style="color: #8A5A3C; text-decoration: none; font-weight: 400">Rezervēt laiku</a>
+</nav>
+<div id="kontakti" style="flex: 0 1 260px; display: flex; flex-direction: column; gap: 10px; font-size: 15px">
+<span style="font-weight: 500; font-size: 13px; letter-spacing: .12em; text-transform: uppercase">Kontakti</span>
+<a href="https://www.instagram.com/beautybydenize" style="color: #2B1D16; display: inline-flex; gap: 10px; align-items: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.5" cy="6.5" r=".8"></circle></svg>@beautybydenize</a>
+<a href="mailto:denizedike25@gmail.com" style="color: #2B1D16; display: inline-flex; gap: 10px; align-items: center; text-decoration: none"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 7l9 6 9-6"></path></svg>denizedike25@gmail.com</a>
+<a href="tel:+37126645508" style="color: #2B1D16; display: inline-flex; gap: 10px; align-items: center; text-decoration: none"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"></path></svg>+371 26645508</a>
+</div>
+</div>
+<div style="padding: 18px 5vw; border-top: 1px solid #E6DACE; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 12px; color: #6B5446">
+<span>© 2026 Beauty by Denize</span>
+<span>Privātuma politika · Rezervācijas noteikumi</span>
+</div>
+</footer>
+</template>
+<script type="text/x-dc" data-name="Footer">
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+
+<script src="js/config.js"></script>
+<script src="js/dc-runtime.js"></script>
+</body>
+</html>
