@@ -1,6 +1,6 @@
 # Beauty by Denize — mājaslapa
 
-Statiska mājaslapa Denizei, skaistumkopšanas speciālistei Tukumā: grims, frizūras, uzacu un skropstu laminēšana, sejas procedūras.
+Statiska mājaslapa Denizei, skaistumkopšanas speciālistei Tukumā: grims, uzacu un skropstu laminēšana, sejas procedūras.
 
 ## Lapas
 
@@ -63,9 +63,7 @@ Lai piekļuvi dotu vēl kādam, Supabase → Table Editor → `admins` pievieno 
 ## Kas vēl jāizdara pirms palaišanas
 
 **Saturs, kas jāaizpilda** (lapās iekavās `[...]`):
-- Google atsauksmes un vērtējums;
 - Denizes stāsts lapā „Par mani”, meistarklases programma, datums un vieta;
-- frizūru pakalpojumi un cenas;
 - sejas procedūru bildes.
 
 **Funkcijas, kas šobrīd ir tikai dizains:**
