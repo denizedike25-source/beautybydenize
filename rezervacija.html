@@ -173,12 +173,12 @@ a{color:#F6E9E4}a:hover{color:#D6B98C}
 <aside style="flex: 1 1 320px; min-width: 0; background: #1E120B; color: #F6E9E4; border: 1px solid rgba(214,185,140,.35); border-radius: 4px; padding: 32px 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px; box-shadow: none">
 <div style="display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px dashed rgba(214,185,140,.35); padding-bottom: 14px"><span class="disp" style="font-size: 22px">Tava rezervācija</span><span class="cap" style="font-size: 9px; color: #D6B98C">Beauty by Denize</span></div>
 <div style="display: flex; justify-content: space-between; gap: 16px; border-bottom: 1px dashed rgba(214,185,140,.35); padding-bottom: 14px"><div style="display: flex; flex-direction: column; gap: 4px"><span class="cap" style="font-size: 9px; color: #D6B98C">Pakalpojums</span><span style="font-size: 16px; font-weight: 400">{{ sumSvc }}</span><span style="font-size: 13px; color: #D6B98C">{{ sumDur }}</span></div></div>
-<div style="display: flex; flex-direction: column; gap: 4px; border-bottom: 1px dashed rgba(214,185,140,.35); padding-bottom: 14px"><span class="cap" style="font-size: 9px; color: #D6B98C">Datums un laiks</span><span style="font-size: 16px">{{ sumWhen }}</span></div>
-<div style="display: flex; flex-direction: column; gap: 4px; border-bottom: 1px dashed rgba(214,185,140,.35); padding-bottom: 14px"><span class="cap" style="font-size: 9px; color: #D6B98C">Vieta</span><span style="font-size: 15px">{{ sumPlace }}</span></div>
+<div style="display: flex; flex-direction: column; gap: 4px; border-bottom: 1px dashed rgba(214,185,140,.35); padding-bottom: 14px"><span class="cap" style="font-size: 9px; color: #D6B98C">Datums un laiks</span><span style="font-size: 16px">{{ sumDate }}</span><template data-if value="{{ sumTime }}" hint-placeholder-val="{{ false }}"><span style="font-size: 16px; color: #E6D3C8">{{ sumTime }}</span></template></div>
+<div style="display: flex; flex-direction: column; gap: 4px; border-bottom: 1px dashed rgba(214,185,140,.35); padding-bottom: 14px"><span class="cap" style="font-size: 9px; color: #D6B98C">Vieta</span><span style="font-size: 16px">{{ sumPlace }}</span><span style="font-size: 15px; color: #E6D3C8">{{ sumPlace2 }}</span></div>
 <template data-if value="{{ visit }}" hint-placeholder-val="{{ false }}"><div style="display: flex; justify-content: space-between; font-size: 15px; color: #E6D3C8"><span>Izbraukums</span><span>+30 €</span></div><div style="display: flex; justify-content: space-between; font-size: 15px; color: #E6D3C8; margin-top: 8px"><span>{{ kmLabel }}</span><span>{{ kmCost }}</span></div></template>
-<template data-if value="{{ hasExtra }}" hint-placeholder-val="{{ false }}"><div style="display: flex; justify-content: space-between; font-size: 15px; color: #E6D3C8"><span>Piemaksa ārpus standarta laika</span><span>+15 €</span></div></template>
-<div style="display: flex; justify-content: space-between; align-items: baseline; border-top: 2px solid #D6B98C; padding-top: 16px"><span class="cap" style="font-size: 11px">Kopā</span><span class="disp" style="font-size: 34px">{{ sumPrice }}</span></div>
-<p style="margin: 0; font-size: 12px; line-height: 1.6; color: #D6B98C">Samaksa uz vietas. Piemaksu nosaka vizītes sākuma laiks. Ja nevari ierasties, lūdzu, paziņo vismaz [24 h] iepriekš.</p>
+<template data-if value="{{ hasExtra }}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 4px; border-bottom: 1px dashed rgba(214,185,140,.35); padding-bottom: 14px"><span class="cap" style="font-size: 9px; color: #D6B98C">Piemaksa</span><div style="display: flex; justify-content: space-between; gap: 12px; font-size: 15px; color: #E6D3C8"><span>Ārpus standarta darba laika</span><span>+15 €</span></div></div></template>
+<div style="display: flex; justify-content: space-between; align-items: baseline; border-top: 2px solid #D6B98C; padding-top: 16px"><span class="cap" style="font-size: 11px">Kopā apmaksai</span><span class="disp" style="font-size: 34px">{{ sumPrice }}</span></div>
+<p style="margin: 0; font-size: 12px; line-height: 1.6; color: #D6B98C">Samaksa tiek veikta vizītes laikā.<br>Lūdzu, informē par rezervācijas atcelšanu vai pārcelšanu vismaz 24 stundas pirms vizītes.</p>
 </aside>
 
 </div>
@@ -238,7 +238,7 @@ class Component extends DCLogic {
   renderVals() {
     const st = this.state, set = (o) => this.setState(o);
     const svcs = [
-      ['Make-up', 'Soft glam vai glamour look', '75 min', 40], ['Make-up', 'Bridal morning ritual', '90 min', 70], ['Make-up', 'Meistarklase', '3 h', 80],
+      ['Make-up', 'Soft Glam / Glamour make-up', '75 min', 40], ['Make-up', 'Bridal morning ritual', '90 min', 70], ['Make-up', 'Meistarklase', '3 h', 80],
       ['Laminēšana', 'Uzacu laminēšana', '30–35 min', 35], ['Laminēšana', 'Skropstu laminēšana', '30 min', 35], ['Laminēšana', 'Skropstu & uzacu laminēšana', '60 min', 65],
       ['Sejas procedūras', 'Sebo Balance Therapy', '75 min', 35], ['Sejas procedūras', 'Glow Energy Facial', '75 min', 40], ['Sejas procedūras', 'Triple Acid Custom Peel', '75 min', 35]
     ];
@@ -324,9 +324,9 @@ class Component extends DCLogic {
       km: st.km, setKm: (e) => set({ km: e.target.value }),
       kmLabel: 'Ceļa izdevumi (0,40 €/km)',
       kmCost: 'pēc adreses',
-      sumPlace: visit ? ('Pie klientes' + (st.addr.trim() ? ' — ' + st.addr.trim() : '')) : 'Raudas iela 4, Tukums, LV-3101',
+      sumPlace: visit ? 'Izbraukums pie klientes' : 'Beauty by Denize', sumPlace2: visit ? (st.addr.trim() || 'Adrese vēl nav norādīta') : 'Raudas iela 4, Tukums',
       sumSvc: sv ? sv[1] : '—', sumDur: sv ? sv[2] : 'Vēl nav izvēlēts',
-      sumWhen: dayDate ? (wds[dayDate.getDay()] + ', ' + dayDate.getDate() + '. ' + mons[dayDate.getMonth()] + ' ' + dayDate.getFullYear() + (st.time ? ' · ' + st.time : '')) : '—',
+      sumDate: dayDate ? (['Svētdiena', 'Pirmdiena', 'Otrdiena', 'Trešdiena', 'Ceturtdiena', 'Piektdiena', 'Sestdiena'][dayDate.getDay()] + ', ' + dayDate.getDate() + '. ' + ['janvāris', 'februāris', 'marts', 'aprīlis', 'maijs', 'jūnijs', 'jūlijs', 'augusts', 'septembris', 'oktobris', 'novembris', 'decembris'][dayDate.getMonth()] + ' ' + dayDate.getFullYear()) : '—', sumTime: st.time || '',
       hasExtra: extra,
       sumPrice: sv ? String(total).replace('.', ',') + ' €' + (visit ? ' + ceļš' : '') : '—'
     };
