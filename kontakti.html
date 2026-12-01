@@ -38,7 +38,7 @@ a.row:hover .ic{background:#D6B98C;color:#2A1910}
 <div style="max-width: 1240px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 24px">
 <div style="display: flex; flex-direction: column; gap: 14px">
 <span class="cap" style="color: #D6B98C">Gaidīšu Tevi</span>
-<h1 class="disp" style="font-size: 88px; font-weight: 300">Kontakti</h1>
+<h1 class="disp" style="font-size: clamp(28px, 11vw, 88px); font-weight: 300">Kontakti</h1>
 </div>
 <p style="margin: 0; font-size: 17px; line-height: 1.7; max-width: 420px; color: #E6D3C8">Raksti, zvani vai rezervē laiku tiešsaistē — atbildēšu, cik ātri vien varēšu.</p>
 </div>
@@ -48,7 +48,7 @@ a.row:hover .ic{background:#D6B98C;color:#2A1910}
 <div style="max-width: 1240px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 56px; align-items: stretch">
 
 <div style="flex: 1 1 440px; min-width: 0; display: flex; flex-direction: column">
-<a class="row" href="https://www.google.com/maps/search/?api=1&amp;query=Raudas+iela+4,+Tukums,+LV-3101" target="_blank" rel="noopener" style="border-top: 1px solid rgba(214,185,140,.25)"><span class="ic"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"></path><circle cx="12" cy="9.5" r="2.5"></circle></svg></span><div style="display: flex; flex-direction: column; gap: 4px"><span class="cap" style="font-size: 10px; color: #D6B98C">Adrese</span><span class="disp" style="font-size: 24px; text-transform: none; letter-spacing: .02em">Raudas iela 4, Tukums, LV-3101</span></div></a>
+<a class="row" href="https://www.google.com/maps/search/?api=1&amp;query=Raudas+iela+4,+Tukums,+LV-3101" target="_blank" rel="noopener" style="border-top: 1px solid rgba(214,185,140,.25)"><span class="ic"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"></path><circle cx="12" cy="9.5" r="2.5"></circle></svg></span><div style="display: flex; flex-direction: column; gap: 4px"><span class="cap" style="font-size: 10px; color: #D6B98C">Adrese</span><span class="disp" style="font-size: 24px; text-transform: none; letter-spacing: .02em">Raudas iela 4, Tukums, <span style="white-space: nowrap">LV-3101</span></span></div></a>
 <a class="row" href="tel:+37126645508"><span class="ic"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"></path></svg></span><div style="display: flex; flex-direction: column; gap: 4px"><span class="cap" style="font-size: 10px; color: #D6B98C">Tālrunis</span><span class="disp" style="font-size: 24px; text-transform: none; letter-spacing: .02em">+371 26645508</span></div></a>
 <a class="row" href="https://www.instagram.com/beautybydenize" target="_blank" rel="noopener"><span class="ic"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.5" cy="6.5" r=".8"></circle></svg></span><div style="display: flex; flex-direction: column; gap: 4px"><span class="cap" style="font-size: 10px; color: #D6B98C">Instagram</span><span class="disp" style="font-size: 24px; text-transform: none; letter-spacing: .02em">@beautybydenize</span></div></a>
 <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 36px">
@@ -119,7 +119,7 @@ class Component extends DCLogic {
 <template data-if value="{{ open }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M5 5l14 14M19 5L5 19"></path></svg></template>
 </button>
 <a href="Main.dc.html" style="text-decoration: none; color: #2B1D16; display: flex; flex-direction: column; align-items: center; gap: 3px">
-<span style="font-family: 'Cormorant Garamond', serif; text-transform: uppercase; font-size: 19px; letter-spacing: .16em; line-height: 1; white-space: nowrap">Beauty by Denize</span>
+<span style="font-family: 'Cormorant Garamond', serif; text-transform: uppercase; font-size: clamp(15px, 5vw, 19px); letter-spacing: .16em; line-height: 1; white-space: nowrap">Beauty by Denize</span>
 <span style="text-transform: uppercase; letter-spacing: .26em; font-size: 7px; font-weight: 500; color: #8A5A3C; white-space: nowrap">Skaistumkopšanas speciāliste</span>
 </a>
 <a href="Rezervacija.dc.html" aria-label="Rezervēt" style="width: 44px; height: 44px; border-radius: 50%; background: #2B1D16; color: #fff; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg></a>

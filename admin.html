@@ -73,7 +73,7 @@ body{margin:0;background:#F4ECE3}
 <template data-if value="{{ tabHours }}" hint-placeholder-val="{{ true }}">
 <div style="display: flex; flex-direction: column; gap: 24px">
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
-<div><span class="cap" style="color: #7A5240">Iestatījumi</span><h1 class="disp" style="font-size: 44px; margin-top: 8px">Darba laiks</h1></div>
+<div><span class="cap" style="color: #7A5240">Iestatījumi</span><h1 class="disp" style="font-size: clamp(28px, 11vw, 44px); margin-top: 8px">Darba laiks</h1></div>
 <div style="display: flex; align-items: center; gap: 14px">
 <template data-if value="{{ hoursErr }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 14px; color: #A23B2A">{{ hoursErr }}</span></template>
 <template data-if value="{{ saved }}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; color: #3F6B45">✓ Saglabāts — klientes redz jaunos laikus</span></template>
@@ -119,7 +119,7 @@ body{margin:0;background:#F4ECE3}
 
 <template data-if value="{{ tabSlots }}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; flex-direction: column; gap: 24px">
-<div><span class="cap" style="color: #7A5240">Kalendārs</span><h1 class="disp" style="font-size: 44px; margin-top: 8px">Pieejamie laiki</h1></div>
+<div><span class="cap" style="color: #7A5240">Kalendārs</span><h1 class="disp" style="font-size: clamp(28px, 11vw, 44px); margin-top: 8px">Pieejamie laiki</h1></div>
 <div class="card" style="display: flex; flex-direction: column; gap: 22px">
 <div style="display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px">
 <template data-for list="{{ days }}" as="d" hint-placeholder-count="10">
@@ -164,7 +164,7 @@ body{margin:0;background:#F4ECE3}
 
 <template data-if value="{{ tabBookings }}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; flex-direction: column; gap: 24px">
-<div><span class="cap" style="color: #7A5240">Pārskats</span><h1 class="disp" style="font-size: 44px; margin-top: 8px">Rezervācijas</h1></div>
+<div><span class="cap" style="color: #7A5240">Pārskats</span><h1 class="disp" style="font-size: clamp(28px, 11vw, 44px); margin-top: 8px">Rezervācijas</h1></div>
 <div class="card" style="padding: 0; overflow-x: auto">
 <table style="width: 100%; border-collapse: collapse; font-size: 15px; min-width: 900px">
 <thead><tr style="text-align: left"><th class="cap" style="font-size: 10px; color: #7A5240; padding: 16px 20px">Datums</th><th class="cap" style="font-size: 10px; color: #7A5240; padding: 16px 20px">Laiks</th><th class="cap" style="font-size: 10px; color: #7A5240; padding: 16px 20px">Pakalpojums</th><th class="cap" style="font-size: 10px; color: #7A5240; padding: 16px 20px">Kliente</th><th class="cap" style="font-size: 10px; color: #7A5240; padding: 16px 20px">Vieta</th><th class="cap" style="font-size: 10px; color: #7A5240; padding: 16px 20px">Cena</th><th class="cap" style="font-size: 10px; color: #7A5240; padding: 16px 20px">Statuss</th><th class="cap" style="font-size: 10px; color: #7A5240; padding: 16px 20px"></th></tr></thead>
@@ -352,7 +352,7 @@ class Component extends DCLogic {
 <template data-if value="{{ open }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M5 5l14 14M19 5L5 19"></path></svg></template>
 </button>
 <a href="Main.dc.html" style="text-decoration: none; color: #2B1D16; display: flex; flex-direction: column; align-items: center; gap: 3px">
-<span style="font-family: 'Cormorant Garamond', serif; text-transform: uppercase; font-size: 19px; letter-spacing: .16em; line-height: 1; white-space: nowrap">Beauty by Denize</span>
+<span style="font-family: 'Cormorant Garamond', serif; text-transform: uppercase; font-size: clamp(15px, 5vw, 19px); letter-spacing: .16em; line-height: 1; white-space: nowrap">Beauty by Denize</span>
 <span style="text-transform: uppercase; letter-spacing: .26em; font-size: 7px; font-weight: 500; color: #8A5A3C; white-space: nowrap">Skaistumkopšanas speciāliste</span>
 </a>
 <a href="Rezervacija.dc.html" aria-label="Rezervēt" style="width: 44px; height: 44px; border-radius: 50%; background: #2B1D16; color: #fff; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg></a>

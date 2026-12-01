@@ -53,22 +53,22 @@ a{color:#3B2418}a:hover{color:#7A5240}
 <div style="max-width: 1240px; margin: 0 auto; display: flex; flex-direction: column; gap: 56px">
 <div style="text-align: center; display: flex; flex-direction: column; gap: 14px; align-items: center">
 <span class="cap" style="color: #7A5240">Kā tas notiek</span>
-<h2 class="disp" style="font-size: 52px; letter-spacing: .14em">Trīs soļi līdz „jā”</h2>
+<h2 class="disp" style="font-size: clamp(20px, 7.5vw, 52px); letter-spacing: .14em">Trīs soļi līdz „jā”</h2>
 </div>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 28px">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 28px">
 <div style="background: #EADCCD; padding: 44px 36px; border-radius: 4px; display: flex; flex-direction: column; gap: 16px">
 <span class="disp" style="font-size: 56px; color: #7A5240">01</span>
-<h3 class="disp" style="font-size: 28px">Iepazīšanās</h3>
+<h3 class="disp" style="font-size: clamp(20px, 7.5vw, 28px)">Iepazīšanās</h3>
 <p style="margin: 0; font-size: 16px; line-height: 1.7">Pirmajā tikšanās reizē iepazīstamies tuvāk un mierīgā gaisotnē izrunājam visas smalkās kāzu grima detaļas.</p>
 </div>
 <div style="background: #EADCCD; padding: 44px 36px; border-radius: 4px; display: flex; flex-direction: column; gap: 16px">
 <span class="disp" style="font-size: 56px; color: #7A5240">02</span>
-<h3 class="disp" style="font-size: 28px">Izmēģinājuma grims</h3>
+<h3 class="disp" style="font-size: clamp(20px, 7.5vw, 28px)">Izmēģinājuma grims</h3>
 <p style="margin: 0; font-size: 16px; line-height: 1.7">Redzi savu vēlmju realizējumu, kā arī grima noturību un to, kā kosmētika draudzējas ar Tavu ādu.</p>
 </div>
 <div style="background: #EADCCD; padding: 44px 36px; border-radius: 4px; display: flex; flex-direction: column; gap: 16px">
 <span class="disp" style="font-size: 56px; color: #7A5240">03</span>
-<h3 class="disp" style="font-size: 28px">Kāzu rīts</h3>
+<h3 class="disp" style="font-size: clamp(20px, 7.5vw, 28px)">Kāzu rīts</h3>
 <p style="margin: 0; font-size: 16px; line-height: 1.7">90 minūtes tikai Tev — bez steigas, lai diena sākas mierīgi un skaisti.</p>
 </div>
 </div>
@@ -78,7 +78,7 @@ a{color:#3B2418}a:hover{color:#7A5240}
 <section style="padding: 0 6vw 96px">
 <div style="max-width: 1240px; margin: 0 auto; display: flex; flex-direction: column; gap: 36px">
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 20px">
-<h2 class="disp" style="font-size: 44px; letter-spacing: .12em">Manas līgavas</h2>
+<h2 class="disp" style="font-size: clamp(20px, 7.5vw, 44px); letter-spacing: .12em">Manas līgavas</h2>
 <a class="cap" href="Portfolio.dc.html" style="text-decoration: none; border-bottom: 1px solid #3B2418; padding-bottom: 6px">Viss portfolio</a>
 </div>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px">
@@ -91,7 +91,7 @@ a{color:#3B2418}a:hover{color:#7A5240}
 </section>
 
 <section style="background: #EADCCD; padding: 88px 6vw; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 22px">
-<h2 class="disp" style="font-size: 46px; letter-spacing: .1em">Kāzu datumi aizpildās ātri</h2>
+<h2 class="disp" style="font-size: clamp(20px, 7.5vw, 46px); letter-spacing: .1em">Kāzu datumi aizpildās ātri</h2>
 <p style="margin: 0; font-size: 18px; color: #5A3826; max-width: 560px; line-height: 1.6">Varu atbraukt pie Tevis — izbraukums 30 € + ceļa izdevumi 0,40 €/km. Maksā ietilpst visa aprīkojuma pārvešana un uzstādīšana, kā arī mans laiks ceļā. <a href="Pakalpojumi.dc.html#izbraukums">Sīkāk</a>.</p>
 <a class="btn" href="Rezervacija.dc.html" style="background: #3B2418; color: #F6E9E4">Pārbaudīt savu datumu</a>
 </section>
@@ -146,7 +146,7 @@ class Component extends DCLogic {
 <template data-if value="{{ open }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M5 5l14 14M19 5L5 19"></path></svg></template>
 </button>
 <a href="Main.dc.html" style="text-decoration: none; color: #2B1D16; display: flex; flex-direction: column; align-items: center; gap: 3px">
-<span style="font-family: 'Cormorant Garamond', serif; text-transform: uppercase; font-size: 19px; letter-spacing: .16em; line-height: 1; white-space: nowrap">Beauty by Denize</span>
+<span style="font-family: 'Cormorant Garamond', serif; text-transform: uppercase; font-size: clamp(15px, 5vw, 19px); letter-spacing: .16em; line-height: 1; white-space: nowrap">Beauty by Denize</span>
 <span style="text-transform: uppercase; letter-spacing: .26em; font-size: 7px; font-weight: 500; color: #8A5A3C; white-space: nowrap">Skaistumkopšanas speciāliste</span>
 </a>
 <a href="Rezervacija.dc.html" aria-label="Rezervēt" style="width: 44px; height: 44px; border-radius: 50%; background: #2B1D16; color: #fff; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg></a>
