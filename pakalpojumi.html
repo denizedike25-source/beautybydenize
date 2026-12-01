@@ -9,14 +9,14 @@
 <meta property="og:image" content="assets/img/denize.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&amp;family=Jost:wght@300;400;500&amp;family=Pinyon+Script&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&amp;family=Manrope:wght@300;400;500&amp;family=Pinyon+Script&amp;display=swap" rel="stylesheet">
 <style>
 body{margin:0;background:#2A1910}
 a{color:#F6E9E4}a:hover{color:#D6B98C}
-.cap{font-family:Jost,sans-serif;text-transform:uppercase;letter-spacing:.28em;font-size:12px;font-weight:500}
+.cap{font-family:Manrope,sans-serif;text-transform:uppercase;letter-spacing:.28em;font-size:12px;font-weight:500}
 .disp{font-family:'Cormorant Garamond',serif;font-weight:400;text-transform:uppercase;letter-spacing:.08em;margin:0;line-height:1.05}
 .scr{font-family:'Pinyon Script',cursive;font-weight:400;line-height:1}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 30px;text-decoration:none;font-family:Jost,sans-serif;text-transform:uppercase;letter-spacing:.22em;font-size:12px;font-weight:500}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 30px;text-decoration:none;font-family:Manrope,sans-serif;text-transform:uppercase;letter-spacing:.22em;font-size:12px;font-weight:500}
 .btn:hover{opacity:.85}
 .dd{position:relative}
 .ddm{visibility:hidden;opacity:0;transform:translate(-50%,6px);transition:opacity .15s,transform .15s,visibility .15s}
@@ -29,7 +29,7 @@ a{color:#F6E9E4}a:hover{color:#D6B98C}
 <noscript><p style="font-family: sans-serif; padding: 24px">Lai skatītu šo lapu, lūdzu, ieslēdz JavaScript.</p></noscript>
 
 <template id="dc-page">
-<div style="font-family: Jost, sans-serif; color: #F6E9E4; background: #2A1910; font-weight: 300">
+<div style="font-family: Manrope, sans-serif; color: #F6E9E4; background: #2A1910; font-weight: 300">
 <template data-import name="Header" active="Pakalpojumi" hint-size="100%,170px"></template>
 
 <section style="padding: 96px 6vw 64px">
@@ -102,7 +102,7 @@ class Component extends DCLogic {
 </script>
 
 <template id="dc-Header">
-<header style="font-family: Jost, sans-serif; color: #2B1D16; background: #FFFFFF; box-sizing: border-box; position: relative">
+<header style="font-family: Manrope, sans-serif; color: #2B1D16; background: #FFFFFF; box-sizing: border-box; position: relative">
 
 <template data-if value="{{ wide }}" hint-placeholder-val="{{ true }}">
 <div style="background: #2B1D16; color: #F6EEE6; text-align: center; padding: 10px 16px; font-size: 12px; letter-spacing: .12em"></div>
@@ -151,8 +151,8 @@ class Component extends DCLogic {
 <nav style="display: flex; flex-direction: column; padding: 8px 24px 28px; background: #fff; border-bottom: 1px solid #EDE4DA">
 <a href="Main.dc.html" style="text-decoration: none; color: #2B1D16; font-family: 'Cormorant Garamond', serif; font-size: 24px; letter-spacing: .04em; padding: 14px 0; border-bottom: 1px solid #F1EAE2; display: flex; justify-content: space-between; align-items: center">Sākums<span style="width: 6px; height: 6px; border-radius: 50%; background: {{ main.dot }}"></span></a>
 <a href="Pakalpojumi.dc.html" style="text-decoration: none; color: #2B1D16; font-family: 'Cormorant Garamond', serif; font-size: 24px; letter-spacing: .04em; padding: 14px 0 8px; display: flex; justify-content: space-between; align-items: center">Pakalpojumi un cenas<span style="width: 6px; height: 6px; border-radius: 50%; background: {{ svcOnly.dot }}"></span></a>
-<a href="Ligavam.dc.html" style="text-decoration: none; color: #6B5446; font-family: Jost, sans-serif; font-size: 16px; letter-spacing: .04em; padding: 10px 0 10px 18px; display: flex; justify-content: space-between; align-items: center; min-height: 44px; box-sizing: border-box">Līgavām<span style="width: 6px; height: 6px; border-radius: 50%; background: {{ lig.dot }}"></span></a>
-<a href="Meistarklase.dc.html" style="text-decoration: none; color: #6B5446; font-family: Jost, sans-serif; font-size: 16px; letter-spacing: .04em; padding: 10px 0 14px 18px; border-bottom: 1px solid #F1EAE2; display: flex; justify-content: space-between; align-items: center; min-height: 44px; box-sizing: border-box">Meistarklase<span style="width: 6px; height: 6px; border-radius: 50%; background: {{ mk.dot }}"></span></a>
+<a href="Ligavam.dc.html" style="text-decoration: none; color: #6B5446; font-family: Manrope, sans-serif; font-size: 16px; letter-spacing: .04em; padding: 10px 0 10px 18px; display: flex; justify-content: space-between; align-items: center; min-height: 44px; box-sizing: border-box">Līgavām<span style="width: 6px; height: 6px; border-radius: 50%; background: {{ lig.dot }}"></span></a>
+<a href="Meistarklase.dc.html" style="text-decoration: none; color: #6B5446; font-family: Manrope, sans-serif; font-size: 16px; letter-spacing: .04em; padding: 10px 0 14px 18px; border-bottom: 1px solid #F1EAE2; display: flex; justify-content: space-between; align-items: center; min-height: 44px; box-sizing: border-box">Meistarklase<span style="width: 6px; height: 6px; border-radius: 50%; background: {{ mk.dot }}"></span></a>
 <a href="Portfolio.dc.html" style="text-decoration: none; color: #2B1D16; font-family: 'Cormorant Garamond', serif; font-size: 24px; letter-spacing: .04em; padding: 14px 0; border-bottom: 1px solid #F1EAE2; display: flex; justify-content: space-between; align-items: center">Portfolio<span style="width: 6px; height: 6px; border-radius: 50%; background: {{ port.dot }}"></span></a>
 <a href="Kontakti.dc.html" style="text-decoration: none; color: #2B1D16; font-family: 'Cormorant Garamond', serif; font-size: 24px; letter-spacing: .04em; padding: 14px 0; border-bottom: 1px solid #F1EAE2; display: flex; justify-content: space-between; align-items: center">Kontakti<span style="width: 6px; height: 6px; border-radius: 50%; background: {{ kon.dot }}"></span></a>
 <div style="display: flex; align-items: center; gap: 16px; padding-top: 22px; font-size: 14px; color: #6B5446">
@@ -200,7 +200,7 @@ class Component extends DCLogic {
 </script>
 
 <template id="dc-Footer">
-<footer style="font-family: Jost, sans-serif; font-weight: 300; color: #2B1D16; background: #F6F0EA; box-sizing: border-box">
+<footer style="font-family: Manrope, sans-serif; font-weight: 300; color: #2B1D16; background: #F6F0EA; box-sizing: border-box">
 <div style="display: flex; flex-wrap: wrap; gap: 40px; justify-content: space-between; padding: 52px 5vw 36px">
 <div style="flex: 1 1 260px; display: flex; flex-direction: column; gap: 12px">
 <span style="font-family: 'Cormorant Garamond', serif; text-transform: uppercase; font-size: 26px; letter-spacing: .2em; line-height: 1">Beauty by Denize</span>
