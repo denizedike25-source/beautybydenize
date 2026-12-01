@@ -155,3 +155,20 @@ grant usage, select on all sequences in schema public to authenticated;
 revoke all on function public.busy_slots(date) from public;
 grant execute on function public.busy_slots(date) to anon, authenticated;
 grant execute on function public.is_admin() to anon, authenticated;
+
+-- ---------- Pret automātisku apturēšanu (Free plāns) ----------
+-- Vercel katru dienu izsauc /api/keepalive, kas izpilda šo funkciju.
+create table if not exists public.heartbeat (
+  id int primary key default 1 check (id = 1),
+  at timestamptz not null default now()
+);
+alter table public.heartbeat enable row level security;
+
+create or replace function public.keepalive() returns timestamptz
+language sql security definer set search_path = public as $$
+  insert into public.heartbeat (id, at) values (1, now())
+  on conflict (id) do update set at = now()
+  returning at;
+$$;
+revoke all on function public.keepalive() from public;
+grant execute on function public.keepalive() to anon, authenticated;

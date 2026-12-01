@@ -30,9 +30,11 @@ Katra lapa satur savu saturu `<template id="dc-page">` blokā un loģiku `<scrip
 ## Palaišana lokāli
 
 ```bash
-python3 -m http.server 8000
+npm run dev
 # atver http://localhost:8000
 ```
+
+Lokāli rezervācija strādā ar īsto datubāzi. Admin paneļa pieteikšanās saite ved uz dzīvo lapu, tāpēc admin paneli pārbaudi https://beautybydenize.vercel.app/admin.html.
 
 ## Publicēšana
 
@@ -50,7 +52,8 @@ Datubāzes shēma ir `supabase/schema.sql` (to var palaist atkārtoti Supabase �
 - `closed_slots` — konkrētā dienā slēgti laiki;
 - `time_off` — atvaļinājumi un brīvdienas;
 - `bookings` — rezervācijas. Datubāze pati neļauj divas rezervācijas vienā laikā un ārpus darba laika;
-- `admins` — e-pasti, kuriem ir piekļuve panelim (šobrīd denizedike25@gmail.com).
+- `admins` — e-pasti, kuriem ir piekļuve panelim (šobrīd denizedike25@gmail.com);
+- `heartbeat` + `keepalive()` — Vercel Cron (`vercel.json`, `api/keepalive.js`) to izsauc katru dienu, lai bezmaksas projekts netiktu apturēts.
 
 Klientes redz tikai aizņemtos laikus (`busy_slots`), nevis citu klientu datus.
 

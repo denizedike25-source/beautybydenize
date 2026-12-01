@@ -1,0 +1,8 @@
+{
+  "name": "beautybydenize-site",
+  "private": true,
+  "description": "Beauty by Denize — statiska mājaslapa (bez build soļa)",
+  "scripts": {
+    "dev": "echo 'Atver http://localhost:8000' && python3 -m http.server 8000"
+  }
+}
