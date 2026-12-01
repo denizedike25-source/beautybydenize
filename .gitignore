@@ -1,2 +1,6 @@
 .DS_Store
 Thumbs.db
+*.zip
+.vercel
+.env
+.env.*
