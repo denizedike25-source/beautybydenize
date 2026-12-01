@@ -30,6 +30,7 @@ body{margin:0;background:#F4ECE3}
 <noscript><p style="font-family: sans-serif; padding: 24px">Lai skatītu šo lapu, lūdzu, ieslēdz JavaScript.</p></noscript>
 
 <template id="dc-page">
+<template data-if value="{{ checking }}" hint-placeholder-val="{{ false }}"><div style="font-family: Jost, sans-serif; color: #7A5240; background: #F4ECE3; min-height: 100vh; display: flex; align-items: center; justify-content: center">Ielādē…</div></template>
 <template data-if value="{{ locked }}" hint-placeholder-val="{{ false }}">
 <div style="font-family: Jost, sans-serif; color: #3B2418; background: #F4ECE3; font-weight: 300; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; box-sizing: border-box">
 <form onSubmit="{{ login }}" style="width: 100%; max-width: 380px; background: #fff; border: 1px solid #E3D5C6; border-radius: 8px; padding: 40px 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px">
@@ -37,9 +38,13 @@ body{margin:0;background:#F4ECE3}
 <span class="disp" style="font-size: 24px; letter-spacing: .18em">Beauty by Denize</span>
 <span class="cap" style="font-size: 9px; color: #7A5240">Administrācija</span>
 </div>
-<label style="display: flex; flex-direction: column; gap: 8px"><span class="cap" style="font-size: 10px; color: #7A5240">Parole</span><input type="password" autocomplete="current-password" value="{{ pw }}" onChange="{{ setPw }}" style="min-height: 48px; border: 1px solid #D9C7B5; background: #fff; padding: 0 14px; font: inherit; color: #3B2418; border-radius: 4px"></label>
-<template data-if value="{{ err }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 14px; color: #A23B2A">Nepareiza parole. Mēģini vēlreiz.</span></template>
-<button type="submit" class="btn" style="border: 0; background: #3B2418; color: #F6E9E4; width: 100%">Ienākt</button>
+<template data-if value="{{ notSent }}" hint-placeholder-val="{{ true }}">
+<label style="display: flex; flex-direction: column; gap: 8px"><span class="cap" style="font-size: 10px; color: #7A5240">E-pasts</span><input type="email" autocomplete="email" value="{{ email }}" onInput="{{ setEmail }}" style="min-height: 48px; border: 1px solid #D9C7B5; background: #fff; padding: 0 14px; font: inherit; color: #3B2418; border-radius: 4px"></label>
+<button type="submit" class="btn" style="border: 0; background: #3B2418; color: #F6E9E4; width: 100%">Sūtīt pieteikšanās saiti</button>
+<span style="font-size: 13px; line-height: 1.5; color: #7A5240; text-align: center">Uz e-pastu atnāks saite. Atver to šajā pašā ierīcē, un panelis atvērsies.</span>
+</template>
+<template data-if value="{{ sent }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 15px; line-height: 1.6; text-align: center">Saite nosūtīta uz <strong style="font-weight: 500">{{ email }}</strong>. Atver e-pastu un spied saiti.</p><button type="button" onClick="{{ again }}" style="font: inherit; font-size: 13px; color: #7A5240; background: none; border: 0; text-decoration: underline; cursor: pointer">Ievadīt citu e-pastu</button></template>
+<template data-if value="{{ err }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 14px; color: #A23B2A">{{ err }}</span></template>
 </form>
 </div>
 </template>
@@ -70,6 +75,7 @@ body{margin:0;background:#F4ECE3}
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
 <div><span class="cap" style="color: #7A5240">Iestatījumi</span><h1 class="disp" style="font-size: 44px; margin-top: 8px">Darba laiks</h1></div>
 <div style="display: flex; align-items: center; gap: 14px">
+<template data-if value="{{ hoursErr }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 14px; color: #A23B2A">{{ hoursErr }}</span></template>
 <template data-if value="{{ saved }}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; color: #3F6B45">✓ Saglabāts — klientes redz jaunos laikus</span></template>
 <button type="button" class="btn" onClick="{{ save }}" style="border: 0; background: #3B2418; color: #F6E9E4">Saglabāt izmaiņas</button>
 </div>
@@ -94,6 +100,7 @@ body{margin:0;background:#F4ECE3}
 <label class="card" style="display: flex; flex-direction: column; gap: 10px"><span class="cap" style="font-size: 10px; color: #7A5240">Pauze starp vizītēm</span><select class="sel"><option>bez pauzes</option><option selected>15 min</option><option>30 min</option></select></label>
 <label class="card" style="display: flex; flex-direction: column; gap: 10px"><span class="cap" style="font-size: 10px; color: #7A5240">Rezervēt vismaz</span><select class="sel"><option>2 h iepriekš</option><option selected>12 h iepriekš</option><option>24 h iepriekš</option></select></label>
 </div>
+<p style="margin: -8px 0 0; font-size: 13px; color: #8C6650">Laiku solis, pauze, rezervēšanas termiņš un piemaksas pagaidām ir tikai dizains — tie vēl nav pieslēgti rezervācijām.</p>
 <div class="card" style="display: flex; flex-direction: column; gap: 18px">
 <div><h2 class="disp" style="font-size: 26px">Piemaksa ārpus standarta laika</h2><p style="margin: 8px 0 0; font-size: 14px; color: #6B5446">Klientes to redz pie laika un rezervācijas kopsummā.</p></div>
 <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end">
@@ -145,10 +152,12 @@ body{margin:0;background:#F4ECE3}
 <div class="card" style="display: flex; flex-direction: column; gap: 16px">
 <h2 class="disp" style="font-size: 26px">Atvaļinājums / brīvdienas</h2>
 <div style="display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end">
-<label style="display: flex; flex-direction: column; gap: 6px"><span class="cap" style="font-size: 10px; color: #7A5240">No</span><input class="sel" type="date"></label>
-<label style="display: flex; flex-direction: column; gap: 6px"><span class="cap" style="font-size: 10px; color: #7A5240">Līdz</span><input class="sel" type="date"></label>
-<button type="button" class="btn" style="border: 0; background: #3B2418; color: #F6E9E4">Pievienot</button>
+<label style="display: flex; flex-direction: column; gap: 6px"><span class="cap" style="font-size: 10px; color: #7A5240">No</span><input class="sel" type="date" value="{{ offFrom }}" onChange="{{ setOffFrom }}"></label>
+<label style="display: flex; flex-direction: column; gap: 6px"><span class="cap" style="font-size: 10px; color: #7A5240">Līdz</span><input class="sel" type="date" value="{{ offTo }}" onChange="{{ setOffTo }}"></label>
+<button type="button" class="btn" onClick="{{ addOff }}" style="border: 0; background: #3B2418; color: #F6E9E4">Pievienot</button>
 </div>
+<template data-if value="{{ offErr }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 14px; color: #A23B2A">{{ offErr }}</span></template>
+<template data-if value="{{ hasOff }}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-wrap: wrap; gap: 10px"><template data-for list="{{ offList }}" as="o" hint-placeholder-count="2"><span style="display: inline-flex; align-items: center; gap: 10px; background: #F4ECE3; padding: 8px 8px 8px 14px; border-radius: 4px; font-size: 15px">{{ o.label }}<button type="button" onClick="{{ o.del }}" aria-label="Noņemt brīvdienas" style="min-width: 32px; min-height: 32px; border: 0; background: transparent; color: #7A5240; cursor: pointer; font-size: 18px">×</button></span></template></div></template>
 </div>
 </div>
 </template>
@@ -157,16 +166,17 @@ body{margin:0;background:#F4ECE3}
 <div style="display: flex; flex-direction: column; gap: 24px">
 <div><span class="cap" style="color: #7A5240">Pārskats</span><h1 class="disp" style="font-size: 44px; margin-top: 8px">Rezervācijas</h1></div>
 <div class="card" style="padding: 0; overflow-x: auto">
-<table style="width: 100%; border-collapse: collapse; font-size: 15px; min-width: 640px">
-<thead><tr style="text-align: left"><th class="cap" style="font-size: 10px; color: #7A5240; padding: 16px 20px">Datums</th><th class="cap" style="font-size: 10px; color: #7A5240; padding: 16px 20px">Laiks</th><th class="cap" style="font-size: 10px; color: #7A5240; padding: 16px 20px">Pakalpojums</th><th class="cap" style="font-size: 10px; color: #7A5240; padding: 16px 20px">Kliente</th><th class="cap" style="font-size: 10px; color: #7A5240; padding: 16px 20px">Tālrunis</th></tr></thead>
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; min-width: 900px">
+<thead><tr style="text-align: left"><th class="cap" style="font-size: 10px; color: #7A5240; padding: 16px 20px">Datums</th><th class="cap" style="font-size: 10px; color: #7A5240; padding: 16px 20px">Laiks</th><th class="cap" style="font-size: 10px; color: #7A5240; padding: 16px 20px">Pakalpojums</th><th class="cap" style="font-size: 10px; color: #7A5240; padding: 16px 20px">Kliente</th><th class="cap" style="font-size: 10px; color: #7A5240; padding: 16px 20px">Vieta</th><th class="cap" style="font-size: 10px; color: #7A5240; padding: 16px 20px">Cena</th><th class="cap" style="font-size: 10px; color: #7A5240; padding: 16px 20px">Statuss</th><th class="cap" style="font-size: 10px; color: #7A5240; padding: 16px 20px"></th></tr></thead>
 <tbody>
 <template data-for list="{{ bookings }}" as="b" hint-placeholder-count="4">
-<tr style="border-top: 1px solid #F0E6DC"><td style="padding: 16px 20px">{{ b.date }}</td><td style="padding: 16px 20px">{{ b.time }}</td><td style="padding: 16px 20px">{{ b.svc }}</td><td style="padding: 16px 20px">[Klientes vārds]</td><td style="padding: 16px 20px">[tālrunis]</td></tr>
+<tr style="border-top: 1px solid #F0E6DC"><td style="padding: 14px 20px; vertical-align: top">{{ b.date }}</td><td style="padding: 14px 20px; vertical-align: top">{{ b.time }}</td><td style="padding: 14px 20px; vertical-align: top">{{ b.svc }}<template data-if value="{{ b.note }}" hint-placeholder-val="{{ false }}"><div style="font-size: 13px; color: #7A5240; margin-top: 4px; max-width: 260px">{{ b.note }}</div></template></td><td style="padding: 14px 20px; vertical-align: top">{{ b.name }}<div><a href="{{ b.tel }}" style="color: #7A5240; font-size: 14px">{{ b.phone }}</a></div></td><td style="padding: 14px 20px; vertical-align: top">{{ b.place }}</td><td style="padding: 14px 20px; vertical-align: top">{{ b.price }}</td><td style="padding: 14px 20px; vertical-align: top">{{ b.status }}</td><td style="padding: 14px 20px; vertical-align: top"><div style="display: flex; gap: 8px; flex-wrap: wrap"><template data-if value="{{ b.isNew }}" hint-placeholder-val="{{ true }}"><button type="button" class="btn" onClick="{{ b.confirm }}" style="min-height: 40px; padding: 0 14px; border: 0; background: #3B2418; color: #F6E9E4">Apstiprināt</button></template><template data-if value="{{ b.active }}" hint-placeholder-val="{{ true }}"><button type="button" class="btn" onClick="{{ b.cancel }}" style="min-height: 40px; padding: 0 14px; border: 1px solid #3B2418; background: transparent; color: #3B2418">Atcelt</button></template></div></td></tr>
 </template>
 </tbody>
 </table>
 </div>
-<p style="margin: 0; font-size: 13px; color: #7A5240">Parauga dati — īstajā sistēmā šeit parādīsies klientu rezervācijas.</p>
+<template data-if value="{{ noBookings }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 15px; color: #7A5240">Pagaidām nav nevienas nākamās rezervācijas.</p></template>
+<template data-if value="{{ msg }}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0; font-size: 14px; color: #A23B2A">{{ msg }}</p></template>
 </div>
 </template>
 
@@ -178,9 +188,77 @@ body{margin:0;background:#F4ECE3}
 class Component extends DCLogic {
   constructor(p) {
     super(p);
-    const w = ['Pirmdiena', 'Otrdiena', 'Trešdiena', 'Ceturtdiena', 'Piektdiena', 'Sestdiena', 'Svētdiena'].map((n) => ({ name: n, on: true, from: '06:00', to: '22:00' }));
-    let ok = false; try { ok = sessionStorage.getItem('bbd-admin') === '1'; } catch (e) {}
-    this.state = { tab: 'hours', week: w, saved: false, day: 0, closed: {}, authed: ok, pw: '', err: false };
+    const names = ['Pirmdiena', 'Otrdiena', 'Trešdiena', 'Ceturtdiena', 'Piektdiena', 'Sestdiena', 'Svētdiena'];
+    const w = names.map((n) => ({ name: n, on: true, from: '06:00', to: '22:00' }));
+    this.state = { tab: 'hours', week: w, saved: false, hoursErr: '', day: 0, closed: {}, bookings: [], off: [], offFrom: '', offTo: '', offErr: '',
+      authed: false, checking: true, email: '', sent: false, err: '', msg: '' };
+  }
+  // ---------- pieteikšanās ----------
+  componentDidMount() {
+    const db = window.DC_DB;
+    if (!db) { this.setState({ checking: false, err: 'Neizdevās pieslēgties datubāzei. Atsvaidzini lapu.' }); return; }
+    db.auth.getSession().then(({ data }) => this.onSession(data.session));
+    this.sub = db.auth.onAuthStateChange((_e, session) => this.onSession(session)).data.subscription;
+  }
+  componentWillUnmount() { try { this.sub && this.sub.unsubscribe(); } catch (e) {} }
+  async onSession(session) {
+    if (!session) { this.setState({ authed: false, checking: false }); return; }
+    const { data } = await window.DC_DB.from('admins').select('email');
+    if (data && data.length) { this.setState({ authed: true, checking: false, err: '' }); this.load(); }
+    else { await window.DC_DB.auth.signOut(); this.setState({ authed: false, checking: false, err: 'Šim e-pastam nav piekļuves administrācijas panelim.' }); }
+  }
+  async sendLink(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    const email = this.state.email.trim();
+    if (!/^\S+@\S+\.\S+$/.test(email)) { this.setState({ err: 'Ievadi pareizu e-pasta adresi.' }); return; }
+    const { error } = await window.DC_DB.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname } });
+    if (error) this.setState({ err: 'Neizdevās nosūtīt saiti: ' + error.message });
+    else this.setState({ sent: true, err: '' });
+  }
+  async logout() { await window.DC_DB.auth.signOut(); this.setState({ authed: false, sent: false, email: '' }); }
+  // ---------- dati ----------
+  iso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  toMin(t) { return parseInt(t.slice(0, 2), 10) * 60 + parseInt(t.slice(3, 5), 10); }
+  async load() {
+    const db = window.DC_DB, today = this.iso(new Date());
+    const [wh, cl, bk, off] = await Promise.all([
+      db.from('work_hours').select('*').order('weekday'),
+      db.from('closed_slots').select('day,slot').gte('day', today),
+      db.from('bookings').select('*').gte('day', today).order('day').order('start_time'),
+      db.from('time_off').select('*').gte('end_date', today).order('start_date')
+    ]);
+    const closed = {};
+    (cl.data || []).forEach((r) => { closed[r.day + '|' + r.slot.slice(0, 5)] = true; });
+    const week = this.state.week.map((d, i) => { const r = (wh.data || []).find((x) => x.weekday === i); return r ? { ...d, on: r.is_open, from: r.open_time.slice(0, 5), to: r.close_time.slice(0, 5) } : d; });
+    this.setState({ week, closed, bookings: bk.data || [], off: off.data || [], msg: (wh.error || bk.error) ? 'Daļu datu neizdevās ielādēt.' : '' });
+  }
+  async saveHours() {
+    const bad = this.state.week.find((d) => d.on && d.to <= d.from);
+    if (bad) { this.setState({ hoursErr: bad.name + ': beigu laikam jābūt vēlākam par sākumu.' }); return; }
+    const rows = this.state.week.map((d, i) => ({ weekday: i, is_open: d.on, open_time: d.from, close_time: d.to }));
+    const { error } = await window.DC_DB.from('work_hours').upsert(rows);
+    this.setState(error ? { hoursErr: 'Neizdevās saglabāt: ' + error.message, saved: false } : { saved: true, hoursErr: '' });
+  }
+  async setSlots(day, times, close) {
+    const db = window.DC_DB, closed = { ...this.state.closed };
+    times.forEach((t) => { closed[day + '|' + t] = close; });
+    this.setState({ closed });
+    const res = close
+      ? await db.from('closed_slots').upsert(times.map((t) => ({ day, slot: t })))
+      : await db.from('closed_slots').delete().eq('day', day).in('slot', times);
+    if (res.error) { this.setState({ msg: 'Neizdevās saglabāt laiku izmaiņas.' }); this.load(); }
+  }
+  async addOff() {
+    const { offFrom, offTo } = this.state;
+    if (!offFrom || !offTo || offTo < offFrom) { this.setState({ offErr: 'Izvēlies sākuma un beigu datumu.' }); return; }
+    const { error } = await window.DC_DB.from('time_off').insert({ start_date: offFrom, end_date: offTo });
+    if (error) { this.setState({ offErr: 'Neizdevās saglabāt: ' + error.message }); return; }
+    this.setState({ offFrom: '', offTo: '', offErr: '' }); this.load();
+  }
+  async delOff(id) { await window.DC_DB.from('time_off').delete().eq('id', id); this.load(); }
+  async setStatus(id, status) {
+    const { error } = await window.DC_DB.from('bookings').update({ status }).eq('id', id);
+    if (error) this.setState({ msg: 'Neizdevās mainīt statusu.' }); else this.load();
   }
   renderVals() {
     const st = this.state, set = (o) => this.setState(o);
@@ -192,41 +270,42 @@ class Component extends DCLogic {
     const dl = []; for (let k = 1; k <= 14; k++) { const d = new Date(base); d.setDate(base.getDate() + k); dl.push(d); }
     const wdShort = ['Sv', 'P', 'O', 'T', 'C', 'Pk', 'S'];
     const mons = ['janv.', 'febr.', 'marts', 'apr.', 'maijs', 'jūn.', 'jūl.', 'aug.', 'sept.', 'okt.', 'nov.', 'dec.'];
-    const sel = dl[st.day];
-    const wi = (sel.getDay() + 6) % 7;
-    const sch = st.week[wi];
-    const toMin = (t) => parseInt(t.slice(0, 2), 10) * 60 + parseInt(t.slice(3), 10);
-    const booked = { 0: ['10:00', '10:30', '11:00', '17:00', '17:30'], 1: ['07:00', '07:30', '08:00'], 3: ['13:00', '13:30', '14:00', '14:30'] }[st.day] || [];
+    const fmtDate = (isoDay) => { const [y, m, d] = isoDay.split('-').map(Number); const dt = new Date(y, m - 1, d); return wdShort[dt.getDay()] + ', ' + d + '. ' + mons[m - 1]; };
+    const sel = dl[st.day], selIso = this.iso(sel);
+    const sch = st.week[(sel.getDay() + 6) % 7];
+    const fmt = (m) => String(Math.floor(m / 60)).padStart(2, '0') + ':' + (m % 60 ? '30' : '00');
+    const dayBk = st.bookings.filter((b) => b.day === selIso && b.status !== 'cancelled').map((b) => { const s = this.toMin(b.start_time); return [s, s + b.duration_min]; });
     const slotList = [];
-    if (sch.on) for (let m = toMin(sch.from); m < toMin(sch.to); m += 30) slotList.push(String(Math.floor(m / 60)).padStart(2, '0') + ':' + (m % 60 ? '30' : '00'));
-    const key = (t) => st.day + '|' + t;
-    const toggle = (t) => set({ closed: { ...st.closed, [key(t)]: !st.closed[key(t)] } });
-    const setAll = (v) => { const c = { ...st.closed }; slotList.forEach((t) => { if (!booked.includes(t)) c[key(t)] = v; }); set({ closed: c }); };
-    const svcs = ['Soft glam', 'Skropstu laminēšana', 'Glow Energy Facial', 'Bridal morning ritual'];
-    const bk = [[0, '10:00', 0], [0, '17:00', 1], [1, '07:00', 2], [3, '13:00', 3]];
-    const HASH = (typeof window !== 'undefined' && window.DC_ADMIN_HASH) || 'f8d8d28812d6121036d13f1a6298f6cf3e80ff0108a20265b3b17c0fb1371d3e';
-    const sha = async (t) => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))).map((b) => b.toString(16).padStart(2, '0')).join('');
-    const login = async (e) => {
-      if (e && e.preventDefault) e.preventDefault();
-      let good = false;
-      try { good = (await sha(this.state.pw)) === HASH; } catch (x) {}
-      if (good) { try { sessionStorage.setItem('bbd-admin', '1'); } catch (x) {} }
-      this.setState({ authed: good, err: !good, pw: good ? '' : this.state.pw });
-    };
-    const logout = () => { try { sessionStorage.removeItem('bbd-admin'); } catch (x) {} this.setState({ authed: false, pw: '', err: false }); };
+    if (sch.on) for (let m = this.toMin(sch.from); m < this.toMin(sch.to); m += 30) slotList.push(m);
+    const isBooked = (m) => dayBk.some(([a, b]) => m < b && m + 30 > a);
+    const free = slotList.filter((m) => !isBooked(m)).map(fmt);
+    const statusLv = { new: 'Jauna', confirmed: 'Apstiprināta', cancelled: 'Atcelta' };
     return {
-      locked: !st.authed, authed: st.authed, pw: st.pw, err: st.err,
-      setPw: (e) => this.setState({ pw: e.target.value, err: false }), login, logout,
+      checking: st.checking, locked: !st.authed && !st.checking, authed: st.authed,
+      email: st.email, setEmail: (e) => set({ email: e.target.value, err: '' }),
+      notSent: !st.sent, sent: st.sent, err: st.err, msg: st.msg,
+      login: (e) => this.sendLink(e), logout: () => this.logout(), again: () => set({ sent: false }),
       tabs: tabsDef.map(([k, l]) => ({ label: l, on: st.tab === k, off: st.tab !== k, pick: () => set({ tab: k }) })),
       tabHours: st.tab === 'hours', tabSlots: st.tab === 'slots', tabBookings: st.tab === 'bookings',
-      hours, saved: st.saved, save: () => set({ saved: true }),
+      hours, saved: st.saved, hoursErr: st.hoursErr, save: () => this.saveHours(),
       week: st.week.map((d, i) => ({ ...d, off: !d.on, toggle: () => upd(i, { on: !d.on }), setFrom: (e) => upd(i, { from: e.target.value }), setTo: (e) => upd(i, { to: e.target.value }) })),
       days: dl.map((d, i) => ({ wd: wdShort[d.getDay()], num: d.getDate(), on: st.day === i, off: st.day !== i, pick: () => set({ day: i }) })),
       dayTitle: sch.name + ', ' + sel.getDate() + '. ' + mons[sel.getMonth()] + (sch.on ? ' · ' + sch.from + '–' + sch.to : ''),
       dayOff: !sch.on,
-      slots: slotList.map((t) => { const b = booked.includes(t), c = !b && !!st.closed[key(t)]; return { t, booked: b, closed: c, open: !b && !c, toggle: () => toggle(t) }; }),
-      openAll: () => setAll(false), closeAll: () => setAll(true),
-      bookings: bk.map(([di, t, s]) => ({ date: wdShort[dl[di].getDay()] + ', ' + dl[di].getDate() + '. ' + mons[dl[di].getMonth()], time: t, svc: svcs[s] }))
+      slots: slotList.map((m) => { const t = fmt(m), b = isBooked(m), c = !b && !!st.closed[selIso + '|' + t]; return { t, booked: b, closed: c, open: !b && !c, toggle: () => this.setSlots(selIso, [t], !c) }; }),
+      openAll: () => this.setSlots(selIso, free, false), closeAll: () => this.setSlots(selIso, free, true),
+      offFrom: st.offFrom, offTo: st.offTo, offErr: st.offErr,
+      setOffFrom: (e) => set({ offFrom: e.target.value }), setOffTo: (e) => set({ offTo: e.target.value }), addOff: () => this.addOff(),
+      offList: st.off.map((o) => ({ label: fmtDate(o.start_date) + (o.end_date !== o.start_date ? ' – ' + fmtDate(o.end_date) : ''), del: () => this.delOff(o.id) })),
+      hasOff: st.off.length > 0,
+      bookings: st.bookings.map((b) => ({
+        date: fmtDate(b.day), time: b.start_time.slice(0, 5), svc: b.service, name: b.client_name, phone: b.phone, tel: 'tel:' + b.phone.replace(/\s/g, ''),
+        place: b.place === 'visit' ? ('Izbraukums: ' + (b.address || '')) : 'Studijā', note: b.comment || '',
+        price: b.price_eur != null ? String(b.price_eur).replace('.00', '').replace('.', ',') + ' €' + (b.place === 'visit' ? ' + ceļš' : '') : '',
+        status: statusLv[b.status] || b.status, isNew: b.status === 'new', isCancelled: b.status === 'cancelled', active: b.status !== 'cancelled',
+        confirm: () => this.setStatus(b.id, 'confirmed'), cancel: () => this.setStatus(b.id, 'cancelled')
+      })),
+      noBookings: st.bookings.length === 0
     };
   }
 }
@@ -369,6 +448,7 @@ class Component extends DCLogic {
 }
 </script>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/config.js"></script>
 <script src="js/dc-runtime.js"></script>
 </body>

@@ -37,20 +37,25 @@ python3 -m http.server 8000
 ## Publicēšana
 
 - **Netlify:** Add new site → Import from GitHub → izvēlies šo krātuvi. Build command atstāj tukšu, publish directory: `/`.
-- **Vercel:** Add New Project → Import šo krātuvi → Framework: Other. Build nav vajadzīgs.
+- **Vercel:** projekts `beautybydenize` (Denizes konts) — katra izmaiņa `main` zarā automātiski parādās https://beautybydenize.vercel.app
 - **GitHub Pages:** Settings → Pages → Branch `main`, mape `/ (root)`.
 
-## Administrācijas paneļa parole
+## Rezervācijas un administrācijas panelis (Supabase)
 
-`admin.html` atveras ar pieteikšanās ekrānu. Parole kodā netiek glabāta, tikai tās SHA-256 nospiedums failā `js/config.js` (`window.DC_ADMIN_HASH`).
+Rezervācijas glabājas Supabase projektā **beautybydenize** (organizācija „Beauty by Denize”, Denizes konts).
+Savienojums ir `js/config.js` failā (`DC_SUPABASE_URL`, `DC_SUPABASE_KEY`). Publishable atslēga ir paredzēta pārlūkam; datus aizsargā Row Level Security.
 
-**Paroles maiņa:**
-1. Izdomā jaunu paroli.
-2. Iegūsti tās nospiedumu, piemēram, terminālī: `printf '%s' 'JaunāParole' | shasum -a 256`
-   (vai pārlūka konsolē: `crypto.subtle.digest('SHA-256', new TextEncoder().encode('JaunāParole')).then(b => console.log([...new Uint8Array(b)].map(x => x.toString(16).padStart(2,'0')).join('')))`).
-3. Ieliec iegūto rindu `js/config.js` failā `DC_ADMIN_HASH` vietā un saglabā izmaiņas GitHub.
+Datubāzes shēma ir `supabase/schema.sql` (to var palaist atkārtoti Supabase → SQL Editor):
+- `work_hours` — nedēļas darba laiks (0 = pirmdiena);
+- `closed_slots` — konkrētā dienā slēgti laiki;
+- `time_off` — atvaļinājumi un brīvdienas;
+- `bookings` — rezervācijas. Datubāze pati neļauj divas rezervācijas vienā laikā un ārpus darba laika;
+- `admins` — e-pasti, kuriem ir piekļuve panelim (šobrīd denizedike25@gmail.com).
 
-**Svarīgi:** šī ir pārlūka pusē veidota aizsardzība. Tā paslēpj paneli no nejaušiem apmeklētājiem, bet nav īsta drošība, jo lapas kods ir publisks. Kad panelim būs īsti dati (rezervācijas, klientu tālruņi), tam vajag servera pieteikšanos, piemēram, Netlify Identity, Supabase Auth vai Netlify paroles aizsardzību visai lapai.
+Klientes redz tikai aizņemtos laikus (`busy_slots`), nevis citu klientu datus.
+
+**Pieteikšanās panelī:** `admin.html` → ievadi e-pastu → atver saiti e-pastā. Paroles nav.
+Lai piekļuvi dotu vēl kādam, Supabase → Table Editor → `admins` pievieno viņa e-pastu.
 
 ## Kas vēl jāizdara pirms palaišanas
 
@@ -61,15 +66,14 @@ python3 -m http.server 8000
 - sejas procedūru bildes.
 
 **Funkcijas, kas šobrīd ir tikai dizains:**
-- rezervācija neko nesaglabā un nesūta (brīvie laiki ir parauga laiki);
 - kontaktu forma un jaunumu pierakstīšanās nekur nesūta datus;
-- administrācijas panelis nav saistīts ar rezervācijām.
-
-Lai rezervācija strādātu, vajag īstu sistēmu: datubāzi, Denizes pieteikšanos administrācijas panelī un paziņojumus (SMS/e-pasts). Vai arī var iebūvēt gatavu rezervāciju rīku.
+- paziņojumi par jaunu rezervāciju (SMS/e-pasts) vēl nav — jaunās rezervācijas redz admin panelī;
+- admin paneļa iestatījumi „Laiku solis”, „Pauze”, „Rezervēt vismaz” un piemaksu summas vēl nav pieslēgti;
+- ceļa izdevumi netiek aprēķināti automātiski — Denize tos aprēķina pēc adreses.
 
 ## Cenu noteikumi rezervācijā
 
 - Vizītēm, kas **sākas** pirms 8:00 vai no 18:00, — piemaksa +15 € (31. decembrī — tikai no 21:00).
 - Izbraukums uz ballītēm un pasākumiem: +30 € + 0,40 €/km turp un atpakaļ (laminēšana un sejas procedūras — tikai studijā). Vietas izvēle parādās pēc datuma un laika izvēles.
-- Attālumu no Raudas ielas 4, Tukumā, jāaprēķina sistēmai pēc klientes adreses (Google Maps). Dizainā kilometri ir tikai piemērs.
+- Attālumu no Raudas ielas 4, Tukumā, Denize aprēķina pēc klientes adreses.
 - Rezervēt var līdz 2 gadiem uz priekšu.

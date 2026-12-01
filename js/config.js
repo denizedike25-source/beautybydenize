@@ -38,5 +38,10 @@ window.DC_BLOBS = {
   "f1884409c1f46d03824e55c6f8848516": "assets/img/darbs-03.jpg",
   "f621233c36e4a9099f452b9218d2b471": "assets/video/video-08.mp4"
 };
-// Admin paneļa paroles SHA-256 nospiedums (skat. README)
-window.DC_ADMIN_HASH = "f8d8d28812d6121036d13f1a6298f6cf3e80ff0108a20265b3b17c0fb1371d3e";
+// Supabase — rezervācijas un admin panelis (skat. README).
+// Publishable atslēga ir paredzēta pārlūkam; datus aizsargā Row Level Security.
+window.DC_SUPABASE_URL = "https://yqdighkicockedvglrjy.supabase.co";
+window.DC_SUPABASE_KEY = "sb_publishable_uA3tKLvGBVwNyQ22F4szHA_ph1W8h4B";
+window.DC_DB = (window.supabase && window.supabase.createClient)
+  ? window.supabase.createClient(window.DC_SUPABASE_URL, window.DC_SUPABASE_KEY)
+  : null;
