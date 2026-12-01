@@ -100,6 +100,9 @@ a{color:#F6E9E4}a:hover{color:#D6B98C}
 </div>
 </div>
 <template data-if value="{{ noDay }}" hint-placeholder-val="{{ true }}"><p style="margin: 0; font-size: 15px; color: #D6B98C">Izvēlies dienu, lai redzētu brīvos laikus.</p></template>
+<template data-if value="{{ loadingTimes }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 15px; color: #D6B98C">Ielādē brīvos laikus…</p></template>
+<template data-if value="{{ noTimes }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 15px; color: #D6B98C">Šajā dienā brīvu laiku vairs nav. Izvēlies citu dienu.</p></template>
+<template data-if value="{{ dayMsg }}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0; font-size: 15px; color: #F2B8A8">{{ dayMsg }}</p></template>
 <template data-for list="{{ timeGroups }}" as="g" hint-placeholder-count="3">
 <div style="display: flex; flex-direction: column; gap: 10px">
 <span class="cap" style="font-size: 10px; color: #D6B98C">{{ g.label }}</span>
@@ -136,9 +139,10 @@ a{color:#F6E9E4}a:hover{color:#D6B98C}
 <h2 class="disp" style="font-size: 32px; margin-bottom: 8px">3. Tavi dati</h2>
 <label style="display: flex; flex-direction: column; gap: 8px"><span class="cap" style="font-size: 10px">Vārds, uzvārds</span><input class="fld" type="text" value="{{ name }}" onInput="{{ setName }}" onChange="{{ setName }}"></label>
 <label style="display: flex; flex-direction: column; gap: 8px"><span class="cap" style="font-size: 10px">Tālrunis</span><input class="fld" type="tel" value="{{ phone }}" onInput="{{ setPhone }}" onChange="{{ setPhone }}"></label>
-<template data-if value="{{ visit }}" hint-placeholder-val="{{ false }}"><label style="display: flex; flex-direction: column; gap: 8px"><span class="cap" style="font-size: 10px">Adrese, kur atbraukt</span><input class="fld" type="text" value="{{ addr }}" onInput="{{ setAddr }}" onChange="{{ setAddr }}"></label><span style="font-size: 13px; color: #D6B98C; margin-top: -8px">Attālumu no Raudas ielas 4 un ceļa izdevumus turp un atpakaļ (0,40 €/km) sistēma aprēķina automātiski pēc adreses.</span></template>
-<label style="display: flex; flex-direction: column; gap: 8px"><span class="cap" style="font-size: 10px">Komentārs (piem., ādas īpatnības, vēlmes)</span><textarea class="fld" rows="3" style="padding: 12px 14px; resize: vertical"></textarea></label>
-<label style="display: flex; gap: 12px; align-items: flex-start; font-size: 14px; line-height: 1.5"><input type="checkbox" style="width: 20px; height: 20px; margin: 0; accent-color: #D6B98C"><span>Piekrītu, ka mani dati tiek izmantoti rezervācijas apstrādei.</span></label>
+<template data-if value="{{ visit }}" hint-placeholder-val="{{ false }}"><label style="display: flex; flex-direction: column; gap: 8px"><span class="cap" style="font-size: 10px">Adrese, kur atbraukt</span><input class="fld" type="text" value="{{ addr }}" onInput="{{ setAddr }}" onChange="{{ setAddr }}"></label><span style="font-size: 13px; color: #D6B98C; margin-top: -8px">Ceļa izdevumus turp un atpakaļ (0,40 €/km no Raudas ielas 4) Denize aprēķinās pēc adreses un apstiprinās kopā ar rezervāciju.</span></template>
+<label style="display: flex; flex-direction: column; gap: 8px"><span class="cap" style="font-size: 10px">Komentārs (piem., ādas īpatnības, vēlmes)</span><textarea class="fld" rows="3" maxlength="1000" value="{{ comment }}" onInput="{{ setComment }}" style="padding: 12px 14px; resize: vertical"></textarea></label>
+<label style="display: flex; gap: 12px; align-items: flex-start; font-size: 14px; line-height: 1.5"><input type="checkbox" checked="{{ consent }}" onChange="{{ setConsent }}" style="width: 20px; height: 20px; margin: 0; accent-color: #D6B98C"><span>Piekrītu, ka mani dati tiek izmantoti rezervācijas apstrādei.</span></label>
+<template data-if value="{{ sendErr }}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0; font-size: 15px; line-height: 1.6; color: #F2B8A8">{{ sendErr }}</p></template>
 </form>
 </template>
 
@@ -146,7 +150,7 @@ a{color:#F6E9E4}a:hover{color:#D6B98C}
 <div style="display: flex; flex-direction: column; gap: 20px; align-items: flex-start; padding: 24px 0">
 <svg aria-hidden="true" width="56" height="56" viewBox="0 0 56 56" fill="none" stroke="#D6B98C" stroke-width="1.5"><circle cx="28" cy="28" r="26"></circle><path d="M17 29l7 7 15-16"></path></svg>
 <h2 class="disp" style="font-size: 44px">Paldies, {{ firstName }}!</h2>
-<p style="margin: 0; font-size: 17px; line-height: 1.7; color: #E6D3C8">Tava rezervācija ir saņemta. Apstiprinājumu nosūtīšu īsziņā. Ja vajadzēs kaut ko mainīt, droši raksti man.</p>
+<p style="margin: 0; font-size: 17px; line-height: 1.7; color: #E6D3C8">Tava rezervācija ir saņemta. Sazināšos ar Tevi, lai to apstiprinātu. Ja vajadzēs kaut ko mainīt, droši raksti vai zvani man.</p>
 <p class="disp" style="font-size: 30px; font-style: italic; text-transform: none; letter-spacing: .02em; color: #D6B98C">Uz tikšanos, Denize</p>
 <button type="button" class="btn" onClick="{{ restart }}" style="border: 1px solid #D6B98C; background: transparent; color: #D6B98C">Jauna rezervācija</button>
 </div>
@@ -181,7 +185,52 @@ a{color:#F6E9E4}a:hover{color:#D6B98C}
 </template>
 <script type="text/x-dc" data-name="page">
 class Component extends DCLogic {
-  constructor(p) { super(p); this.state = { mo: 0, step: 1, svc: null, day: null, time: null, name: '', phone: '', place: 'studio', addr: '', km: '' }; }
+  constructor(p) {
+    super(p);
+    this.state = { mo: 0, step: 1, svc: null, day: null, time: null, name: '', phone: '', place: 'studio', addr: '', km: '',
+      comment: '', consent: false, sending: false, sendErr: '', dayMsg: '', wh: null, off: [], closed: {}, busy: {} };
+  }
+  // ---------- dati no Supabase ----------
+  componentDidMount() { this.loadBase(); }
+  async loadBase() {
+    const db = window.DC_DB;
+    if (!db) return;
+    const today = this.iso(new Date());
+    try {
+      const [wh, off, cl] = await Promise.all([
+        db.from('work_hours').select('*').order('weekday'),
+        db.from('time_off').select('start_date,end_date').gte('end_date', today),
+        db.from('closed_slots').select('day,slot').gt('day', today)
+      ]);
+      if (wh.error) throw wh.error;
+      const closed = {};
+      (cl.data || []).forEach((r) => { (closed[r.day] = closed[r.day] || []).push(this.toMin(r.slot)); });
+      this.setState({ wh: wh.data, off: off.data || [], closed });
+    } catch (e) { this.setState({ dayMsg: 'Neizdevās ielādēt brīvos laikus. Lūdzu, atsvaidzini lapu vai zvani +371 26645508.' }); }
+  }
+  async loadDay(isoDay) {
+    const db = window.DC_DB;
+    if (!db) { this.setState({ busy: { ...this.state.busy, [isoDay]: [] } }); return; }
+    const { data, error } = await db.rpc('busy_slots', { p_day: isoDay });
+    if (error) { this.setState({ dayMsg: 'Neizdevās ielādēt brīvos laikus. Mēģini vēlreiz.' }); return; }
+    const list = (data || []).map((r) => { const s = this.toMin(r.start_time); return [s, s + r.duration_min]; });
+    this.setState({ busy: { ...this.state.busy, [isoDay]: list } });
+  }
+  iso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  toMin(t) { return parseInt(t.slice(0, 2), 10) * 60 + parseInt(t.slice(3, 5), 10); }
+  async submit(payload) {
+    const db = window.DC_DB;
+    if (!db) { this.setState({ sendErr: 'Rezervāciju sistēma šobrīd nav pieejama. Lūdzu, zvani +371 26645508.' }); return; }
+    this.setState({ sending: true, sendErr: '' });
+    const { error } = await db.from('bookings').insert(payload);
+    if (!error) { this.setState({ sending: false, step: 4 }); return; }
+    if (error.code === '23P01' || /nav pieejams/.test(error.message || '')) {
+      this.setState({ sending: false, step: 2, time: null, dayMsg: 'Šo laiku kāds tikko rezervēja. Lūdzu, izvēlies citu laiku.' });
+      this.loadDay(payload.day);
+      return;
+    }
+    this.setState({ sending: false, sendErr: 'Neizdevās nosūtīt rezervāciju. Mēģini vēlreiz vai zvani +371 26645508.' });
+  }
   renderVals() {
     const st = this.state, set = (o) => this.setState(o);
     const svcs = [
@@ -203,39 +252,51 @@ class Component extends DCLogic {
     const mo = st.mo || 0;
     const first = new Date(base.getFullYear(), base.getMonth() + mo, 1);
     const dim = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
-    const keyOf = (d) => d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+    const whOf = (d) => (st.wh ? st.wh.find((w) => w.weekday === (d.getDay() + 6) % 7) : null);
+    const isOff = (k) => st.off.some((o) => k >= o.start_date && k <= o.end_date);
+    const dayClosed = (d) => { const w = whOf(d); return (st.wh && (!w || !w.is_open)) || isOff(this.iso(d)); };
     const cells = [];
     for (let b = 0; b < (first.getDay() + 6) % 7; b++) cells.push({ blank: true, dis: false, on: false, off: false, n: '' });
     for (let n = 1; n <= dim; n++) {
-      const d = new Date(first.getFullYear(), first.getMonth(), n), k = keyOf(d), dis = d <= base || d > maxD;
-      cells.push({ n, blank: false, dis, on: !dis && st.day === k, off: !dis && st.day !== k, pick: () => set({ day: k, time: null }) });
+      const d = new Date(first.getFullYear(), first.getMonth(), n), k = this.iso(d), dis = d <= base || d > maxD || dayClosed(d);
+      cells.push({ n, blank: false, dis, on: !dis && st.day === k, off: !dis && st.day !== k, pick: () => { set({ day: k, time: null, dayMsg: '' }); this.loadDay(k); } });
     }
     const monthOpts = []; for (let i = 0; i <= 24; i++) { const d = new Date(base.getFullYear(), base.getMonth() + i, 1); monthOpts.push({ v: String(i), label: monFull[d.getMonth()] + ' ' + d.getFullYear() }); }
     const dayDate = st.day === null ? null : (() => { const [y, m, dd] = st.day.split('-').map(Number); return new Date(y, m - 1, dd); })();
-    const seed = dayDate ? dayDate.getDate() + dayDate.getMonth() * 3 : 0;
     const sv = st.svc === null ? null : svcs[st.svc];
     const durMin = [75, 90, 180, 35, 30, 60, 75, 75, 75];
     const dur = st.svc === null ? 60 : durMin[st.svc];
-    const fmt = (m) => String(Math.floor(m / 60)).padStart(2, '0') + ':' + (m % 60 ? '30' : '00');
+    const fmt = (m) => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+    const w = dayDate ? whOf(dayDate) : null;
+    const openM = w ? this.toMin(w.open_time) : 360, closeM = w ? this.toMin(w.close_time) : 1320;
+    const busy = st.day !== null ? st.busy[st.day] : undefined;
+    const loadingTimes = st.day !== null && busy === undefined && !st.dayMsg;
     const all = [];
-    if (st.day !== null) for (let m = 360; m + dur <= 1320; m += 30) all.push(m);
-    const isTaken = (m) => ((m / 30) * 7 + seed * 5) % 9 < 3;
-    const dSel = dayDate;
-    const nye = !!dSel && dSel.getMonth() === 11 && dSel.getDate() === 31;
+    if (st.day !== null && busy !== undefined) for (let m = openM; m + dur <= closeM; m += 30) all.push(m);
+    const closedHere = st.day !== null ? (st.closed[st.day] || []) : [];
+    const isTaken = (m) => (busy || []).some(([a, b]) => m < b && m + dur > a) || closedHere.some((c) => c >= m && c < m + dur);
+    const nye = !!dayDate && dayDate.getMonth() === 11 && dayDate.getDate() === 31;
     const isExtra = (m) => (nye ? m >= 1260 : (m < 480 || m >= 1080));
-    const mk = (m) => { const t = fmt(m), tk = isTaken(m); return { label: t, extra: isExtra(m), taken: tk, on: !tk && st.time === t, off: !tk && st.time !== t, pick: () => set({ time: t }) }; };
-    const timeGroups = [['Rīts', 360, 720], ['Diena', 720, 1020], ['Vakars', 1020, 1320]]
+    const mk = (m) => { const t = fmt(m), tk = isTaken(m); return { label: t, extra: isExtra(m), taken: tk, on: !tk && st.time === t, off: !tk && st.time !== t, pick: () => set({ time: t, dayMsg: '' }) }; };
+    const timeGroups = [['Rīts', 0, 720], ['Diena', 720, 1020], ['Vakars', 1020, 1440]]
       .map(([label, a, b]) => ({ label, times: all.filter((m) => m >= a && m < b).map(mk) }))
       .filter((g) => g.times.length);
-    const dd = dayDate;
+    const noTimes = st.day !== null && busy !== undefined && !all.some((m) => !isTaken(m));
     const noVisit = [3, 4, 5, 6, 7, 8].includes(st.svc);
     const visit = st.place === 'visit' && !noVisit;
-    // Demo: īstā lapā attālumu aprēķinās Google Maps pēc adreses (no Raudas ielas 4, Tukums).
-    const addrT = st.addr.trim();
-    const kmN = addrT.length < 4 ? 0 : 5 + (addrT.split('').reduce((a, ch) => a + ch.charCodeAt(0), 0) % 56);
-    const kmFee = visit ? Math.round(kmN * 2 * 0.4 * 100) / 100 : 0;
-    const ready = (st.step === 1 && sv !== null) || (st.step === 2 && st.time !== null) || (st.step === 3 && st.name.trim() !== '' && st.phone.trim() !== '' && (!visit || st.addr.trim() !== ''));
+    const extra = !!sv && st.time !== null && isExtra(this.toMin(st.time));
+    const total = sv ? sv[3] + (extra ? 15 : 0) + (visit ? 30 : 0) : 0;
+    const ready = !st.sending && ((st.step === 1 && sv !== null) || (st.step === 2 && st.time !== null) || (st.step === 3 && st.name.trim().length >= 2 && st.phone.trim().length >= 6 && st.consent && (!visit || st.addr.trim() !== '')));
     const labels = ['Pakalpojums', 'Datums un laiks', 'Tavi dati', 'Apstiprinājums'];
+    const next = () => {
+      if (!ready) return;
+      if (st.step < 3) { set({ step: st.step + 1 }); return; }
+      this.submit({
+        service: sv[1], duration_min: dur, day: st.day, start_time: st.time, place: visit ? 'visit' : 'studio',
+        address: visit ? st.addr.trim() : null, client_name: st.name.trim(), phone: st.phone.trim(),
+        comment: st.comment.trim() || null, price_eur: total
+      });
+    };
     return {
       steps: labels.map((l, i) => ({ label: (i + 1) + '. ' + l, on: st.step === i + 1, off: st.step !== i + 1 })),
       s1: st.step === 1, s2: st.step === 2, s3: st.step === 3, s4: st.step === 4, nav: st.step < 4,
@@ -243,25 +304,27 @@ class Component extends DCLogic {
       setMo: (e) => set({ mo: parseInt(e.target.value, 10) }),
       canPrev: mo > 0, noPrev: mo === 0, canNext: mo < 24, noNext: mo >= 24,
       prevMo: () => set({ mo: Math.max(0, mo - 1) }), nextMo: () => set({ mo: Math.min(24, mo + 1) }),
-      timeGroups, noDay: st.day === null, hasTime: st.time !== null, isBridal: st.svc === 1, showPlace: st.time !== null && !noVisit,
-      name: st.name, phone: st.phone,
+      timeGroups, noDay: st.day === null, loadingTimes, noTimes, dayMsg: st.dayMsg,
+      hasTime: st.time !== null, isBridal: st.svc === 1, showPlace: st.time !== null && !noVisit,
+      name: st.name, phone: st.phone, comment: st.comment, consent: st.consent, sendErr: st.sendErr,
       setName: (e) => set({ name: e.target.value }), setPhone: (e) => set({ phone: e.target.value }),
+      setComment: (e) => set({ comment: e.target.value }), setConsent: (e) => set({ consent: e.target.checked }),
       firstName: st.name.trim().split(' ')[0] || '',
-      canBack: st.step > 1, noBack: st.step === 1,
+      canBack: st.step > 1 && !st.sending, noBack: st.step === 1 || st.sending,
       ready, notReady: !ready,
-      nextLabel: st.step === 3 ? 'Apstiprināt rezervāciju' : 'Tālāk',
-      next: () => ready && set({ step: st.step + 1 }), back: () => set({ step: st.step - 1 }),
-      restart: () => set({ step: 1, svc: null, day: null, time: null, name: '', phone: '', place: 'studio', addr: '', km: '' }),
+      nextLabel: st.sending ? 'Sūta…' : (st.step === 3 ? 'Apstiprināt rezervāciju' : 'Tālāk'),
+      next, back: () => set({ step: st.step - 1, sendErr: '' }),
+      restart: () => set({ step: 1, svc: null, day: null, time: null, name: '', phone: '', place: 'studio', addr: '', km: '', comment: '', consent: false, sendErr: '', dayMsg: '' }),
       places: [['studio', 'Pie manis', 'Raudas iela 4, Tukums', 'bez maksas'], ['visit', 'Atbraukšu pie Tevis', 'Ballītēm un pasākumiem · + ceļa izdevumi 0,40 €/km', '+30 €']].map(([k, name, sub, price]) => { const locked = k === 'visit' && noVisit; const on = !locked && (k === 'visit' ? visit : !visit); return { name, sub, price, locked, on, off: !locked && !on, pick: () => set({ place: k }) }; }),
       visit, addr: st.addr, setAddr: (e) => set({ addr: e.target.value }),
       km: st.km, setKm: (e) => set({ km: e.target.value }),
-      kmLabel: kmN > 0 ? ('Ceļš turp un atpakaļ: ' + kmN + ' km × 2 × 0,40 €') : 'Ceļa izdevumi (0,40 €/km)',
-      kmCost: kmN > 0 ? ('+' + kmFee.toFixed(2).replace('.', ',') + ' €') : 'pēc adreses',
+      kmLabel: 'Ceļa izdevumi (0,40 €/km)',
+      kmCost: 'pēc adreses',
       sumPlace: visit ? ('Pie klientes' + (st.addr.trim() ? ' — ' + st.addr.trim() : '')) : 'Raudas iela 4, Tukums, LV-3101',
       sumSvc: sv ? sv[1] : '—', sumDur: sv ? sv[2] : 'Vēl nav izvēlēts',
-      sumWhen: dd ? (wds[dd.getDay()] + ', ' + dd.getDate() + '. ' + mons[dd.getMonth()] + ' ' + dd.getFullYear() + (st.time ? ' · ' + st.time : '')) : '—',
-      hasExtra: !!sv && st.time !== null && isExtra(parseInt(st.time.slice(0, 2), 10) * 60 + parseInt(st.time.slice(3), 10)),
-      sumPrice: sv ? (sv[3] + (st.time !== null && isExtra(parseInt(st.time.slice(0, 2), 10) * 60 + parseInt(st.time.slice(3), 10)) ? 15 : 0) + (visit ? 30 + kmFee : 0)).toFixed(2).replace('.00', '').replace('.', ',') + ' €' + (visit && kmN === 0 ? ' + ceļš' : '') : '—'
+      sumWhen: dayDate ? (wds[dayDate.getDay()] + ', ' + dayDate.getDate() + '. ' + mons[dayDate.getMonth()] + ' ' + dayDate.getFullYear() + (st.time ? ' · ' + st.time : '')) : '—',
+      hasExtra: extra,
+      sumPrice: sv ? String(total).replace('.', ',') + ' €' + (visit ? ' + ceļš' : '') : '—'
     };
   }
 }
@@ -404,6 +467,7 @@ class Component extends DCLogic {
 }
 </script>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/config.js"></script>
 <script src="js/dc-runtime.js"></script>
 </body>
