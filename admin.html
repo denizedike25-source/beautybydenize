@@ -244,7 +244,7 @@ body{margin:0;background:#F4ECE3}
 
 <template data-if value="{{ tabBookings }}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; flex-direction: column; gap: 24px">
-<div><span class="cap" style="color: #7A5240">Pārskats</span><h1 class="disp" style="font-size: clamp(28px, 11vw, 44px); margin-top: 8px">Rezervācijas</h1></div>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px"><div><span class="cap" style="color: #7A5240">Pārskats</span><h1 class="disp" style="font-size: clamp(28px, 11vw, 44px); margin-top: 8px">Rezervācijas</h1></div><button type="button" class="btn" onClick="{{ addBooking }}" style="border: 0; background: #3B2418; color: #F6E9E4">+ Pievienot rezervāciju</button></div>
 <template data-if value="{{ gcalErr }}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0; font-size: 14px; color: #A23B2A">Neizdevās nolasīt Google kalendāru. Pārbaudi kalendāra saiti Vercel iestatījumos (GOOGLE_ICS_URL).</p></template>
 <template data-if value="{{ editing }}" hint-placeholder-val="{{ false }}">
 <form class="card" onSubmit="{{ saveEdit }}" style="display: flex; flex-direction: column; gap: 18px; border-color: #B08A5E">
@@ -469,6 +469,15 @@ class Component extends DCLogic {
     try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
   }
   // Google ieraksts → vietnes rezervācija (Google kalendārā nekas netiek mainīts)
+  // Denizes pašas pievienota rezervācija: bez darba laika un datuma ierobežojumiem
+  startNew() {
+    const d = new Date();
+    this.setState({ editId: 'new', edFrom: null, edErr: '', ed: {
+      day: this.iso(d), time: '10:00', service: 'Soft Glam / Glamour make-up', dur: '75', name: '', phone: '',
+      place: 'studio', address: '', price: '', status: 'confirmed', comment: ''
+    } });
+    try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
+  }
   startTransfer(g) {
     const t = g.title || '';
     const svcRules = [[/skrop.*uzac|uzac.*skrop/i, 'Skropstu & uzacu laminēšana', 60], [/skrop|lash/i, 'Skropstu laminēšana', 30], [/uzac|brow/i, 'Uzacu laminēšana', 35],
@@ -505,7 +514,7 @@ class Component extends DCLogic {
     };
     if (this.state.editId === 'new') {
       const ins = await window.DC_DB.from('bookings').insert(row);
-      if (ins.error) { this.setState({ edBusy: false, edErr: ins.error.code === '23P01' ? 'Šajā laikā jau ir cita vietnes rezervācija.' : 'Neizdevās saglabāt: ' + ins.error.message }); return; }
+      if (ins.error) { this.setState({ edBusy: false, edErr: ins.error.code === '23P01' ? 'Šajā laikā jau ir cita vietnes rezervācija — izvēlies citu laiku vai vispirms atcel to.' : 'Neizdevās saglabāt: ' + ins.error.message }); return; }
       this.setState({ edBusy: false, editId: null, ed: null, edFrom: null, msg: '' });
       this.load();
       return;
@@ -1052,7 +1061,7 @@ class Component extends DCLogic {
         svc: g.title || 'Aizņemts', name: '', phone: '', tel: '', place: '', note: '', price: '',
         status: 'Google kalendārs', isNew: false, isCancelled: false, active: false, canEdit: false, isGoogle: true, transfer: () => this.startTransfer(g)
       }))).sort((x, y) => (x.sort < y.sort ? -1 : 1)),
-      editing: !!st.editId && !!st.ed, edTitle: st.editId === 'new' ? 'Pārnest uz vietni' : 'Labot rezervāciju', edIsNew: st.editId === 'new', edSave: st.editId === 'new' ? 'Saglabāt kā vietnes rezervāciju' : 'Saglabāt izmaiņas', edErr: st.edErr, edBusy: !!st.edBusy, cancelEdit: () => set({ editId: null, ed: null, edFrom: null, edErr: '' }), saveEdit: (e) => this.saveEdit(e),
+      editing: !!st.editId && !!st.ed, edTitle: st.editId === 'new' ? (st.edFrom ? 'Pārnest uz vietni' : 'Jauna rezervācija') : 'Labot rezervāciju', addBooking: () => this.startNew(), edIsNew: st.editId === 'new', edSave: st.editId === 'new' ? (st.edFrom ? 'Saglabāt kā vietnes rezervāciju' : 'Pievienot rezervāciju') : 'Saglabāt izmaiņas', edErr: st.edErr, edBusy: !!st.edBusy, cancelEdit: () => set({ editId: null, ed: null, edFrom: null, edErr: '' }), saveEdit: (e) => this.saveEdit(e),
       edTimes: (() => { const t = []; for (let m = 300; m <= 1410; m += 15) t.push(String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0')); if (st.ed && !t.includes(st.ed.time)) t.unshift(st.ed.time); return t; })(),
       edServices: (() => {
         const list = [['Soft Glam / Glamour make-up', 75], ['Bridal morning ritual', 90], ['Meistarklase', 180], ['Uzacu laminēšana', 35], ['Skropstu laminēšana', 30], ['Skropstu & uzacu laminēšana', 60], ['Sebo Balance Therapy', 75], ['Glow Energy Facial', 75], ['Triple Acid Custom Peel', 75]];
