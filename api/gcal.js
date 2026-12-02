@@ -4,6 +4,8 @@
 // Vercel → Settings → Environment Variables:
 //   GOOGLE_ICS_URL — Google kalendāra „Slepenā adrese iCal formātā” (Settings → kalendārs → Integrate calendar)
 //
+// Tiek ņemti tikai skaistumkopšanas pieraksti (skat. KEYWORDS).
+//
 // GET /api/gcal?from=2026-12-01&to=2026-12-31
 //   → { busy: [{ day: '2026-12-03', start: '10:00', end: '11:30' }] }  (bez nosaukumiem — redz visi)
 //   Ar admin pieteikšanās tokenu (Authorization: Bearer …) atbildē ir arī notikuma nosaukums.
@@ -12,6 +14,18 @@ const ical = require('node-ical');
 const SUPABASE_URL = process.env.SUPABASE_URL || 'https://yqdighkicockedvglrjy.supabase.co';
 const SUPABASE_KEY = process.env.SUPABASE_KEY || 'sb_publishable_uA3tKLvGBVwNyQ22F4szHA_ph1W8h4B';
 const TZ = 'Europe/Riga';
+
+// Ņem vērā tikai skaistumkopšanas pierakstus — personīgie notikumi (ārsts, sports u. c.) netiek rādīti.
+// Notikums tiek ņemts, ja tā nosaukumā vai aprakstā ir kāds no šiem vārdiem (lielie/mazie burti un garumzīmes nav svarīgas).
+// Sarakstu var mainīt Vercel mainīgajā GCAL_KEYWORDS (vārdi atdalīti ar komatu).
+const KEYWORDS = (process.env.GCAL_KEYWORDS ||
+  'make-up,makeup,make up,meikap,grim,vizaz,uzac,skrop,lamin,brow,lash,sej,facial,peel,glow,sebo,procedur,bridal,ligav,kaz,meistarklas,masterclass,ballit,fotosesij,izbrauk,klient')
+  .split(',').map((w) => norm(w.trim())).filter(Boolean);
+function norm(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+function isBeauty(ev) {
+  const txt = norm((typeof ev.summary === 'string' ? ev.summary : (ev.summary && ev.summary.val) || '') + ' ' + (typeof ev.description === 'string' ? ev.description : ''));
+  return KEYWORDS.some((w) => txt.includes(w));
+}
 
 const fmt = new Intl.DateTimeFormat('en-CA', {
   timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
@@ -74,6 +88,7 @@ module.exports = async function handler(req, res) {
     for (const ev of Object.values(data)) {
       if (!ev || ev.type !== 'VEVENT' || ev.status === 'CANCELLED') continue;
       if (String(ev.transparency || '').toUpperCase() === 'TRANSPARENT') continue; // „Brīvs” notikums netraucē rezervācijām
+      if (!isBeauty(ev)) continue; // tikai make-up, uzacis, skropstas un līdzīgi pieraksti
       const title = typeof ev.summary === 'string' ? ev.summary : (ev.summary && ev.summary.val) || 'Aizņemts';
       let items;
       if (ev.rrule) {

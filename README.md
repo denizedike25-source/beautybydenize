@@ -86,6 +86,7 @@ Lai piekļuvi dotu vēl kādam, Supabase → Table Editor → `admins` pievieno 
 - rezervācijas lapā kalendāra notikumu laiki nav pieejami rezervēšanai;
 - admin panelī notikumi redzami sadaļā „Rezervācijas” (statuss „Google kalendārs”), dienu grafikā un Instagram bildē tie skaitās aizņemti.
 Notikumi, kas Google kalendārā atzīmēti kā „Brīvs”, netiek ņemti vērā.
+Tiek ņemti tikai skaistumkopšanas pieraksti — notikumi, kuru nosaukumā vai aprakstā ir, piemēram, „make-up”, „grims”, „uzacis”, „skropstas”, „laminēšana”, „sejas”, „līgava”, „meistarklase”, „kliente”. Personīgie notikumi netiek rādīti. Vārdu sarakstu var mainīt ar Vercel mainīgo `GCAL_KEYWORDS`.
 
 Iestatīšana: Google Calendar → Iestatījumi → kalendārs → „Integrēt kalendāru” → **Slepenā adrese iCal formātā** → nokopē.
 Vercel → projekts → Settings → Environment Variables → `GOOGLE_ICS_URL` = šī adrese → Redeploy.
