@@ -149,19 +149,19 @@ body{margin:0;background:#F4ECE3}
 <template data-if value="{{ selVac }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 15px; line-height: 1.6; color: #8C6650">Šī diena ir atvaļinājumā. Lai to mainītu, noņem atvaļinājumu zemāk sadaļā „Atvaļinājums / brīvdienas”.</p></template>
 <template data-if value="{{ selEditable }}" hint-placeholder-val="{{ true }}">
 <div style="display: flex; flex-direction: column; gap: 10px">
-<span class="cap" style="font-size: 10px; color: #7A5240">Strādāju</span>
-<template data-for list="{{ ranges }}" as="r" hint-placeholder-count="1">
-<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
-<label style="display: flex; align-items: center; gap: 8px"><span style="font-size: 13px; color: #7A5240">no</span><select class="sel" value="{{ r.from }}" onChange="{{ r.setFrom }}"><template data-for list="{{ hours }}" as="h" hint-placeholder-count="4"><option value="{{ h }}">{{ h }}</option></template></select></label>
-<label style="display: flex; align-items: center; gap: 8px"><span style="font-size: 13px; color: #7A5240">līdz</span><select class="sel" value="{{ r.to }}" onChange="{{ r.setTo }}"><template data-for list="{{ hours }}" as="h" hint-placeholder-count="4"><option value="{{ h }}">{{ h }}</option></template></select></label>
-<button type="button" onClick="{{ r.del }}" aria-label="Noņemt šo laiku" style="min-width: 40px; min-height: 40px; border: 0; background: transparent; color: #7A5240; cursor: pointer; font-size: 20px">×</button>
-</div>
+<span class="cap" style="font-size: 10px; color: #7A5240">Atzīmē stundas, kurās strādā</span>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px">
+<template data-for list="{{ hourTiles }}" as="h" hint-placeholder-count="16">
+<template data-if value="{{ h.on }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ h.toggle }}" aria-pressed="true" style="min-height: 48px; white-space: nowrap; padding: 0 4px; font: inherit; font-size: 13px; cursor: pointer; border-radius: 4px; background: #3B2418; color: #F6E9E4; border: 1px solid #3B2418; display: flex; align-items: center; justify-content: center; gap: 6px"><span aria-hidden="true" style="color: #D6B98C">✓</span>{{ h.label }}</button></template>
+<template data-if value="{{ h.off }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ h.toggle }}" aria-pressed="false" style="min-height: 48px; white-space: nowrap; padding: 0 4px; font: inherit; font-size: 13px; cursor: pointer; border-radius: 4px; background: #fff; color: #7A5240; border: 1px solid #E3D5C6">{{ h.label }}</button></template>
 </template>
-<template data-if value="{{ noRanges }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 14px; color: #8C6650">Šajā dienā nestrādā. Pievieno laiku, ja vēlies strādāt.</p></template>
+</div>
+<p style="margin: 0; font-size: 15px; color: #3B2418"><span style="color: #7A5240">Strādā:</span> {{ draftSummary }}</p>
 <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
-<button type="button" onClick="{{ addRange }}" style="font: inherit; font-size: 14px; min-height: 40px; padding: 0 14px; border: 1px dashed #B08A5E; background: transparent; color: #3B2418; border-radius: 4px; cursor: pointer">+ Pievienot laiku</button>
 <span style="font-size: 12px; color: #8C6650">Ātri:</span>
 <template data-for list="{{ presets }}" as="p" hint-placeholder-count="4"><button type="button" onClick="{{ p.pick }}" style="font: inherit; font-size: 13px; min-height: 36px; padding: 0 12px; border: 1px solid #E3D5C6; background: #FBF7F2; color: #3B2418; border-radius: 999px; cursor: pointer">{{ p.label }}</button></template>
+<button type="button" onClick="{{ clearDraft }}" style="font: inherit; font-size: 13px; min-height: 36px; padding: 0 12px; border: 0; background: transparent; color: #7A5240; text-decoration: underline; cursor: pointer">Notīrīt</button>
+</div>
 </div>
 </div>
 <template data-if value="{{ dayErr }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 14px; color: #A23B2A">{{ dayErr }}</span></template>
@@ -208,6 +208,45 @@ body{margin:0;background:#F4ECE3}
 </div>
 </template>
 
+<template data-if value="{{ tabIg }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 10px"><span class="cap" style="color: #7A5240">Instagram</span><h1 class="disp" style="font-size: clamp(28px, 11vw, 44px)">Brīvie laiki bildē</h1><p style="margin: 0; font-size: 15px; line-height: 1.6; color: #5A3826; max-width: 720px">Bilde tiek veidota no „Dienu grafika” un ņem vērā jau rezervētos un aizvērtos laikus. Uz telefona spied „Ievietot Instagram” — atvērsies kopīgošana, kur izvēlies Instagram (stāstu vai ierakstu).</p></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 24px; align-items: start">
+
+<div class="card" style="display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; flex-direction: column; gap: 10px"><span class="cap" style="font-size: 10px; color: #7A5240">Periods</span>
+<div style="display: flex; flex-wrap: wrap; gap: 8px"><template data-for list="{{ igPeriods }}" as="o" hint-placeholder-count="4">
+<template data-if value="{{ o.on }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ o.pick }}" style="font: inherit; font-size: 14px; min-height: 40px; padding: 0 16px; border-radius: 999px; cursor: pointer; background: #3B2418; color: #F6E9E4; border: 1px solid #3B2418">{{ o.label }}</button></template>
+<template data-if value="{{ o.off }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ o.pick }}" style="font: inherit; font-size: 14px; min-height: 40px; padding: 0 16px; border-radius: 999px; cursor: pointer; background: #FBF7F2; color: #3B2418; border: 1px solid #E3D5C6">{{ o.label }}</button></template>
+</template></div></div>
+<div style="display: flex; flex-direction: column; gap: 10px"><span class="cap" style="font-size: 10px; color: #7A5240">Formāts</span>
+<div style="display: flex; flex-wrap: wrap; gap: 8px"><template data-for list="{{ igFormats }}" as="o" hint-placeholder-count="2">
+<template data-if value="{{ o.on }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ o.pick }}" style="font: inherit; font-size: 14px; min-height: 40px; padding: 0 16px; border-radius: 999px; cursor: pointer; background: #3B2418; color: #F6E9E4; border: 1px solid #3B2418">{{ o.label }}</button></template>
+<template data-if value="{{ o.off }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ o.pick }}" style="font: inherit; font-size: 14px; min-height: 40px; padding: 0 16px; border-radius: 999px; cursor: pointer; background: #FBF7F2; color: #3B2418; border: 1px solid #E3D5C6">{{ o.label }}</button></template>
+</template></div></div>
+<div style="display: flex; flex-direction: column; gap: 10px"><span class="cap" style="font-size: 10px; color: #7A5240">Krāsas</span>
+<div style="display: flex; flex-wrap: wrap; gap: 8px"><template data-for list="{{ igThemes }}" as="o" hint-placeholder-count="2">
+<template data-if value="{{ o.on }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ o.pick }}" style="font: inherit; font-size: 14px; min-height: 40px; padding: 0 16px; border-radius: 999px; cursor: pointer; background: #3B2418; color: #F6E9E4; border: 1px solid #3B2418">{{ o.label }}</button></template>
+<template data-if value="{{ o.off }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ o.pick }}" style="font: inherit; font-size: 14px; min-height: 40px; padding: 0 16px; border-radius: 999px; cursor: pointer; background: #FBF7F2; color: #3B2418; border: 1px solid #E3D5C6">{{ o.label }}</button></template>
+</template></div></div>
+<label style="display: flex; flex-direction: column; gap: 8px"><span class="cap" style="font-size: 10px; color: #7A5240">Virsraksts</span><input class="sel" type="text" maxlength="40" value="{{ igTitle }}" onInput="{{ setIgTitle }}" placeholder="Brīvie laiki"></label>
+<div style="display: flex; flex-direction: column; gap: 10px; border-top: 1px solid #F0E6DC; padding-top: 18px">
+<template data-if value="{{ igCanShare }}" hint-placeholder-val="{{ false }}"><button type="button" class="btn" onClick="{{ igShare }}" disabled="{{ igBusy }}" style="border: 0; background: #3B2418; color: #F6E9E4">Ievietot Instagram</button></template>
+<template data-if value="{{ igReady }}" hint-placeholder-val="{{ true }}"><a class="btn" href="{{ igUrl }}" download="{{ igFile }}" style="text-decoration: none; border: 1px solid #3B2418; background: transparent; color: #3B2418">Lejupielādēt bildi</a></template>
+<template data-if value="{{ igMsg }}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; color: #7A5240">{{ igMsg }}</span></template>
+<span style="font-size: 13px; line-height: 1.5; color: #8C6650">Uz datora: lejupielādē bildi un augšupielādē Instagram, vai nosūti to sev uz telefonu.</span>
+</div>
+</div>
+
+<div class="card" style="display: flex; flex-direction: column; align-items: center; gap: 12px; background: #EFE7DF">
+<template data-if value="{{ igReady }}" hint-placeholder-val="{{ true }}"><img src="{{ igUrl }}" alt="Instagram bildes priekšskatījums ar brīvajiem laikiem" style="width: 100%; max-width: {{ igPrevW }}; height: auto; display: block; box-shadow: 0 10px 30px rgba(43,29,22,.18)"></template>
+<template data-if value="{{ igLoading }}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; color: #7A5240; padding: 40px 0">Veido bildi…</span></template>
+<span style="font-size: 12px; color: #8C6650">{{ igInfo }}</span>
+</div>
+</div>
+</div>
+</template>
+
 <template data-if value="{{ tabBookings }}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; flex-direction: column; gap: 24px">
 <div><span class="cap" style="color: #7A5240">Pārskats</span><h1 class="disp" style="font-size: clamp(28px, 11vw, 44px); margin-top: 8px">Rezervācijas</h1></div>
@@ -236,7 +275,7 @@ class Component extends DCLogic {
     super(p);
     const names = ['Pirmdiena', 'Otrdiena', 'Trešdiena', 'Ceturtdiena', 'Piektdiena', 'Sestdiena', 'Svētdiena'];
     const w = names.map((n) => ({ name: n, on: true, from: '06:00', to: '22:00' }));
-    this.state = { tab: 'hours', week: w, saved: false, hoursErr: '', calMo: 0, selDay: null, draft: null, dayHours: {}, needsDb: false, dayErr: '', dayOk: '', busyDay: false, closed: {}, bookings: [], off: [], offFrom: '', offTo: '', offErr: '',
+    this.state = { tab: 'hours', week: w, saved: false, hoursErr: '', igPeriod: 'week', igFormat: 'story', igTheme: 'dark', igTitle: 'Brīvie laiki', igUrl: '', igFile: '', igLoading: false, igMsg: '', igInfo: '', calMo: 0, selDay: null, draft: null, dayHours: {}, needsDb: false, dayErr: '', dayOk: '', busyDay: false, closed: {}, bookings: [], off: [], offFrom: '', offTo: '', offErr: '',
       authed: false, checking: true, email: '', sent: false, err: '', msg: '' };
   }
   // ---------- pieteikšanās ----------
@@ -280,7 +319,9 @@ class Component extends DCLogic {
     const dayHours = {};
     (dh.data || []).forEach((r) => { (dayHours[r.day] = dayHours[r.day] || []).push([r.start_time.slice(0, 5), r.end_time.slice(0, 5)]); });
     const week = this.state.week.map((d, i) => { const r = (wh.data || []).find((x) => x.weekday === i); return r ? { ...d, on: r.is_open, from: r.open_time.slice(0, 5), to: r.close_time.slice(0, 5) } : d; });
+    this.igCanShare = (() => { try { return !!(navigator.canShare && navigator.canShare({ files: [new File(['x'], 'a.png', { type: 'image/png' })] })); } catch (e) { return false; } })();
     this.setState({ week, closed, dayHours, needsDb: !!dh.error, bookings: bk.data || [], off: off.data || [], msg: (wh.error || bk.error) ? 'Daļu datu neizdevās ielādēt.' : '' });
+    if (this.state.tab === 'insta') this.igRender();
   }
   async saveHours() {
     const bad = this.state.week.find((d) => d.on && d.to <= d.from);
@@ -374,12 +415,141 @@ class Component extends DCLogic {
     const { error } = await window.DC_DB.from('bookings').update({ status }).eq('id', id);
     if (error) this.setState({ msg: 'Neizdevās mainīt statusu.' }); else this.load();
   }
+  // ---------- Instagram bilde ----------
+  // Brīvie laika logi dienā: dienas grafiks mīnus rezervācijas un aizvērtie laiki
+  igWindows(k) {
+    const st = this.state, info = this.dayInfo(k);
+    if (!info.ranges.length) return [];
+    const bk = st.bookings.filter((b) => b.day === k && b.status !== 'cancelled').map((b) => { const s = this.toMin(b.start_time); return [s, s + b.duration_min]; });
+    const hm = (m) => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+    const free = [];
+    info.ranges.forEach(([a, b]) => {
+      for (let m = this.toMin(a); m + 30 <= this.toMin(b); m += 30) {
+        if (!bk.some(([x, y]) => m < y && m + 30 > x) && !st.closed[k + '|' + hm(m)]) free.push(m);
+      }
+    });
+    const out = [];
+    free.forEach((m) => { const last = out[out.length - 1]; if (last && last[1] === m) last[1] = m + 30; else out.push([m, m + 30]); });
+    const t = (m) => Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0');
+    return out.map(([a, b]) => t(a) + '–' + t(b));
+  }
+  igPeriod() {
+    const st = this.state, base = new Date(); base.setHours(0, 0, 0, 0);
+    const add = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+    const mons = ['janv.', 'febr.', 'marts', 'apr.', 'maijs', 'jūn.', 'jūl.', 'aug.', 'sept.', 'okt.', 'nov.', 'dec.'];
+    const monFull = ['janvāris', 'februāris', 'marts', 'aprīlis', 'maijs', 'jūnijs', 'jūlijs', 'augusts', 'septembris', 'oktobris', 'novembris', 'decembris'];
+    const tomorrow = add(base, 1), sunday = add(base, (7 - base.getDay()) % 7);
+    let from, to, label;
+    const p = st.igPeriod || 'week';
+    if (p === 'week') { from = tomorrow; to = sunday < tomorrow ? add(sunday, 7) : sunday; }
+    else if (p === 'next') { from = add(sunday < tomorrow ? add(sunday, 7) : sunday, 1); to = add(from, 6); }
+    else if (p === 'month') { from = tomorrow; to = new Date(base.getFullYear(), base.getMonth() + 1, 0); }
+    else { from = new Date(base.getFullYear(), base.getMonth() + 1, 1); to = new Date(base.getFullYear(), base.getMonth() + 2, 0); }
+    if (p === 'month' || p === 'nextMonth') label = monFull[from.getMonth()] + (from.getFullYear() !== base.getFullYear() ? ' ' + from.getFullYear() : '');
+    else label = from.getMonth() === to.getMonth() ? from.getDate() + '.–' + to.getDate() + '. ' + monFull[to.getMonth()] : from.getDate() + '. ' + mons[from.getMonth()] + ' – ' + to.getDate() + '. ' + mons[to.getMonth()];
+    const days = [];
+    for (let d = new Date(from); d <= to; d = add(d, 1)) {
+      const k = this.iso(d), w = this.igWindows(k);
+      if (w.length) days.push({ k, label: ['Sv', 'P', 'O', 'T', 'C', 'Pk', 'S'][d.getDay()] + ' ' + d.getDate() + '.' + (d.getMonth() + 1) + '.', w });
+    }
+    return { label, days, key: p };
+  }
+  igLater() { clearTimeout(this.igT); this.igT = setTimeout(() => this.igRender(), 350); }
+  async igRender() {
+    const seq = (this.igSeq = (this.igSeq || 0) + 1);
+    this.setState({ igLoading: !this.state.igUrl });
+    if (!this.igFonts) { this.igFonts = true; try { await Promise.race([Promise.all(['400 60px "Cormorant Garamond"', '500 60px "Cormorant Garamond"', 'italic 400 60px "Cormorant Garamond"', '300 30px Manrope', '400 30px Manrope', '500 30px Manrope'].map((f) => document.fonts.load(f))), new Promise((r) => setTimeout(r, 2500))]); } catch (e) {} }
+    if (seq !== this.igSeq) return;
+    const st = this.state, story = (st.igFormat || 'story') === 'story', light = st.igTheme === 'light';
+    const W = 1080, H = story ? 1920 : 1350;
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const x = c.getContext('2d');
+    const P = light
+      ? { bg: '#F4ECE3', fg: '#3B2418', gold: '#B08A5E', muted: '#7A5240', line: '#DCCAB6' }
+      : { bg: '#2A1910', fg: '#F6E9E4', gold: '#D6B98C', muted: '#CDB8AA', line: 'rgba(214,185,140,.32)' };
+    const serif = '"Cormorant Garamond", Georgia, serif', sans = 'Manrope, Helvetica, Arial, sans-serif';
+    // teksts ar burtu atstarpi
+    const spaced = (t, cx, y, sp, align) => {
+      const ws = [...t].map((ch) => x.measureText(ch).width), tw = ws.reduce((a, b) => a + b, 0) + sp * (ws.length - 1);
+      let px = align === 'center' ? cx - tw / 2 : align === 'right' ? cx - tw : cx;
+      x.textAlign = 'left'; [...t].forEach((ch, i) => { x.fillText(ch, px, y); px += ws[i] + sp; });
+      return tw;
+    };
+    const fit = (t, font, size, maxW, sp) => { let s = size; do { x.font = font.replace('{s}', s); const tw = [...t].reduce((a, ch) => a + x.measureText(ch).width, 0) + (sp || 0) * s * (t.length - 1); if (tw <= maxW) break; s -= 2; } while (s > 14); return s; };
+    x.fillStyle = P.bg; x.fillRect(0, 0, W, H);
+    x.strokeStyle = P.line; x.lineWidth = 2; x.strokeRect(40, 40, W - 80, H - 80);
+    x.textBaseline = 'alphabetic';
+    const per = this.igPeriod();
+    let y = story ? 210 : 150;
+    x.fillStyle = P.gold; x.font = '500 26px ' + sans; spaced('BEAUTY BY DENIZE', W / 2, y, 9, 'center');
+    y += story ? 130 : 105;
+    const title = (st.igTitle || 'Brīvie laiki').toUpperCase();
+    const ts = fit(title, '400 {s}px ' + serif, story ? 104 : 88, W - 200, 0.08);
+    x.fillStyle = P.fg; x.font = '400 ' + ts + 'px ' + serif; spaced(title, W / 2, y, ts * 0.08, 'center');
+    y += story ? 70 : 58;
+    x.fillStyle = P.muted; x.font = 'italic 400 ' + (story ? 46 : 40) + 'px ' + serif; x.textAlign = 'center'; x.fillText(per.label, W / 2, y);
+    y += story ? 50 : 40;
+    x.fillStyle = P.gold; x.fillRect(W / 2 - 60, y, 120, 2);
+    const footH = story ? 300 : 240, top = y + (story ? 70 : 50), bottom = H - footH, avail = bottom - top;
+    const n = per.days.length;
+    if (!n) {
+      x.fillStyle = P.fg; x.font = 'italic 400 ' + (story ? 52 : 46) + 'px ' + serif; x.textAlign = 'center';
+      x.fillText('Šajā periodā brīvo laiku', W / 2, top + avail / 2 - 30); x.fillText('vairs nav', W / 2, top + avail / 2 + 34);
+    } else {
+      const cols = (story ? n > 14 : n > 9) ? 2 : 1, perCol = Math.ceil(n / cols);
+      const rowH = Math.min(story ? 118 : 104, avail / perCol);
+      const colW = cols === 1 ? W - 240 : (W - 200) / 2 - 20, x0 = cols === 1 ? 120 : 100;
+      const fs = Math.max(20, Math.min(cols === 1 ? 44 : 34, rowH * 0.42));
+      const dayW = cols === 1 ? 210 : 150, room = colW - dayW;
+      const wOf = (t, size) => { x.font = '400 ' + size + 'px ' + sans; return x.measureText(t).width; };
+      const startY = top + Math.max(0, (avail - perCol * rowH) / 2);
+      per.days.forEach((d, i) => {
+        const col = Math.floor(i / perCol), row = i % perCol;
+        const cx = x0 + col * (colW + 40), cy = startY + row * rowH;
+        x.fillStyle = P.line; x.fillRect(cx, cy + rowH - 1, colW, 1);
+        const by = cy + rowH / 2 + fs * 0.36;
+        x.fillStyle = P.gold; x.font = '500 ' + Math.round(fs * 1.12) + 'px ' + serif; x.textAlign = 'left'; x.fillText(d.label, cx, by);
+        // laiki vienā rindā; ja neietilpst — divās rindās; ja arī tad ne — mazāki burti
+        const one = d.w.join('  ·  ');
+        x.fillStyle = P.fg; x.textAlign = 'right';
+        if (wOf(one, fs) <= room) { x.font = '400 ' + fs + 'px ' + sans; x.fillText(one, cx + colW, by); }
+        else {
+          const half = Math.ceil(d.w.length / 2), l1 = d.w.slice(0, half).join('  ·  '), l2 = d.w.slice(half).join('  ·  ');
+          let s2 = Math.min(fs, Math.floor(rowH * 0.34));
+          while (s2 > 14 && Math.max(wOf(l1, s2), wOf(l2, s2)) > room) s2 -= 1;
+          x.font = '400 ' + s2 + 'px ' + sans;
+          if (l2) { x.fillText(l1, cx + colW, cy + rowH / 2 - s2 * 0.2); x.fillText(l2, cx + colW, cy + rowH / 2 + s2 * 0.95); }
+          else x.fillText(l1, cx + colW, by);
+        }
+      });
+    }
+    let fy = H - footH + (story ? 105 : 62);
+    x.fillStyle = P.gold; x.font = '500 24px ' + sans; spaced('REZERVĒ LAIKU', W / 2, fy, 8, 'center');
+    fy += story ? 72 : 56;
+    x.fillStyle = P.fg; x.font = '400 ' + (story ? 58 : 50) + 'px ' + serif; spaced('beautybydenize.com', W / 2, fy, 2, 'center');
+    fy += story ? 56 : 44;
+    x.fillStyle = P.muted; x.font = '300 ' + (story ? 30 : 27) + 'px ' + sans; x.textAlign = 'center'; x.fillText('+371 26645508  ·  @beautybydenize', W / 2, fy);
+    const blob = await new Promise((r) => c.toBlob(r, 'image/png'));
+    if (seq !== this.igSeq) return;
+    if (this.state.igUrl) URL.revokeObjectURL(this.state.igUrl);
+    this.igBlob = blob;
+    this.setState({ igUrl: URL.createObjectURL(blob), igFile: 'brivie-laiki-' + per.key + '-' + (story ? 'stasts' : 'ieraksts') + '.png', igLoading: false, igMsg: '',
+      igInfo: (n ? n + (n === 1 ? ' diena' : ' dienas') + ' ar brīviem laikiem' : 'Nav brīvu laiku') + ' · ' + (story ? '1080×1920' : '1080×1350') });
+  }
+  async igShare() {
+    if (!this.igBlob) return;
+    const file = new File([this.igBlob], this.state.igFile, { type: 'image/png' });
+    try {
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); }
+      else this.setState({ igMsg: 'Šī ierīce neatbalsta tiešu kopīgošanu — lejupielādē bildi.' });
+    } catch (e) { if (e && e.name !== 'AbortError') this.setState({ igMsg: 'Neizdevās atvērt kopīgošanu — lejupielādē bildi.' }); }
+  }
   renderVals() {
     const st = this.state, set = (o) => this.setState(o);
     const hours = [];
     for (let m = 360; m <= 1320; m += 30) hours.push(String(Math.floor(m / 60)).padStart(2, '0') + ':' + (m % 60 ? '30' : '00'));
     const upd = (i, patch) => set({ week: st.week.map((d, j) => (j === i ? { ...d, ...patch } : d)), saved: false });
-    const tabsDef = [['hours', 'Darba laiks'], ['slots', 'Dienu grafiks'], ['bookings', 'Rezervācijas']];
+    const tabsDef = [['hours', 'Darba laiks'], ['slots', 'Dienu grafiks'], ['insta', 'Instagram'], ['bookings', 'Rezervācijas']];
     const base = new Date(); base.setHours(0, 0, 0, 0);
     const todayIso = this.iso(base);
     const wdShort = ['Sv', 'P', 'O', 'T', 'C', 'Pk', 'S'];
@@ -431,6 +601,11 @@ class Component extends DCLogic {
     }[info.kind];
     const lastEnd = draft.length ? draft[draft.length - 1][1] : '09:00';
     const addFrom = lastEnd < '21:00' ? fmt(Math.min(this.toMin(lastEnd) + 60, 1260)) : '09:00';
+    // stundu pogas 6:00–22:00: poga ir atzīmēta, ja visa stunda ir darba laikā
+    const hourList = []; for (let h = 6; h < 22; h++) hourList.push(h);
+    const onHours = new Set(hourList.filter((h) => draft.some(([a, b]) => this.toMin(a) <= h * 60 && this.toMin(b) >= h * 60 + 60)));
+    const hh = (h) => String(h).padStart(2, '0') + ':00';
+    const toRanges = (set) => { const out = []; hourList.filter((h) => set.has(h)).forEach((h) => { const l = out[out.length - 1]; if (l && l[1] === hh(h)) l[1] = hh(h + 1); else out.push([hh(h), hh(h + 1)]); }); return out; };
     const presetDefs = [['Visa diena', '06:00', '22:00'], ['Rīts', '06:00', '12:00'], ['Diena', '09:00', '17:00'], ['Vakars', '16:00', '22:00']];
     const sameWd = [];
     for (let n = 1; n <= new Date(selDate.getFullYear(), selDate.getMonth() + 1, 0).getDate(); n++) {
@@ -450,8 +625,14 @@ class Component extends DCLogic {
       email: st.email, setEmail: (e) => set({ email: e.target.value, err: '' }),
       notSent: !st.sent, sent: st.sent, err: st.err, msg: st.msg,
       login: (e) => this.sendLink(e), logout: () => this.logout(), again: () => set({ sent: false }),
-      tabs: tabsDef.map(([k, l]) => ({ label: l, on: st.tab === k, off: st.tab !== k, pick: () => set({ tab: k }) })),
-      tabHours: st.tab === 'hours', tabSlots: st.tab === 'slots', tabBookings: st.tab === 'bookings',
+      tabs: tabsDef.map(([k, l]) => ({ label: l, on: st.tab === k, off: st.tab !== k, pick: () => { set({ tab: k }); if (k === 'insta') this.igRender(); } })),
+      tabHours: st.tab === 'hours', tabSlots: st.tab === 'slots', tabBookings: st.tab === 'bookings', tabIg: st.tab === 'insta',
+      igPeriods: [['week', 'Šī nedēļa'], ['next', 'Nākamā nedēļa'], ['month', 'Šis mēnesis'], ['nextMonth', 'Nākamais mēnesis']].map(([k, l]) => ({ label: l, on: st.igPeriod === k, off: st.igPeriod !== k, pick: () => { set({ igPeriod: k }); this.igRender(); } })),
+      igFormats: [['story', 'Stāsts 9:16'], ['post', 'Ieraksts 4:5']].map(([k, l]) => ({ label: l, on: st.igFormat === k, off: st.igFormat !== k, pick: () => { set({ igFormat: k }); this.igRender(); } })),
+      igThemes: [['dark', 'Tumšs'], ['light', 'Gaišs']].map(([k, l]) => ({ label: l, on: st.igTheme === k, off: st.igTheme !== k, pick: () => { set({ igTheme: k }); this.igRender(); } })),
+      igTitle: st.igTitle, setIgTitle: (e) => { set({ igTitle: e.target.value }); this.igLater(); },
+      igUrl: st.igUrl, igFile: st.igFile, igReady: !!st.igUrl, igLoading: !!st.igLoading && !st.igUrl, igMsg: st.igMsg, igInfo: st.igInfo,
+      igCanShare: !!this.igCanShare, igBusy: false, igShare: () => this.igShare(), igPrevW: st.igFormat === 'post' ? '380px' : '320px',
       hours, saved: st.saved, hoursErr: st.hoursErr, save: () => this.saveHours(),
       week: st.week.map((d, i) => ({ ...d, off: !d.on, toggle: () => upd(i, { on: !d.on }), setFrom: (e) => upd(i, { from: e.target.value }), setTo: (e) => upd(i, { to: e.target.value }) })),
       needsDb: !!st.needsDb,
@@ -468,6 +649,9 @@ class Component extends DCLogic {
         del: () => setDraft(draft.filter((_, j) => j !== i))
       })),
       noRanges: draft.length === 0,
+      hourTiles: hourList.map((h) => { const on = onHours.has(h); return { label: h + ':00–' + (h + 1) + ':00', on, off: !on, toggle: () => { const n = new Set(onHours); if (on) n.delete(h); else n.add(h); setDraft(toRanges(n)); } }; }),
+      draftSummary: draft.length ? draft.map(([a, b]) => parseInt(a, 10) + ':' + a.slice(3, 5) + '–' + parseInt(b, 10) + ':' + b.slice(3, 5)).join(' · ') : 'šajā dienā nestrādā',
+      clearDraft: () => setDraft([]),
       addRange: () => setDraft(draft.concat([[addFrom, fmt(Math.min(this.toMin(addFrom) + 180, 1320))]])),
       presets: presetDefs.map(([label, a, b]) => ({ label: label + ' ' + short(a) + '–' + short(b), pick: () => setDraft([[a, b]]) })),
       dayErr: st.dayErr, dayOk: st.dayOk, busyDay: !!st.busyDay,
