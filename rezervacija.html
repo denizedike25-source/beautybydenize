@@ -324,7 +324,7 @@ class Component extends DCLogic {
       km: st.km, setKm: (e) => set({ km: e.target.value }),
       kmLabel: 'Ceļa izdevumi (0,40 €/km)',
       kmCost: 'pēc adreses',
-      sumPlace: visit ? 'Izbraukums pie klientes' : 'Beauty by Denize', sumPlace2: visit ? (st.addr.trim() || 'Adrese vēl nav norādīta') : 'Raudas iela 4, Tukums',
+      sumPlace: visit ? 'Izbraukums pie klientes' : 'Raudas iela 4, Tukums', sumPlace2: visit ? (st.addr.trim() || 'Adrese vēl nav norādīta') : '',
       sumSvc: sv ? sv[1] : '—', sumDur: sv ? sv[2] : 'Vēl nav izvēlēts',
       sumDate: dayDate ? (['Svētdiena', 'Pirmdiena', 'Otrdiena', 'Trešdiena', 'Ceturtdiena', 'Piektdiena', 'Sestdiena'][dayDate.getDay()] + ', ' + dayDate.getDate() + '. ' + ['janvāris', 'februāris', 'marts', 'aprīlis', 'maijs', 'jūnijs', 'jūlijs', 'augusts', 'septembris', 'oktobris', 'novembris', 'decembris'][dayDate.getMonth()] + ' ' + dayDate.getFullYear()) : '—', sumTime: st.time || '',
       hasExtra: extra,
@@ -438,7 +438,6 @@ class Component extends DCLogic {
 <div style="flex: 1 1 260px; display: flex; flex-direction: column; gap: 12px">
 <span style="font-family: 'Cormorant Garamond', serif; text-transform: uppercase; font-size: 26px; letter-spacing: .2em; line-height: 1">Beauty by Denize</span>
 <span style="font-size: 15px; color: #6B5446; line-height: 1.6; max-width: 280px">Tavs nākamais skaistuma mirklis sākas šeit.</span>
-<span style="font-size: 13px; color: #6B5446; line-height: 1.6">Vizāžiste Denīze Arne · Raudas iela 4, Tukums</span>
 </div>
 <nav style="flex: 0 1 200px; display: flex; flex-direction: column; gap: 10px; font-size: 15px">
 <span style="font-weight: 500; font-size: 13px; letter-spacing: .12em; text-transform: uppercase">Pakalpojumi</span>
