@@ -123,11 +123,13 @@ body{margin:0;background:#F4ECE3}
 <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px">
 <template data-for list="{{ hourTiles }}" as="h" hint-placeholder-count="16">
 <template data-if value="{{ h.on }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ h.toggle }}" aria-pressed="true" style="min-height: 48px; white-space: nowrap; padding: 0 4px; font: inherit; font-size: 13px; cursor: pointer; border-radius: 4px; background: #3B2418; color: #F6E9E4; border: 1px solid #3B2418; display: flex; align-items: center; justify-content: center; gap: 6px"><span aria-hidden="true" style="color: #D6B98C">✓</span>{{ h.label }}</button></template>
+<template data-if value="{{ h.booked }}" hint-placeholder-val="{{ false }}"><div title="Rezervēts" style="min-height: 48px; white-space: nowrap; padding: 0 4px; font-size: 13px; border-radius: 4px; background: #B08A5E; color: #fff; border: 1px solid #B08A5E; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.2"><span>{{ h.label }}</span><span style="font-size: 10px; letter-spacing: .1em; text-transform: uppercase">rezervēts</span></div></template>
 <template data-if value="{{ h.off }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ h.toggle }}" aria-pressed="false" style="min-height: 48px; white-space: nowrap; padding: 0 4px; font: inherit; font-size: 13px; cursor: pointer; border-radius: 4px; background: #fff; color: #7A5240; border: 1px solid #E3D5C6">{{ h.label }}</button></template>
 </template>
 </div>
 </div>
 </div>
+<template data-if value="{{ dayBookings.length }}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 6px; border-top: 1px solid #F0E6DC; padding-top: 12px"><span class="cap" style="font-size: 10px; color: #7A5240">Rezervēts šajā dienā</span><template data-for list="{{ dayBookings }}" as="r" hint-placeholder-count="2"><div style="display: flex; gap: 12px; font-size: 14px"><span style="font-weight: 500; min-width: 96px">{{ r.s }}</span><span style="color: #5A3826">{{ r.what }}</span></div></template></div></template>
 <template data-if value="{{ dayErr }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 14px; color: #A23B2A">{{ dayErr }}</span></template>
 <template data-if value="{{ dayOk }}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; color: #3F6B45">✓ {{ dayOk }}</span></template>
 <div style="display: flex; flex-wrap: wrap; gap: 10px">
@@ -246,7 +248,7 @@ body{margin:0;background:#F4ECE3}
 <template data-if value="{{ gcalErr }}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0; font-size: 14px; color: #A23B2A">Neizdevās nolasīt Google kalendāru. Pārbaudi kalendāra saiti Vercel iestatījumos (GOOGLE_ICS_URL).</p></template>
 <template data-if value="{{ editing }}" hint-placeholder-val="{{ false }}">
 <form class="card" onSubmit="{{ saveEdit }}" style="display: flex; flex-direction: column; gap: 18px; border-color: #B08A5E">
-<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap"><h2 class="disp" style="font-size: 26px">Labot rezervāciju</h2><span style="font-size: 13px; color: #7A5240">Klientei izmaiņas netiek sūtītas automātiski — paziņo viņai pati.</span></div>
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap"><h2 class="disp" style="font-size: 26px">{{ edTitle }}</h2><span style="font-size: 13px; color: #7A5240">Klientei izmaiņas netiek sūtītas automātiski — paziņo viņai pati.</span></div>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 16px">
 <label style="display: flex; flex-direction: column; gap: 6px"><span class="cap" style="font-size: 10px; color: #7A5240">Datums</span><input type="date" value="{{ ed.day }}" onChange="{{ ed.setDay }}" style="min-height: 44px; border: 1px solid #D9C7B5; background: #fff; padding: 0 12px; font: inherit; color: #3B2418; border-radius: 4px; box-sizing: border-box; width: 100%"></label>
 <label style="display: flex; flex-direction: column; gap: 6px"><span class="cap" style="font-size: 10px; color: #7A5240">Laiks</span><select value="{{ ed.time }}" onChange="{{ ed.setTime }}" style="min-height: 44px; border: 1px solid #D9C7B5; background: #fff; padding: 0 12px; font: inherit; color: #3B2418; border-radius: 4px; box-sizing: border-box; width: 100%"><template data-for list="{{ edTimes }}" as="t" hint-placeholder-count="4"><option value="{{ t }}">{{ t }}</option></template></select></label>
@@ -262,7 +264,7 @@ body{margin:0;background:#F4ECE3}
 <label style="display: flex; flex-direction: column; gap: 6px"><span class="cap" style="font-size: 10px; color: #7A5240">Komentārs</span><textarea rows="2" onInput="{{ ed.setComment }}" style="min-height: 44px; border: 1px solid #D9C7B5; background: #fff; padding: 0 12px; font: inherit; color: #3B2418; border-radius: 4px; box-sizing: border-box; width: 100%; padding: 10px 12px; min-height: 64px; resize: vertical">{{ ed.comment }}</textarea></label>
 <template data-if value="{{ edErr }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 14px; color: #A23B2A">{{ edErr }}</span></template>
 <div style="display: flex; flex-wrap: wrap; gap: 10px">
-<button type="submit" class="btn" disabled="{{ edBusy }}" style="border: 0; background: #3B2418; color: #F6E9E4">Saglabāt izmaiņas</button>
+<button type="submit" class="btn" disabled="{{ edBusy }}" style="border: 0; background: #3B2418; color: #F6E9E4">{{ edSave }}</button>
 <button type="button" class="btn" onClick="{{ cancelEdit }}" style="border: 1px solid #3B2418; background: transparent; color: #3B2418">Atcelt labošanu</button>
 </div>
 </form>
@@ -272,7 +274,7 @@ body{margin:0;background:#F4ECE3}
 <thead><tr style="text-align: left"><th class="cap" style="font-size: 10px; color: #7A5240; padding: 16px 20px">Datums</th><th class="cap" style="font-size: 10px; color: #7A5240; padding: 16px 20px">Laiks</th><th class="cap" style="font-size: 10px; color: #7A5240; padding: 16px 20px">Pakalpojums</th><th class="cap" style="font-size: 10px; color: #7A5240; padding: 16px 20px">Kliente</th><th class="cap" style="font-size: 10px; color: #7A5240; padding: 16px 20px">Vieta</th><th class="cap" style="font-size: 10px; color: #7A5240; padding: 16px 20px">Cena</th><th class="cap" style="font-size: 10px; color: #7A5240; padding: 16px 20px">Statuss</th><th class="cap" style="font-size: 10px; color: #7A5240; padding: 16px 20px"></th></tr></thead>
 <tbody>
 <template data-for list="{{ bookings }}" as="b" hint-placeholder-count="4">
-<tr style="border-top: 1px solid #F0E6DC"><td style="padding: 14px 20px; vertical-align: top">{{ b.date }}</td><td style="padding: 14px 20px; vertical-align: top">{{ b.time }}</td><td style="padding: 14px 20px; vertical-align: top">{{ b.svc }}<template data-if value="{{ b.note }}" hint-placeholder-val="{{ false }}"><div style="font-size: 13px; color: #7A5240; margin-top: 4px; max-width: 260px">{{ b.note }}</div></template></td><td style="padding: 14px 20px; vertical-align: top">{{ b.name }}<div><a href="{{ b.tel }}" style="color: #7A5240; font-size: 14px">{{ b.phone }}</a></div></td><td style="padding: 14px 20px; vertical-align: top">{{ b.place }}</td><td style="padding: 14px 20px; vertical-align: top">{{ b.price }}</td><td style="padding: 14px 20px; vertical-align: top">{{ b.status }}</td><td style="padding: 14px 20px; vertical-align: top"><div style="display: flex; gap: 8px; flex-wrap: wrap"><template data-if value="{{ b.isNew }}" hint-placeholder-val="{{ true }}"><button type="button" class="btn" onClick="{{ b.confirm }}" style="min-height: 40px; padding: 0 14px; border: 0; background: #3B2418; color: #F6E9E4">Apstiprināt</button></template><template data-if value="{{ b.canEdit }}" hint-placeholder-val="{{ true }}"><button type="button" class="btn" onClick="{{ b.edit }}" style="min-height: 40px; padding: 0 14px; border: 1px solid #B08A5E; background: #FBF4EA; color: #3B2418">Labot</button></template><template data-if value="{{ b.active }}" hint-placeholder-val="{{ true }}"><button type="button" class="btn" onClick="{{ b.cancel }}" style="min-height: 40px; padding: 0 14px; border: 1px solid #3B2418; background: transparent; color: #3B2418">Atcelt</button></template></div></td></tr>
+<tr style="border-top: 1px solid #F0E6DC"><td style="padding: 14px 20px; vertical-align: top">{{ b.date }}</td><td style="padding: 14px 20px; vertical-align: top">{{ b.time }}</td><td style="padding: 14px 20px; vertical-align: top">{{ b.svc }}<template data-if value="{{ b.note }}" hint-placeholder-val="{{ false }}"><div style="font-size: 13px; color: #7A5240; margin-top: 4px; max-width: 260px">{{ b.note }}</div></template></td><td style="padding: 14px 20px; vertical-align: top">{{ b.name }}<div><a href="{{ b.tel }}" style="color: #7A5240; font-size: 14px">{{ b.phone }}</a></div></td><td style="padding: 14px 20px; vertical-align: top">{{ b.place }}</td><td style="padding: 14px 20px; vertical-align: top">{{ b.price }}</td><td style="padding: 14px 20px; vertical-align: top">{{ b.status }}</td><td style="padding: 14px 20px; vertical-align: top"><div style="display: flex; gap: 8px; flex-wrap: wrap"><template data-if value="{{ b.isNew }}" hint-placeholder-val="{{ true }}"><button type="button" class="btn" onClick="{{ b.confirm }}" style="min-height: 40px; padding: 0 14px; border: 0; background: #3B2418; color: #F6E9E4">Apstiprināt</button></template><template data-if value="{{ b.isGoogle }}" hint-placeholder-val="{{ false }}"><button type="button" class="btn" onClick="{{ b.transfer }}" style="min-height: 40px; padding: 0 14px; border: 1px solid #B08A5E; background: #FBF4EA; color: #3B2418">Pārnest uz vietni</button></template><template data-if value="{{ b.canEdit }}" hint-placeholder-val="{{ true }}"><button type="button" class="btn" onClick="{{ b.edit }}" style="min-height: 40px; padding: 0 14px; border: 1px solid #B08A5E; background: #FBF4EA; color: #3B2418">Labot</button></template><template data-if value="{{ b.active }}" hint-placeholder-val="{{ true }}"><button type="button" class="btn" onClick="{{ b.cancel }}" style="min-height: 40px; padding: 0 14px; border: 1px solid #3B2418; background: transparent; color: #3B2418">Atcelt</button></template></div></td></tr>
 </template>
 </tbody>
 </table>
@@ -466,14 +468,48 @@ class Component extends DCLogic {
     } });
     try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
   }
+  // Google ieraksts → vietnes rezervācija (Google kalendārā nekas netiek mainīts)
+  startTransfer(g) {
+    const t = g.title || '';
+    const svcRules = [[/skrop.*uzac|uzac.*skrop/i, 'Skropstu & uzacu laminēšana', 60], [/skrop|lash/i, 'Skropstu laminēšana', 30], [/uzac|brow/i, 'Uzacu laminēšana', 35],
+      [/bridal|līgav|ligav|kāz|kaz/i, 'Bridal morning ritual', 90], [/meistarklas|masterclass/i, 'Meistarklase', 180], [/sebo/i, 'Sebo Balance Therapy', 75],
+      [/glow/i, 'Glow Energy Facial', 75], [/peel|acid/i, 'Triple Acid Custom Peel', 75], [/make\s?-?\s?up|meikap|grim/i, 'Soft Glam / Glamour make-up', 75]];
+    const hit = svcRules.find(([re]) => re.test(t));
+    const phoneM = t.match(/\+?\d[\d\s]{6,}\d/);
+    let name = t.replace(phoneM ? phoneM[0] : '', ' ')
+      .replace(/make\s?-?\s?up|makeup|meikaps?|grims?|uzacis|uzacu|skropstas|skropstu|laminēšana|laminesana|krāsa|krasa|raustīt|raustit|\+/gi, ' ')
+      .replace(/\s+/g, ' ').trim();
+    const dur = (g.end === '24:00' ? 1440 : this.toMin(g.end)) - this.toMin(g.start);
+    this.setState({ editId: 'new', edFrom: g, edErr: '', ed: {
+      day: g.day, time: g.start, service: hit ? hit[1] : (t || 'Pieraksts'), dur: String(dur > 0 ? dur : (hit ? hit[2] : 60)),
+      name, phone: phoneM ? phoneM[0].replace(/\s+/g, ' ').trim() : '', place: 'studio', address: '', price: '', status: 'confirmed',
+      comment: 'No Google kalendāra: ' + t
+    } });
+    try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
+  }
   async saveEdit(e) {
     if (e && e.preventDefault) e.preventDefault();
     const ed = this.state.ed, dur = parseInt(ed.dur, 10);
     if (!ed.day || !/^\d\d:\d\d$/.test(ed.time)) { this.setState({ edErr: 'Izvēlies datumu un laiku.' }); return; }
     if (!(dur >= 15 && dur <= 600)) { this.setState({ edErr: 'Ilgumam jābūt no 15 līdz 600 minūtēm.' }); return; }
+    const isNew = this.state.editId === 'new';
+    if (isNew && ed.name.trim().length < 2) ed.name = 'Kliente';
+    if (isNew && ed.phone.trim().length < 6) ed.phone = 'nav norādīts';
     if (ed.name.trim().length < 2 || ed.phone.trim().length < 6) { this.setState({ edErr: 'Ievadi klientes vārdu un tālruni.' }); return; }
     if (ed.place === 'visit' && !ed.address.trim()) { this.setState({ edErr: 'Izbraukumam ievadi adresi.' }); return; }
     this.setState({ edBusy: true, edErr: '' });
+    const row = {
+      day: ed.day, start_time: ed.time, service: ed.service, duration_min: dur, client_name: ed.name.trim(), phone: ed.phone.trim(),
+      place: ed.place, address: ed.place === 'visit' ? ed.address.trim() : null, price_eur: ed.price === '' ? null : Number(ed.price),
+      status: ed.status, comment: ed.comment.trim() || null
+    };
+    if (this.state.editId === 'new') {
+      const ins = await window.DC_DB.from('bookings').insert(row);
+      if (ins.error) { this.setState({ edBusy: false, edErr: ins.error.code === '23P01' ? 'Šajā laikā jau ir cita vietnes rezervācija.' : 'Neizdevās saglabāt: ' + ins.error.message }); return; }
+      this.setState({ edBusy: false, editId: null, ed: null, edFrom: null, msg: '' });
+      this.load();
+      return;
+    }
     const { error } = await window.DC_DB.from('bookings').update({
       day: ed.day, start_time: ed.time, service: ed.service, duration_min: dur, client_name: ed.name.trim(), phone: ed.phone.trim(),
       place: ed.place, address: ed.place === 'visit' ? ed.address.trim() : null, price_eur: ed.price === '' ? null : Number(ed.price),
@@ -904,6 +940,7 @@ class Component extends DCLogic {
     const addFrom = lastEnd < '21:00' ? fmt(Math.min(this.toMin(lastEnd) + 60, 1260)) : '09:00';
     // stundu pogas 6:00–22:00: poga ir atzīmēta, ja visa stunda ir darba laikā
     const hourList = []; for (let h = 6; h < 22; h++) hourList.push(h);
+    const fmtEnd = (m) => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
     const onHours = new Set(hourList.filter((h) => draft.some(([a, b]) => this.toMin(a) <= h * 60 && this.toMin(b) >= h * 60 + 60)));
     const hh = (h) => String(h).padStart(2, '0') + ':00';
     const toRanges = (set) => { const out = []; hourList.filter((h) => set.has(h)).forEach((h) => { const l = out[out.length - 1]; if (l && l[1] === hh(h)) l[1] = hh(h + 1); else out.push([hh(h), hh(h + 1)]); }); return out; };
@@ -974,8 +1011,18 @@ class Component extends DCLogic {
         setTo: (e) => setDraft(draft.map((x, j) => (j === i ? [x[0], e.target.value] : x))),
         del: () => setDraft(draft.filter((_, j) => j !== i))
       })),
-      noRanges: draft.length === 0,
-      hourTiles: hourList.map((h) => { const on = onHours.has(h); return { label: h + ':00–' + (h + 1) + ':00', on, off: !on, toggle: () => { const n = new Set(onHours); if (on) n.delete(h); else n.add(h); setDraft(toRanges(n)); } }; }),
+      noRanges: draft.length === 0, hasDayBookings: false,
+      hourTiles: hourList.map((h) => {
+        const booked = dayBk.some(([a, b]) => a < h * 60 + 60 && b > h * 60);
+        const on = onHours.has(h);
+        return { label: h + ':00–' + (h + 1) + ':00', booked, on: on && !booked, off: !on && !booked,
+          toggle: () => { const n = new Set(onHours); if (on) n.delete(h); else n.add(h); setDraft(toRanges(n)); } };
+      }),
+      dayBookings: st.bookings.filter((b) => b.day === selIso && b.status !== 'cancelled')
+        .map((b) => ({ t: b.start_time.slice(0, 5), s: b.start_time.slice(0, 5) + '–' + fmtEnd(this.toMin(b.start_time) + b.duration_min), what: b.service + ' · ' + b.client_name }))
+        .concat((st.gcal || []).filter((g) => g.day === selIso && !st.bookings.some((b) => b.status !== 'cancelled' && b.day === g.day && b.start_time.slice(0, 5) === g.start))
+          .map((g) => ({ t: g.start, s: g.start === '00:00' && g.end === '24:00' ? 'Visa diena' : g.start + '–' + g.end, what: (g.title || 'Aizņemts') + ' · Google kalendārs' })))
+        .sort((a, b) => (a.t < b.t ? -1 : 1)),
       draftSummary: draft.length ? draft.map(([a, b]) => parseInt(a, 10) + ':' + a.slice(3, 5) + '–' + parseInt(b, 10) + ':' + b.slice(3, 5)).join(' · ') : 'šajā dienā nestrādā',
       clearDraft: () => setDraft([]),
       addRange: () => setDraft(draft.concat([[addFrom, fmt(Math.min(this.toMin(addFrom) + 180, 1320))]])),
@@ -1000,12 +1047,12 @@ class Component extends DCLogic {
         status: statusLv[b.status] || b.status, isNew: b.status === 'new', isCancelled: b.status === 'cancelled', active: b.status !== 'cancelled',
         confirm: () => this.setStatus(b.id, 'confirmed'), cancel: () => this.setStatus(b.id, 'cancelled'),
         canEdit: true, edit: () => this.startEdit(b)
-      })).concat((st.gcal || []).map((g) => ({
+      })).concat((st.gcal || []).filter((g) => !st.bookings.some((b) => b.status !== 'cancelled' && b.day === g.day && b.start_time.slice(0, 5) === g.start)).map((g) => ({
         sort: g.day + ' ' + g.start, date: fmtDate(g.day), time: g.start === '00:00' && g.end === '24:00' ? 'Visa diena' : g.start + '–' + g.end,
         svc: g.title || 'Aizņemts', name: '', phone: '', tel: '', place: '', note: '', price: '',
-        status: 'Google kalendārs', isNew: false, isCancelled: false, active: false, canEdit: false
+        status: 'Google kalendārs', isNew: false, isCancelled: false, active: false, canEdit: false, isGoogle: true, transfer: () => this.startTransfer(g)
       }))).sort((x, y) => (x.sort < y.sort ? -1 : 1)),
-      editing: !!st.editId && !!st.ed, edErr: st.edErr, edBusy: !!st.edBusy, cancelEdit: () => set({ editId: null, ed: null, edErr: '' }), saveEdit: (e) => this.saveEdit(e),
+      editing: !!st.editId && !!st.ed, edTitle: st.editId === 'new' ? 'Pārnest uz vietni' : 'Labot rezervāciju', edIsNew: st.editId === 'new', edSave: st.editId === 'new' ? 'Saglabāt kā vietnes rezervāciju' : 'Saglabāt izmaiņas', edErr: st.edErr, edBusy: !!st.edBusy, cancelEdit: () => set({ editId: null, ed: null, edFrom: null, edErr: '' }), saveEdit: (e) => this.saveEdit(e),
       edTimes: (() => { const t = []; for (let m = 300; m <= 1410; m += 15) t.push(String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0')); if (st.ed && !t.includes(st.ed.time)) t.unshift(st.ed.time); return t; })(),
       edServices: (() => {
         const list = [['Soft Glam / Glamour make-up', 75], ['Bridal morning ritual', 90], ['Meistarklase', 180], ['Uzacu laminēšana', 35], ['Skropstu laminēšana', 30], ['Skropstu & uzacu laminēšana', 60], ['Sebo Balance Therapy', 75], ['Glow Energy Facial', 75], ['Triple Acid Custom Peel', 75]];
