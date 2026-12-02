@@ -5,7 +5,6 @@ window.DC_PAGES = {
   "Portfolio": "portfolio.html",
   "Ligavam": "ligavam.html",
   "Meistarklase": "meistarklase.html",
-  "ParMani": "par-mani.html",
   "Kontakti": "kontakti.html",
   "Rezervacija": "rezervacija.html",
   "Admin": "admin.html"

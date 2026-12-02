@@ -11,7 +11,6 @@ Statiska mājaslapa Denizei, skaistumkopšanas speciālistei Tukumā: grims, uza
 | `portfolio.html` | Darbi ar filtru pēc kategorijas |
 | `ligavam.html` | Bridal Morning Ritual |
 | `meistarklase.html` | Make-up meistarklase |
-| `par-mani.html` | Par Denizi |
 | `kontakti.html` | Kontakti un ziņas forma |
 | `rezervacija.html` | Rezervācija 4 soļos (pakalpojums → datums un laiks → dati → apstiprinājums) |
 | `admin.html` | Administrācijas paneļa **dizains** (nav saistīts ar rezervācijām, meklētājos netiek rādīts) |
