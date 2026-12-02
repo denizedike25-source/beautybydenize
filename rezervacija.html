@@ -262,7 +262,8 @@ class Component extends DCLogic {
     const dim = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
     const whOf = (d) => (st.wh ? st.wh.find((w) => w.weekday === (d.getDay() + 6) % 7) : null);
     const isOff = (k) => st.off.some((o) => k >= o.start_date && k <= o.end_date);
-    const dayClosed = (d) => { const k = this.iso(d); if (isOff(k)) return true; if (st.dayHours[k]) return false; const w = whOf(d); return !!st.wh && (!w || !w.is_open); };
+    // Rezervēt var tikai dienas, kurām Denize ielikusi laikus dienu grafikā
+    const dayClosed = (d) => { const k = this.iso(d); return isOff(k) || !st.dayHours[k]; };
     const cells = [];
     for (let b = 0; b < (first.getDay() + 6) % 7; b++) cells.push({ blank: true, dis: false, on: false, off: false, n: '' });
     for (let n = 1; n <= dim; n++) {
@@ -276,7 +277,7 @@ class Component extends DCLogic {
     const dur = st.svc === null ? 60 : durMin[st.svc];
     const fmt = (m) => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
     const w = dayDate ? whOf(dayDate) : null;
-    const ranges = st.day !== null && st.dayHours[st.day] ? st.dayHours[st.day] : [[w ? this.toMin(w.open_time) : 360, w ? this.toMin(w.close_time) : 1320]];
+    const ranges = st.day !== null && st.dayHours[st.day] ? st.dayHours[st.day] : [];
     const busy = st.day !== null ? st.busy[st.day] : undefined;
     const loadingTimes = st.day !== null && busy === undefined && !st.dayMsg;
     const all = [];

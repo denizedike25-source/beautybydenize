@@ -88,56 +88,9 @@ body{margin:0;background:#F4ECE3}
 
 <main style="flex: 999 1 640px; min-width: 0; padding: 40px 4vw 64px; box-sizing: border-box; display: flex; flex-direction: column; gap: 28px">
 
-<template data-if value="{{ tabHours }}" hint-placeholder-val="{{ true }}">
+<template data-if value="{{ tabSlots }}" hint-placeholder-val="{{ true }}">
 <div style="display: flex; flex-direction: column; gap: 24px">
-<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
-<div><span class="cap" style="color: #7A5240">Iestatījumi</span><h1 class="disp" style="font-size: clamp(28px, 11vw, 44px); margin-top: 8px">Darba laiks</h1></div>
-<div style="display: flex; align-items: center; gap: 14px">
-<template data-if value="{{ hoursErr }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 14px; color: #A23B2A">{{ hoursErr }}</span></template>
-<template data-if value="{{ saved }}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; color: #3F6B45">✓ Saglabāts — klientes redz jaunos laikus</span></template>
-<button type="button" class="btn" onClick="{{ save }}" style="border: 0; background: #3B2418; color: #F6E9E4">Saglabāt izmaiņas</button>
-</div>
-</div>
-<div class="card" style="display: flex; flex-direction: column">
-<p style="margin: 0 0 12px; font-size: 15px; line-height: 1.6; color: #5A3826">Nedēļas grafiks — tas darbojas dienās, kurām sadaļā „Dienu grafiks” nav ielikti savi laiki. Ja katru dienu strādā citādi, vari šeit izslēgt visas dienas un laikus ielikt katrai dienai atsevišķi.</p>
-<template data-for list="{{ week }}" as="d" hint-placeholder-count="7">
-<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; padding: 14px 0; border-top: 1px solid #F0E6DC">
-<label style="display: flex; align-items: center; gap: 12px; min-width: 170px; cursor: pointer"><input type="checkbox" checked="{{ d.on }}" onChange="{{ d.toggle }}" style="width: 20px; height: 20px; margin: 0; accent-color: #3B2418"><span style="font-size: 16px; font-weight: 400">{{ d.name }}</span></label>
-<template data-if value="{{ d.on }}" hint-placeholder-val="{{ true }}">
-<div style="display: flex; align-items: center; gap: 10px">
-<label style="display: flex; align-items: center; gap: 8px"><span style="font-size: 13px; color: #7A5240">no</span><select class="sel" value="{{ d.from }}" onChange="{{ d.setFrom }}"><template data-for list="{{ hours }}" as="h" hint-placeholder-count="4"><option value="{{ h }}">{{ h }}</option></template></select></label>
-<label style="display: flex; align-items: center; gap: 8px"><span style="font-size: 13px; color: #7A5240">līdz</span><select class="sel" value="{{ d.to }}" onChange="{{ d.setTo }}"><template data-for list="{{ hours }}" as="h" hint-placeholder-count="4"><option value="{{ h }}">{{ h }}</option></template></select></label>
-</div>
-</template>
-<template data-if value="{{ d.off }}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; color: #8C6650">Brīvdiena — rezervācijas nav pieejamas</span></template>
-</div>
-</template>
-</div>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px">
-<label class="card" style="display: flex; flex-direction: column; gap: 10px"><span class="cap" style="font-size: 10px; color: #7A5240">Laiku solis</span><select class="sel"><option>ik 15 min</option><option selected>ik 30 min</option><option>ik 60 min</option></select></label>
-<label class="card" style="display: flex; flex-direction: column; gap: 10px"><span class="cap" style="font-size: 10px; color: #7A5240">Pauze starp vizītēm</span><select class="sel"><option>bez pauzes</option><option selected>15 min</option><option>30 min</option></select></label>
-<label class="card" style="display: flex; flex-direction: column; gap: 10px"><span class="cap" style="font-size: 10px; color: #7A5240">Rezervēt vismaz</span><select class="sel"><option>2 h iepriekš</option><option selected>12 h iepriekš</option><option>24 h iepriekš</option></select></label>
-</div>
-<p style="margin: -8px 0 0; font-size: 13px; color: #8C6650">Laiku solis, pauze, rezervēšanas termiņš un piemaksas pagaidām ir tikai dizains — tie vēl nav pieslēgti rezervācijām.</p>
-<div class="card" style="display: flex; flex-direction: column; gap: 18px">
-<div><h2 class="disp" style="font-size: 26px">Piemaksa ārpus standarta laika</h2><p style="margin: 8px 0 0; font-size: 14px; color: #6B5446">Klientes to redz pie laika un rezervācijas kopsummā.</p></div>
-<div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end">
-<label style="display: flex; flex-direction: column; gap: 6px"><span class="cap" style="font-size: 10px; color: #7A5240">Summa</span><select class="sel"><option>10 €</option><option selected>15 €</option><option>20 €</option></select></label>
-<label style="display: flex; flex-direction: column; gap: 6px"><span class="cap" style="font-size: 10px; color: #7A5240">Pirms</span><select class="sel"><option>07:00</option><option selected>08:00</option><option>09:00</option></select></label>
-<label style="display: flex; flex-direction: column; gap: 6px"><span class="cap" style="font-size: 10px; color: #7A5240">No</span><select class="sel"><option>17:00</option><option selected>18:00</option><option>19:00</option></select></label>
-</div>
-<div style="border-top: 1px solid #F0E6DC; padding-top: 16px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end"><label style="display: flex; flex-direction: column; gap: 6px"><span class="cap" style="font-size: 10px; color: #7A5240">Izbraukums pie klientes</span><select class="sel"><option>20 €</option><option>25 €</option><option selected>30 €</option><option>40 €</option></select></label><label style="display: flex; flex-direction: column; gap: 6px"><span class="cap" style="font-size: 10px; color: #7A5240">Ceļa izdevumi</span><select class="sel"><option>0,30 €/km</option><option selected>0,40 €/km</option><option>0,50 €/km</option></select></label><span style="font-size: 14px; color: #6B5446; padding-bottom: 12px">Piemaksu nosaka vizītes sākuma laiks.</span></div>
-<div style="border-top: 1px solid #F0E6DC; padding-top: 16px; display: flex; flex-direction: column; gap: 10px">
-<span class="cap" style="font-size: 10px; color: #7A5240">Īpašie datumi</span>
-<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; font-size: 15px"><span style="background: #F4ECE3; padding: 10px 14px; border-radius: 4px">31. decembris — piemaksa tikai no 21:00</span><button type="button" class="btn" style="border: 1px solid #3B2418; background: transparent; color: #3B2418">+ Pievienot datumu</button></div>
-</div>
-</div>
-</div>
-</template>
-
-<template data-if value="{{ tabSlots }}" hint-placeholder-val="{{ false }}">
-<div style="display: flex; flex-direction: column; gap: 24px">
-<div style="display: flex; flex-direction: column; gap: 10px"><span class="cap" style="color: #7A5240">Kalendārs</span><h1 class="disp" style="font-size: clamp(28px, 11vw, 44px)">Dienu grafiks</h1><p style="margin: 0; font-size: 15px; line-height: 1.6; color: #5A3826; max-width: 720px">Izvēlies dienu kalendārā un ieliec laikus, kuros tajā dienā strādā. Klientes varēs rezervēt tikai šajos laikos. Dienās, kurām laiki nav ielikti, darbojas nedēļas grafiks no sadaļas „Darba laiks”.</p></div>
+<div style="display: flex; flex-direction: column; gap: 10px"><span class="cap" style="color: #7A5240">Kalendārs</span><h1 class="disp" style="font-size: clamp(28px, 11vw, 44px)">Dienu grafiks</h1><p style="margin: 0; font-size: 15px; line-height: 1.6; color: #5A3826; max-width: 720px">Izvēlies dienu kalendārā un ieliec laikus, kuros tajā dienā strādā. Klientes var rezervēt tikai tās dienas un laikus, ko šeit ieliec. Dienās, kurām laiki nav ielikti, rezervēt nevar.</p></div>
 <template data-if value="{{ needsDb }}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0; padding: 14px 18px; background: #FBEFE6; border: 1px solid #E8C9B5; border-radius: 6px; font-size: 14px; line-height: 1.6; color: #8A3A22">Dienu grafiks vēl nav ieslēgts datubāzē. Supabase → SQL Editor palaid failu <strong style="font-weight: 500">supabase/2026-12-dienu-grafiks.sql</strong> un atsvaidzini šo lapu.</p></template>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 24px; align-items: start">
 
@@ -156,8 +109,7 @@ body{margin:0;background:#F4ECE3}
 </template>
 </div>
 <div style="display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 12px; color: #5A3826">
-<span style="display: flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 3px; background: #FBF4EA; border: 1px solid #B08A5E"></span>Savs grafiks</span>
-<span style="display: flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 3px; background: #fff; border: 1px solid #E3D5C6"></span>Nedēļas grafiks</span>
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 3px; background: #FBF4EA; border: 1px solid #B08A5E"></span>Strādā</span>
 <span style="display: flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 3px; background: #EFE7DF; border: 1px solid #EFE7DF"></span>Nestrādā</span>
 </div>
 </div>
@@ -214,7 +166,7 @@ body{margin:0;background:#F4ECE3}
 <template data-if value="{{ noSlots }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 15px; color: #8C6650">Šajā dienā nestrādā, tāpēc laiku nav.</p></template>
 </div>
 <div class="card" style="display: flex; flex-direction: column; gap: 16px">
-<div><h2 class="disp" style="font-size: 26px">Atvaļinājums / brīvdienas</h2><p style="margin: 8px 0 0; font-size: 14px; color: #6B5446">Vairākas dienas pēc kārtas, kad nestrādā. Vienu dienu vari atzīmēt arī kalendārā ar „Nestrādāju”.</p></div>
+<div><h2 class="disp" style="font-size: 26px">Atvaļinājums / brīvdienas</h2><p style="margin: 8px 0 0; font-size: 14px; color: #6B5446">Vairākas dienas pēc kārtas, kad nestrādā — pat ja tām jau ir ielikti laiki.</p></div>
 <div style="display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end">
 <label style="display: flex; flex-direction: column; gap: 6px"><span class="cap" style="font-size: 10px; color: #7A5240">No</span><input class="sel" type="date" value="{{ offFrom }}" onChange="{{ setOffFrom }}"></label>
 <label style="display: flex; flex-direction: column; gap: 6px"><span class="cap" style="font-size: 10px; color: #7A5240">Līdz</span><input class="sel" type="date" value="{{ offTo }}" onChange="{{ setOffTo }}"></label>
@@ -339,7 +291,7 @@ class Component extends DCLogic {
     super(p);
     const names = ['Pirmdiena', 'Otrdiena', 'Trešdiena', 'Ceturtdiena', 'Piektdiena', 'Sestdiena', 'Svētdiena'];
     const w = names.map((n) => ({ name: n, on: true, from: '06:00', to: '22:00' }));
-    this.state = { tab: 'hours', week: w, saved: false, hoursErr: '', igPeriod: 'week', igFormat: 'story', igTheme: 'dark', igBg: 'color', igVideo: 'assets/video/meistarklase-hero.mp4', igOwn: [], igOwnErr: false, igUploading: false, igVidUrl: '', igVidFile: '', igVidProg: 0, igVidBusy: false, igTitle: 'Brīvie laiki', igUrl: '', igFile: '', igLoading: false, igMsg: '', igInfo: '', calMo: 0, selDay: null, draft: null, dayHours: {}, needsDb: false, dayErr: '', dayOk: '', busyDay: false, closed: {}, bookings: [], off: [], offFrom: '', offTo: '', offErr: '',
+    this.state = { tab: 'slots', week: w, saved: false, hoursErr: '', igPeriod: 'week', igFormat: 'story', igTheme: 'dark', igBg: 'color', igVideo: 'assets/video/meistarklase-hero.mp4', igOwn: [], igOwnErr: false, igUploading: false, igVidUrl: '', igVidFile: '', igVidProg: 0, igVidBusy: false, igTitle: 'Brīvie laiki', igUrl: '', igFile: '', igLoading: false, igMsg: '', igInfo: '', calMo: 0, selDay: null, draft: null, dayHours: {}, needsDb: false, dayErr: '', dayOk: '', busyDay: false, closed: {}, bookings: [], off: [], offFrom: '', offTo: '', offErr: '',
       authed: false, checking: true, email: '', pass: '', mode: 'login', busy: false, recovery: false, np1: '', np2: '', npErr: '', npOk: '', userEmail: '', err: '', msg: '' };
   }
   // ---------- pieteikšanās ----------
@@ -433,8 +385,7 @@ class Component extends DCLogic {
     if (vac) return { kind: 'vac', ranges: [] };
     if (st.off.some((o) => o.start_date === k && o.end_date === k)) return { kind: 'off', ranges: [] };
     if (st.dayHours[k]) return { kind: 'custom', ranges: st.dayHours[k] };
-    const w = st.week[(this.fromIso(k).getDay() + 6) % 7];
-    return w.on ? { kind: 'weekly', ranges: [[w.from, w.to]] } : { kind: 'weeklyOff', ranges: [] };
+    return { kind: 'none', ranges: [] };
   }
   checkRanges(ranges) {
     const sorted = ranges.slice().sort((a, b) => (a[0] < b[0] ? -1 : 1));
@@ -453,11 +404,8 @@ class Component extends DCLogic {
     if (ranges.length) {
       r = await db.from('day_hours').insert([].concat(...days.map((d) => ranges.map(([a, b]) => ({ day: d, start_time: a, end_time: b })))));
       if (r.error) return r.error;
-      if (singleOff.length) { r = await db.from('time_off').delete().in('id', singleOff); if (r.error) return r.error; }
-    } else {
-      const need = days.filter((d) => !this.state.off.some((o) => o.start_date === d && o.end_date === d));
-      if (need.length) { r = await db.from('time_off').insert(need.map((d) => ({ start_date: d, end_date: d }))); if (r.error) return r.error; }
     }
+    if (singleOff.length) { r = await db.from('time_off').delete().in('id', singleOff); if (r.error) return r.error; }
     return null;
   }
   async saveDay(ranges, okText) {
@@ -752,7 +700,7 @@ class Component extends DCLogic {
     const hours = [];
     for (let m = 360; m <= 1320; m += 30) hours.push(String(Math.floor(m / 60)).padStart(2, '0') + ':' + (m % 60 ? '30' : '00'));
     const upd = (i, patch) => set({ week: st.week.map((d, j) => (j === i ? { ...d, ...patch } : d)), saved: false });
-    const tabsDef = [['hours', 'Darba laiks'], ['slots', 'Dienu grafiks'], ['insta', 'Instagram'], ['bookings', 'Rezervācijas'], ['acc', 'Parole']];
+    const tabsDef = [['slots', 'Dienu grafiks'], ['insta', 'Instagram'], ['bookings', 'Rezervācijas'], ['acc', 'Parole']];
     const base = new Date(); base.setHours(0, 0, 0, 0);
     const todayIso = this.iso(base);
     const wdShort = ['Sv', 'P', 'O', 'T', 'C', 'Pk', 'S'];
@@ -798,9 +746,8 @@ class Component extends DCLogic {
     const statusText = {
       vac: 'Atvaļinājums',
       off: 'Nestrādā (atzīmēts šai dienai)',
-      custom: 'Savs grafiks šai dienai',
-      weekly: 'Pēc nedēļas grafika',
-      weeklyOff: 'Nestrādā pēc nedēļas grafika'
+      custom: 'Strādā — klientes var rezervēt',
+      none: 'Laiki nav ielikti — klientes šo dienu nevar rezervēt'
     }[info.kind];
     const lastEnd = draft.length ? draft[draft.length - 1][1] : '09:00';
     const addFrom = lastEnd < '21:00' ? fmt(Math.min(this.toMin(lastEnd) + 60, 1260)) : '09:00';
@@ -883,7 +830,7 @@ class Component extends DCLogic {
       dayErr: st.dayErr, dayOk: st.dayOk, busyDay: !!st.busyDay,
       saveDay: () => this.saveDay(draft, draft.length ? 'Saglabāts — klientes redz šos laikus' : 'Saglabāts — šajā dienā nestrādā'),
       offDay: () => this.saveDay([], 'Saglabāts — šajā dienā nestrādā'),
-      canReset: info.kind === 'custom' || info.kind === 'off', resetDay: () => this.resetDay(),
+      canReset: false, resetDay: () => this.resetDay(),
       copyLabel: 'Kopēt uz visām ' + monOf[selDate.getMonth()] + ' ' + wdPlural + ' (' + sameWd.length + ')',
       copyMonth: () => this.copyMonth(draft, sameWd),
       slots: slotList.map((m) => { const t = fmt(m), b = isBooked(m), c = !b && !!st.closed[selIso + '|' + t]; return { t, booked: b, closed: c, open: !b && !c, toggle: () => this.setSlots(selIso, [t], !c) }; }),

@@ -48,7 +48,7 @@ Rezervācijas glabājas Supabase projektā **beautybydenize** (organizācija „
 Savienojums ir `js/config.js` failā (`DC_SUPABASE_URL`, `DC_SUPABASE_KEY`). Publishable atslēga ir paredzēta pārlūkam; datus aizsargā Row Level Security.
 
 Datubāzes shēma ir `supabase/schema.sql` (to var palaist atkārtoti Supabase → SQL Editor):
-- `work_hours` — nedēļas darba laiks (0 = pirmdiena);
+- `work_hours` — nedēļas darba laiks (vairs netiek izmantots — visas dienas slēgtas; rezervēt var tikai pēc `day_hours`);
 - `closed_slots` — konkrētā dienā slēgti laiki;
 - `day_hours` — darba laiks konkrētam datumam (var būt vairāki posmi dienā); ja dienai tas ir ielikts, nedēļas grafiks šajā dienā netiek izmantots. Ieslēdz ar `supabase/2026-12-dienu-grafiks.sql`;
 - `time_off` — atvaļinājumi un brīvdienas;
