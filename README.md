@@ -58,7 +58,7 @@ Datubāzes shēma ir `supabase/schema.sql` (to var palaist atkārtoti Supabase �
 
 Klientes redz tikai aizņemtos laikus (`busy_slots`), nevis citu klientu datus.
 
-**Pieteikšanās panelī:** `admin.html` → ievadi e-pastu → atver saiti e-pastā. Paroles nav.
+**Pieteikšanās panelī:** `admin.html` → e-pasts un parole (strādā no jebkuras ierīces). Pirmo reizi vai aizmirstot paroli: „Izveidot vai atjaunot paroli” → saite e-pastā → jaunā parole. Paroli var mainīt sadaļā „Parole”.
 Lai piekļuvi dotu vēl kādam, Supabase → Table Editor → `admins` pievieno viņa e-pastu.
 
 ## Kas vēl jāizdara pirms palaišanas

@@ -38,17 +38,35 @@ body{margin:0;background:#F4ECE3}
 <span class="disp" style="font-size: 24px; letter-spacing: .18em">Beauty by Denize</span>
 <span class="cap" style="font-size: 9px; color: #7A5240">Administrācija</span>
 </div>
-<template data-if value="{{ notSent }}" hint-placeholder-val="{{ true }}">
-<label style="display: flex; flex-direction: column; gap: 8px"><span class="cap" style="font-size: 10px; color: #7A5240">E-pasts</span><input type="email" autocomplete="email" value="{{ email }}" onInput="{{ setEmail }}" style="min-height: 48px; border: 1px solid #D9C7B5; background: #fff; padding: 0 14px; font: inherit; color: #3B2418; border-radius: 4px"></label>
-<button type="submit" class="btn" style="border: 0; background: #3B2418; color: #F6E9E4; width: 100%">Sūtīt pieteikšanās saiti</button>
-<span style="font-size: 13px; line-height: 1.5; color: #7A5240; text-align: center">Uz e-pastu atnāks saite. Atver to šajā pašā ierīcē, un panelis atvērsies.</span>
+<template data-if value="{{ modeLogin }}" hint-placeholder-val="{{ true }}">
+<label style="display: flex; flex-direction: column; gap: 8px"><span class="cap" style="font-size: 10px; color: #7A5240">E-pasts</span><input type="email" autocomplete="username" value="{{ email }}" onInput="{{ setEmail }}" style="min-height: 48px; border: 1px solid #D9C7B5; background: #fff; padding: 0 14px; font: inherit; color: #3B2418; border-radius: 4px"></label>
+<label style="display: flex; flex-direction: column; gap: 8px"><span class="cap" style="font-size: 10px; color: #7A5240">Parole</span><input type="password" autocomplete="current-password" value="{{ pass }}" onInput="{{ setPass }}" style="min-height: 48px; border: 1px solid #D9C7B5; background: #fff; padding: 0 14px; font: inherit; color: #3B2418; border-radius: 4px"></label>
+<button type="submit" class="btn" disabled="{{ busy }}" style="border: 0; background: #3B2418; color: #F6E9E4; width: 100%">{{ loginLabel }}</button>
+<button type="button" onClick="{{ toReset }}" style="font: inherit; font-size: 13px; color: #7A5240; background: none; border: 0; text-decoration: underline; cursor: pointer">Izveidot vai atjaunot paroli</button>
 </template>
-<template data-if value="{{ sent }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 15px; line-height: 1.6; text-align: center">Saite nosūtīta uz <strong style="font-weight: 500">{{ email }}</strong>. Atver e-pastu un spied saiti.</p><button type="button" onClick="{{ again }}" style="font: inherit; font-size: 13px; color: #7A5240; background: none; border: 0; text-decoration: underline; cursor: pointer">Ievadīt citu e-pastu</button></template>
+<template data-if value="{{ modeReset }}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; font-size: 14px; line-height: 1.6; color: #5A3826; text-align: center">Ievadi savu e-pastu — atsūtīsim saiti, ar kuru vari izveidot jaunu paroli.</p>
+<label style="display: flex; flex-direction: column; gap: 8px"><span class="cap" style="font-size: 10px; color: #7A5240">E-pasts</span><input type="email" autocomplete="email" value="{{ email }}" onInput="{{ setEmail }}" style="min-height: 48px; border: 1px solid #D9C7B5; background: #fff; padding: 0 14px; font: inherit; color: #3B2418; border-radius: 4px"></label>
+<button type="submit" class="btn" disabled="{{ busy }}" style="border: 0; background: #3B2418; color: #F6E9E4; width: 100%">Sūtīt saiti</button>
+<button type="button" onClick="{{ toLogin }}" style="font: inherit; font-size: 13px; color: #7A5240; background: none; border: 0; text-decoration: underline; cursor: pointer">Atpakaļ uz pieteikšanos</button>
+</template>
+<template data-if value="{{ modeSent }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 15px; line-height: 1.6; text-align: center">Saite nosūtīta uz <strong style="font-weight: 500">{{ email }}</strong>. Atver e-pastu, spied saiti un ievadi jauno paroli.</p><button type="button" onClick="{{ toLogin }}" style="font: inherit; font-size: 13px; color: #7A5240; background: none; border: 0; text-decoration: underline; cursor: pointer">Atpakaļ uz pieteikšanos</button></template>
 <template data-if value="{{ err }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 14px; color: #A23B2A">{{ err }}</span></template>
 </form>
 </div>
 </template>
-<template data-if value="{{ authed }}" hint-placeholder-val="{{ true }}">
+<template data-if value="{{ modeNewPass }}" hint-placeholder-val="{{ false }}">
+<div style="font-family: Manrope, sans-serif; color: #3B2418; background: #F4ECE3; font-weight: 300; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; box-sizing: border-box">
+<form onSubmit="{{ saveNewPass }}" style="width: 100%; max-width: 380px; background: #fff; border: 1px solid #E3D5C6; border-radius: 8px; padding: 40px 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; margin-bottom: 8px"><span class="disp" style="font-size: 24px; letter-spacing: .18em">Jauna parole</span><span class="cap" style="font-size: 9px; color: #7A5240">Beauty by Denize · Administrācija</span></div>
+<label style="display: flex; flex-direction: column; gap: 8px"><span class="cap" style="font-size: 10px; color: #7A5240">Jaunā parole (vismaz 8 simboli)</span><input type="password" autocomplete="new-password" value="{{ np1 }}" onInput="{{ setNp1 }}" style="min-height: 48px; border: 1px solid #D9C7B5; background: #fff; padding: 0 14px; font: inherit; color: #3B2418; border-radius: 4px"></label>
+<label style="display: flex; flex-direction: column; gap: 8px"><span class="cap" style="font-size: 10px; color: #7A5240">Atkārto paroli</span><input type="password" autocomplete="new-password" value="{{ np2 }}" onInput="{{ setNp2 }}" style="min-height: 48px; border: 1px solid #D9C7B5; background: #fff; padding: 0 14px; font: inherit; color: #3B2418; border-radius: 4px"></label>
+<button type="submit" class="btn" disabled="{{ busy }}" style="border: 0; background: #3B2418; color: #F6E9E4; width: 100%">Saglabāt paroli</button>
+<template data-if value="{{ npErr }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 14px; color: #A23B2A">{{ npErr }}</span></template>
+</form>
+</div>
+</template>
+<template data-if value="{{ showPanel }}" hint-placeholder-val="{{ true }}">
 <div style="font-family: Manrope, sans-serif; color: #3B2418; background: #F4ECE3; font-weight: 300; display: flex; flex-wrap: wrap; min-height: 100vh">
 
 <nav style="flex: 1 1 240px; max-width: 100%; background: #2A1910; color: #F6E9E4; padding: 32px 20px; box-sizing: border-box; display: flex; flex-direction: column; gap: 28px">
@@ -279,6 +297,20 @@ body{margin:0;background:#F4ECE3}
 </div>
 </template>
 
+<template data-if value="{{ tabAcc }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 24px">
+<div><span class="cap" style="color: #7A5240">Konts</span><h1 class="disp" style="font-size: clamp(28px, 11vw, 44px); margin-top: 8px">Parole</h1></div>
+<form class="card" onSubmit="{{ saveNewPass }}" style="display: flex; flex-direction: column; gap: 18px; max-width: 460px">
+<p style="margin: 0; font-size: 15px; color: #5A3826">Pieteikšanās e-pasts: <strong style="font-weight: 500">{{ userEmail }}</strong></p>
+<label style="display: flex; flex-direction: column; gap: 8px"><span class="cap" style="font-size: 10px; color: #7A5240">Jaunā parole (vismaz 8 simboli)</span><input type="password" autocomplete="new-password" value="{{ np1 }}" onInput="{{ setNp1 }}" style="min-height: 48px; border: 1px solid #D9C7B5; background: #fff; padding: 0 14px; font: inherit; color: #3B2418; border-radius: 4px"></label>
+<label style="display: flex; flex-direction: column; gap: 8px"><span class="cap" style="font-size: 10px; color: #7A5240">Atkārto paroli</span><input type="password" autocomplete="new-password" value="{{ np2 }}" onInput="{{ setNp2 }}" style="min-height: 48px; border: 1px solid #D9C7B5; background: #fff; padding: 0 14px; font: inherit; color: #3B2418; border-radius: 4px"></label>
+<button type="submit" class="btn" disabled="{{ busy }}" style="align-self: flex-start; border: 0; background: #3B2418; color: #F6E9E4">Mainīt paroli</button>
+<template data-if value="{{ npErr }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 14px; color: #A23B2A">{{ npErr }}</span></template>
+<template data-if value="{{ npOk }}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; color: #3F6B45">✓ {{ npOk }}</span></template>
+</form>
+</div>
+</template>
+
 <template data-if value="{{ tabBookings }}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; flex-direction: column; gap: 24px">
 <div><span class="cap" style="color: #7A5240">Pārskats</span><h1 class="disp" style="font-size: clamp(28px, 11vw, 44px); margin-top: 8px">Rezervācijas</h1></div>
@@ -308,31 +340,53 @@ class Component extends DCLogic {
     const names = ['Pirmdiena', 'Otrdiena', 'Trešdiena', 'Ceturtdiena', 'Piektdiena', 'Sestdiena', 'Svētdiena'];
     const w = names.map((n) => ({ name: n, on: true, from: '06:00', to: '22:00' }));
     this.state = { tab: 'hours', week: w, saved: false, hoursErr: '', igPeriod: 'week', igFormat: 'story', igTheme: 'dark', igBg: 'color', igVideo: 'assets/video/meistarklase-hero.mp4', igOwn: [], igOwnErr: false, igUploading: false, igVidUrl: '', igVidFile: '', igVidProg: 0, igVidBusy: false, igTitle: 'Brīvie laiki', igUrl: '', igFile: '', igLoading: false, igMsg: '', igInfo: '', calMo: 0, selDay: null, draft: null, dayHours: {}, needsDb: false, dayErr: '', dayOk: '', busyDay: false, closed: {}, bookings: [], off: [], offFrom: '', offTo: '', offErr: '',
-      authed: false, checking: true, email: '', sent: false, err: '', msg: '' };
+      authed: false, checking: true, email: '', pass: '', mode: 'login', busy: false, recovery: false, np1: '', np2: '', npErr: '', npOk: '', userEmail: '', err: '', msg: '' };
   }
   // ---------- pieteikšanās ----------
   componentDidMount() {
     const db = window.DC_DB;
     if (!db) { this.setState({ checking: false, err: 'Neizdevās pieslēgties datubāzei. Atsvaidzini lapu.' }); return; }
     db.auth.getSession().then(({ data }) => this.onSession(data.session));
-    this.sub = db.auth.onAuthStateChange((_e, session) => this.onSession(session)).data.subscription;
+    if (/type=recovery/.test(location.hash)) this.setState({ recovery: true });
+    this.sub = db.auth.onAuthStateChange((ev, session) => { if (ev === 'PASSWORD_RECOVERY') this.setState({ recovery: true }); this.onSession(session); }).data.subscription;
   }
   componentWillUnmount() { try { this.sub && this.sub.unsubscribe(); } catch (e) {} }
   async onSession(session) {
     if (!session) { this.setState({ authed: false, checking: false }); return; }
     const { data } = await window.DC_DB.from('admins').select('email');
-    if (data && data.length) { this.setState({ authed: true, checking: false, err: '' }); this.load(); }
+    if (data && data.length) { this.setState({ authed: true, checking: false, err: '', userEmail: (session.user && session.user.email) || '' }); if (!this.loaded) { this.loaded = true; this.load(); } }
     else { await window.DC_DB.auth.signOut(); this.setState({ authed: false, checking: false, err: 'Šim e-pastam nav piekļuves administrācijas panelim.' }); }
   }
-  async sendLink(e) {
+  async login(e) {
     if (e && e.preventDefault) e.preventDefault();
+    const st = this.state, email = st.email.trim();
+    if (st.mode === 'reset') { this.sendReset(); return; }
+    if (!/^\S+@\S+\.\S+$/.test(email) || !st.pass) { this.setState({ err: 'Ievadi e-pastu un paroli.' }); return; }
+    this.setState({ busy: true, err: '' });
+    const { error } = await window.DC_DB.auth.signInWithPassword({ email, password: st.pass });
+    if (error) this.setState({ busy: false, err: /invalid/i.test(error.message) ? 'Nepareizs e-pasts vai parole. Ja paroles vēl nav, spied „Izveidot vai atjaunot paroli”.' : 'Neizdevās pieteikties: ' + error.message });
+    else this.setState({ busy: false, pass: '' });
+  }
+  async sendReset() {
     const email = this.state.email.trim();
     if (!/^\S+@\S+\.\S+$/.test(email)) { this.setState({ err: 'Ievadi pareizu e-pasta adresi.' }); return; }
-    const { error } = await window.DC_DB.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname } });
-    if (error) this.setState({ err: 'Neizdevās nosūtīt saiti: ' + error.message });
-    else this.setState({ sent: true, err: '' });
+    this.setState({ busy: true, err: '' });
+    const { error } = await window.DC_DB.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+    if (error) this.setState({ busy: false, err: 'Neizdevās nosūtīt saiti: ' + error.message });
+    else this.setState({ busy: false, mode: 'sent' });
   }
-  async logout() { await window.DC_DB.auth.signOut(); this.setState({ authed: false, sent: false, email: '' }); }
+  async saveNewPass(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    const { np1, np2 } = this.state;
+    if (!np1 || np1.length < 8) { this.setState({ npErr: 'Parolei jābūt vismaz 8 simbolus garai.', npOk: '' }); return; }
+    if (np1 !== np2) { this.setState({ npErr: 'Paroles nesakrīt.', npOk: '' }); return; }
+    this.setState({ busy: true, npErr: '' });
+    const { error } = await window.DC_DB.auth.updateUser({ password: np1 });
+    if (error) { this.setState({ busy: false, npErr: 'Neizdevās saglabāt: ' + error.message }); return; }
+    try { history.replaceState(null, '', location.pathname); } catch (x) {}
+    this.setState({ busy: false, recovery: false, np1: '', np2: '', npOk: 'Parole saglabāta. Turpmāk vari ieiet ar e-pastu un šo paroli no jebkuras ierīces.' });
+  }
+  async logout() { await window.DC_DB.auth.signOut(); this.setState({ authed: false, mode: 'login', pass: '', email: '' }); }
   // ---------- dati ----------
   iso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   toMin(t) { return parseInt(t.slice(0, 2), 10) * 60 + parseInt(t.slice(3, 5), 10); }
@@ -698,7 +752,7 @@ class Component extends DCLogic {
     const hours = [];
     for (let m = 360; m <= 1320; m += 30) hours.push(String(Math.floor(m / 60)).padStart(2, '0') + ':' + (m % 60 ? '30' : '00'));
     const upd = (i, patch) => set({ week: st.week.map((d, j) => (j === i ? { ...d, ...patch } : d)), saved: false });
-    const tabsDef = [['hours', 'Darba laiks'], ['slots', 'Dienu grafiks'], ['insta', 'Instagram'], ['bookings', 'Rezervācijas']];
+    const tabsDef = [['hours', 'Darba laiks'], ['slots', 'Dienu grafiks'], ['insta', 'Instagram'], ['bookings', 'Rezervācijas'], ['acc', 'Parole']];
     const base = new Date(); base.setHours(0, 0, 0, 0);
     const todayIso = this.iso(base);
     const wdShort = ['Sv', 'P', 'O', 'T', 'C', 'Pk', 'S'];
@@ -772,8 +826,13 @@ class Component extends DCLogic {
     return {
       checking: st.checking, locked: !st.authed && !st.checking, authed: st.authed,
       email: st.email, setEmail: (e) => set({ email: e.target.value, err: '' }),
-      notSent: !st.sent, sent: st.sent, err: st.err, msg: st.msg,
-      login: (e) => this.sendLink(e), logout: () => this.logout(), again: () => set({ sent: false }),
+      err: st.err, msg: st.msg, pass: st.pass, setPass: (e) => set({ pass: e.target.value, err: '' }), busy: !!st.busy,
+      modeLogin: st.mode === 'login', modeReset: st.mode === 'reset', modeSent: st.mode === 'sent',
+      loginLabel: st.busy ? 'Ielādē…' : 'Ieiet', toReset: () => set({ mode: 'reset', err: '' }), toLogin: () => set({ mode: 'login', err: '' }),
+      modeNewPass: st.authed && st.recovery, showPanel: st.authed && !st.recovery,
+      np1: st.np1, np2: st.np2, setNp1: (e) => set({ np1: e.target.value, npErr: '', npOk: '' }), setNp2: (e) => set({ np2: e.target.value, npErr: '', npOk: '' }),
+      npErr: st.npErr, npOk: st.npOk, saveNewPass: (e) => this.saveNewPass(e), userEmail: st.userEmail, tabAcc: st.tab === 'acc',
+      login: (e) => this.login(e), logout: () => this.logout(),
       tabs: tabsDef.map(([k, l]) => ({ label: l, on: st.tab === k, off: st.tab !== k, pick: () => { set({ tab: k }); if (k === 'insta') { this.igRender(); if (!this.igOwnLoaded) { this.igOwnLoaded = true; this.igLoadOwn(); } } } })),
       tabHours: st.tab === 'hours', tabSlots: st.tab === 'slots', tabBookings: st.tab === 'bookings', tabIg: st.tab === 'insta',
       igPeriods: [['week', 'Šī nedēļa'], ['next', 'Nākamā nedēļa'], ['month', 'Šis mēnesis'], ['nextMonth', 'Nākamais mēnesis']].map(([k, l]) => ({ label: l, on: st.igPeriod === k, off: st.igPeriod !== k, pick: () => { set({ igPeriod: k }); this.igRender(); } })),
