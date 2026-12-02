@@ -499,6 +499,14 @@ class Component extends DCLogic {
     this.setState({ editId: 'new', edFrom: g, edErr: '', ed: this.transferDraft(g) });
     try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
   }
+  // Admin pievienota rezervācija: datubāze jaunas rezervācijas pieņem tikai ar statusu „new”, tāpēc statusu uzliek uzreiz pēc tam
+  async adminInsert(row) {
+    const db = window.DC_DB, want = row.status || 'new';
+    const r = await db.from('bookings').insert({ ...row, status: 'new' }).select('id').single();
+    if (r.error) return r.error;
+    if (want !== 'new') { const u = await db.from('bookings').update({ status: want }).eq('id', r.data.id); if (u.error) return u.error; }
+    return null;
+  }
   // Visi Google ieraksti (no šodienas) → vietnes rezervācijas. Google kalendārā nekas netiek mainīts.
   async transferAll() {
     const st = this.state, today = this.iso(new Date());
@@ -510,7 +518,7 @@ class Component extends DCLogic {
     let ok = 0; const fail = [];
     for (const g of list) {
       const ed = this.transferDraft(g), dur = parseInt(ed.dur, 10) || 60;
-      const { error } = await window.DC_DB.from('bookings').insert({
+      const error = await this.adminInsert({
         day: ed.day, start_time: ed.time, service: ed.service, duration_min: Math.min(600, Math.max(15, dur)),
         client_name: ed.name.trim().length >= 2 ? ed.name.trim() : 'Kliente', phone: ed.phone.trim().length >= 6 ? ed.phone.trim() : 'nav norādīts',
         place: 'studio', address: null, price_eur: null, status: 'confirmed', comment: ed.comment
@@ -538,8 +546,8 @@ class Component extends DCLogic {
       status: ed.status, comment: ed.comment.trim() || null
     };
     if (this.state.editId === 'new') {
-      const ins = await window.DC_DB.from('bookings').insert(row);
-      if (ins.error) { this.setState({ edBusy: false, edErr: ins.error.code === '23P01' ? 'Šajā laikā jau ir cita vietnes rezervācija — izvēlies citu laiku vai vispirms atcel to.' : 'Neizdevās saglabāt: ' + ins.error.message }); return; }
+      const insErr = await this.adminInsert(row);
+      if (insErr) { this.setState({ edBusy: false, edErr: insErr.code === '23P01' ? 'Šajā laikā jau ir cita vietnes rezervācija — izvēlies citu laiku vai vispirms atcel to.' : 'Neizdevās saglabāt: ' + insErr.message }); return; }
       this.setState({ edBusy: false, editId: null, ed: null, edFrom: null, msg: '' });
       this.load();
       return;
