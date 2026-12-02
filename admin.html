@@ -243,20 +243,6 @@ body{margin:0;background:#F4ECE3}
 </div>
 </template>
 
-<template data-if value="{{ tabAcc }}" hint-placeholder-val="{{ false }}">
-<div style="display: flex; flex-direction: column; gap: 24px">
-<div><span class="cap" style="color: #7A5240">Konts</span><h1 class="disp" style="font-size: clamp(28px, 11vw, 44px); margin-top: 8px">Parole</h1></div>
-<form class="card" onSubmit="{{ saveNewPass }}" style="display: flex; flex-direction: column; gap: 18px; max-width: 460px">
-<p style="margin: 0; font-size: 15px; color: #5A3826">Pieteikšanās e-pasts: <strong style="font-weight: 500">{{ userEmail }}</strong></p>
-<label style="display: flex; flex-direction: column; gap: 8px"><span class="cap" style="font-size: 10px; color: #7A5240">Jaunā parole (vismaz 8 simboli)</span><input type="password" autocomplete="new-password" value="{{ np1 }}" onInput="{{ setNp1 }}" style="min-height: 48px; border: 1px solid #D9C7B5; background: #fff; padding: 0 14px; font: inherit; color: #3B2418; border-radius: 4px"></label>
-<label style="display: flex; flex-direction: column; gap: 8px"><span class="cap" style="font-size: 10px; color: #7A5240">Atkārto paroli</span><input type="password" autocomplete="new-password" value="{{ np2 }}" onInput="{{ setNp2 }}" style="min-height: 48px; border: 1px solid #D9C7B5; background: #fff; padding: 0 14px; font: inherit; color: #3B2418; border-radius: 4px"></label>
-<button type="submit" class="btn" disabled="{{ busy }}" style="align-self: flex-start; border: 0; background: #3B2418; color: #F6E9E4">Mainīt paroli</button>
-<template data-if value="{{ npErr }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 14px; color: #A23B2A">{{ npErr }}</span></template>
-<template data-if value="{{ npOk }}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; color: #3F6B45">✓ {{ npOk }}</span></template>
-</form>
-</div>
-</template>
-
 <template data-if value="{{ tabBookings }}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; flex-direction: column; gap: 24px">
 <div><span class="cap" style="color: #7A5240">Pārskats</span><h1 class="disp" style="font-size: clamp(28px, 11vw, 44px); margin-top: 8px">Rezervācijas</h1></div>
@@ -710,7 +696,7 @@ class Component extends DCLogic {
     const hours = [];
     for (let m = 360; m <= 1320; m += 30) hours.push(String(Math.floor(m / 60)).padStart(2, '0') + ':' + (m % 60 ? '30' : '00'));
     const upd = (i, patch) => set({ week: st.week.map((d, j) => (j === i ? { ...d, ...patch } : d)), saved: false });
-    const tabsDef = [['slots', 'Dienu grafiks'], ['insta', 'Instagram'], ['bookings', 'Rezervācijas'], ['acc', 'Parole']];
+    const tabsDef = [['slots', 'Dienu grafiks'], ['insta', 'Instagram'], ['bookings', 'Rezervācijas']];
     const base = new Date(); base.setHours(0, 0, 0, 0);
     const todayIso = this.iso(base);
     const wdShort = ['Sv', 'P', 'O', 'T', 'C', 'Pk', 'S'];
