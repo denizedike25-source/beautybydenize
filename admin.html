@@ -210,7 +210,7 @@ body{margin:0;background:#F4ECE3}
 
 <template data-if value="{{ tabIg }}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; flex-direction: column; gap: 24px">
-<div style="display: flex; flex-direction: column; gap: 10px"><span class="cap" style="color: #7A5240">Instagram</span><h1 class="disp" style="font-size: clamp(28px, 11vw, 44px)">Brīvie laiki bildē</h1><p style="margin: 0; font-size: 15px; line-height: 1.6; color: #5A3826; max-width: 720px">Bilde tiek veidota no „Dienu grafika” un ņem vērā jau rezervētos un aizvērtos laikus. Uz telefona spied „Ievietot Instagram” — atvērsies kopīgošana, kur izvēlies Instagram (stāstu vai ierakstu).</p></div>
+<div style="display: flex; flex-direction: column; gap: 10px"><span class="cap" style="color: #7A5240">Instagram</span><h1 class="disp" style="font-size: clamp(28px, 11vw, 44px)">Brīvie laiki bildē</h1><p style="margin: 0; font-size: 15px; line-height: 1.6; color: #5A3826; max-width: 720px">Bilde vai video tiek veidots no „Dienu grafika” un ņem vērā jau rezervētos un aizvērtos laikus. Fonā var likt krāsu vai kādu no Denizes video. Uz telefona spied „Ievietot Instagram” — atvērsies kopīgošana, kur izvēlies Instagram (stāstu vai ierakstu).</p></div>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 24px; align-items: start">
 
 <div class="card" style="display: flex; flex-direction: column; gap: 22px">
@@ -224,22 +224,46 @@ body{margin:0;background:#F4ECE3}
 <template data-if value="{{ o.on }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ o.pick }}" style="font: inherit; font-size: 14px; min-height: 40px; padding: 0 16px; border-radius: 999px; cursor: pointer; background: #3B2418; color: #F6E9E4; border: 1px solid #3B2418">{{ o.label }}</button></template>
 <template data-if value="{{ o.off }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ o.pick }}" style="font: inherit; font-size: 14px; min-height: 40px; padding: 0 16px; border-radius: 999px; cursor: pointer; background: #FBF7F2; color: #3B2418; border: 1px solid #E3D5C6">{{ o.label }}</button></template>
 </template></div></div>
-<div style="display: flex; flex-direction: column; gap: 10px"><span class="cap" style="font-size: 10px; color: #7A5240">Krāsas</span>
-<div style="display: flex; flex-wrap: wrap; gap: 8px"><template data-for list="{{ igThemes }}" as="o" hint-placeholder-count="2">
+<div style="display: flex; flex-direction: column; gap: 10px"><span class="cap" style="font-size: 10px; color: #7A5240">Fons</span>
+<div style="display: flex; flex-wrap: wrap; gap: 8px"><template data-for list="{{ igBgs }}" as="o" hint-placeholder-count="2">
 <template data-if value="{{ o.on }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ o.pick }}" style="font: inherit; font-size: 14px; min-height: 40px; padding: 0 16px; border-radius: 999px; cursor: pointer; background: #3B2418; color: #F6E9E4; border: 1px solid #3B2418">{{ o.label }}</button></template>
 <template data-if value="{{ o.off }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ o.pick }}" style="font: inherit; font-size: 14px; min-height: 40px; padding: 0 16px; border-radius: 999px; cursor: pointer; background: #FBF7F2; color: #3B2418; border: 1px solid #E3D5C6">{{ o.label }}</button></template>
 </template></div></div>
+<template data-if value="{{ igIsColor }}" hint-placeholder-val="{{ true }}"><div style="display: flex; flex-direction: column; gap: 10px"><span class="cap" style="font-size: 10px; color: #7A5240">Krāsas</span>
+<div style="display: flex; flex-wrap: wrap; gap: 8px"><template data-for list="{{ igThemes }}" as="o" hint-placeholder-count="2">
+<template data-if value="{{ o.on }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ o.pick }}" style="font: inherit; font-size: 14px; min-height: 40px; padding: 0 16px; border-radius: 999px; cursor: pointer; background: #3B2418; color: #F6E9E4; border: 1px solid #3B2418">{{ o.label }}</button></template>
+<template data-if value="{{ o.off }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ o.pick }}" style="font: inherit; font-size: 14px; min-height: 40px; padding: 0 16px; border-radius: 999px; cursor: pointer; background: #FBF7F2; color: #3B2418; border: 1px solid #E3D5C6">{{ o.label }}</button></template>
+</template></div></div></template>
+<template data-if value="{{ igIsVideo }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 10px"><span class="cap" style="font-size: 10px; color: #7A5240">Izvēlies video</span>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 8px">
+<template data-for list="{{ igVideos }}" as="v" hint-placeholder-count="9">
+<template data-if value="{{ v.on }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ v.pick }}" aria-label="Video {{ v.n }}, izvēlēts" style="padding: 0; border: 3px solid #B08A5E; border-radius: 6px; overflow: hidden; cursor: pointer; background: #2A1910; aspect-ratio: 9 / 16"><video src="{{ v.src }}" muted playsinline preload="metadata" style="width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none"></video></button></template>
+<template data-if value="{{ v.off }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ v.pick }}" aria-label="Video {{ v.n }}" style="padding: 0; border: 3px solid transparent; border-radius: 6px; overflow: hidden; cursor: pointer; background: #2A1910; aspect-ratio: 9 / 16; opacity: .75"><video src="{{ v.src }}" muted playsinline preload="metadata" style="width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none"></video></button></template>
+</template>
+</div></div>
+</template>
 <label style="display: flex; flex-direction: column; gap: 8px"><span class="cap" style="font-size: 10px; color: #7A5240">Virsraksts</span><input class="sel" type="text" maxlength="40" value="{{ igTitle }}" onInput="{{ setIgTitle }}" placeholder="Brīvie laiki"></label>
 <div style="display: flex; flex-direction: column; gap: 10px; border-top: 1px solid #F0E6DC; padding-top: 18px">
-<template data-if value="{{ igCanShare }}" hint-placeholder-val="{{ false }}"><button type="button" class="btn" onClick="{{ igShare }}" disabled="{{ igBusy }}" style="border: 0; background: #3B2418; color: #F6E9E4">Ievietot Instagram</button></template>
+<template data-if value="{{ igIsVideo }}" hint-placeholder-val="{{ false }}">
+<template data-if value="{{ igVidIdle }}" hint-placeholder-val="{{ true }}"><button type="button" class="btn" onClick="{{ makeVid }}" style="border: 0; background: #3B2418; color: #F6E9E4">Izveidot video</button></template>
+<template data-if value="{{ igVidBusy }}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 14px; color: #3B2418">Veido video… {{ igVidProg }}</span><div style="height: 4px; background: #EFE7DF; border-radius: 2px; overflow: hidden"><div style="height: 100%; width: {{ igVidProg }}; background: #B08A5E"></div></div><span style="font-size: 12px; color: #8C6650">Neaizver lapu, kamēr video tiek veidots (līdz 15 sekundēm).</span></div></template>
+<template data-if value="{{ igVidReady }}" hint-placeholder-val="{{ false }}">
+<template data-if value="{{ igCanShare }}" hint-placeholder-val="{{ false }}"><button type="button" class="btn" onClick="{{ igShareVid }}" style="border: 0; background: #B08A5E; color: #2A1910">Ievietot Instagram</button></template>
+<a class="btn" href="{{ igVidUrl }}" download="{{ igVidFile }}" style="text-decoration: none; border: 1px solid #3B2418; background: transparent; color: #3B2418">Lejupielādēt video</a>
+</template>
+</template>
+<template data-if value="{{ igIsColor }}" hint-placeholder-val="{{ true }}"><template data-if value="{{ igCanShare }}" hint-placeholder-val="{{ false }}"><button type="button" class="btn" onClick="{{ igShare }}" disabled="{{ igBusy }}" style="border: 0; background: #3B2418; color: #F6E9E4">Ievietot Instagram</button></template>
 <template data-if value="{{ igReady }}" hint-placeholder-val="{{ true }}"><a class="btn" href="{{ igUrl }}" download="{{ igFile }}" style="text-decoration: none; border: 1px solid #3B2418; background: transparent; color: #3B2418">Lejupielādēt bildi</a></template>
+</template>
 <template data-if value="{{ igMsg }}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; color: #7A5240">{{ igMsg }}</span></template>
 <span style="font-size: 13px; line-height: 1.5; color: #8C6650">Uz datora: lejupielādē bildi un augšupielādē Instagram, vai nosūti to sev uz telefonu.</span>
 </div>
 </div>
 
 <div class="card" style="display: flex; flex-direction: column; align-items: center; gap: 12px; background: #EFE7DF">
-<template data-if value="{{ igReady }}" hint-placeholder-val="{{ true }}"><img src="{{ igUrl }}" alt="Instagram bildes priekšskatījums ar brīvajiem laikiem" style="width: 100%; max-width: {{ igPrevW }}; height: auto; display: block; box-shadow: 0 10px 30px rgba(43,29,22,.18)"></template>
+<template data-if value="{{ igVidReady }}" hint-placeholder-val="{{ false }}"><video src="{{ igVidUrl }}" controls autoplay muted loop playsinline style="width: 100%; max-width: {{ igPrevW }}; height: auto; display: block; box-shadow: 0 10px 30px rgba(43,29,22,.18)"></video></template>
+<template data-if value="{{ igImgReady }}" hint-placeholder-val="{{ true }}"><img src="{{ igUrl }}" alt="Instagram bildes priekšskatījums ar brīvajiem laikiem" style="width: 100%; max-width: {{ igPrevW }}; height: auto; display: block; box-shadow: 0 10px 30px rgba(43,29,22,.18)"></template>
 <template data-if value="{{ igLoading }}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; color: #7A5240; padding: 40px 0">Veido bildi…</span></template>
 <span style="font-size: 12px; color: #8C6650">{{ igInfo }}</span>
 </div>
@@ -275,7 +299,7 @@ class Component extends DCLogic {
     super(p);
     const names = ['Pirmdiena', 'Otrdiena', 'Trešdiena', 'Ceturtdiena', 'Piektdiena', 'Sestdiena', 'Svētdiena'];
     const w = names.map((n) => ({ name: n, on: true, from: '06:00', to: '22:00' }));
-    this.state = { tab: 'hours', week: w, saved: false, hoursErr: '', igPeriod: 'week', igFormat: 'story', igTheme: 'dark', igTitle: 'Brīvie laiki', igUrl: '', igFile: '', igLoading: false, igMsg: '', igInfo: '', calMo: 0, selDay: null, draft: null, dayHours: {}, needsDb: false, dayErr: '', dayOk: '', busyDay: false, closed: {}, bookings: [], off: [], offFrom: '', offTo: '', offErr: '',
+    this.state = { tab: 'hours', week: w, saved: false, hoursErr: '', igPeriod: 'week', igFormat: 'story', igTheme: 'dark', igBg: 'color', igVideo: 'assets/video/meistarklase-hero.mp4', igVidUrl: '', igVidFile: '', igVidProg: 0, igVidBusy: false, igTitle: 'Brīvie laiki', igUrl: '', igFile: '', igLoading: false, igMsg: '', igInfo: '', calMo: 0, selDay: null, draft: null, dayHours: {}, needsDb: false, dayErr: '', dayOk: '', busyDay: false, closed: {}, bookings: [], off: [], offFrom: '', offTo: '', offErr: '',
       authed: false, checking: true, email: '', sent: false, err: '', msg: '' };
   }
   // ---------- pieteikšanās ----------
@@ -460,8 +484,9 @@ class Component extends DCLogic {
     this.setState({ igLoading: !this.state.igUrl });
     if (!this.igFonts) { this.igFonts = true; try { await Promise.race([Promise.all(['400 60px "Cormorant Garamond"', '500 60px "Cormorant Garamond"', 'italic 400 60px "Cormorant Garamond"', '300 30px Manrope', '400 30px Manrope', '500 30px Manrope'].map((f) => document.fonts.load(f))), new Promise((r) => setTimeout(r, 2500))]); } catch (e) {} }
     if (seq !== this.igSeq) return;
-    const st = this.state, story = (st.igFormat || 'story') === 'story', light = st.igTheme === 'light';
+    const st = this.state, story = (st.igFormat || 'story') === 'story', vid = st.igBg === 'video', light = !vid && st.igTheme === 'light';
     const W = 1080, H = story ? 1920 : 1350;
+    if (this.state.igVidUrl) { URL.revokeObjectURL(this.state.igVidUrl); this.setState({ igVidUrl: '', igVidProg: 0 }); }
     const c = document.createElement('canvas'); c.width = W; c.height = H;
     const x = c.getContext('2d');
     const P = light
@@ -476,7 +501,7 @@ class Component extends DCLogic {
       return tw;
     };
     const fit = (t, font, size, maxW, sp) => { let s = size; do { x.font = font.replace('{s}', s); const tw = [...t].reduce((a, ch) => a + x.measureText(ch).width, 0) + (sp || 0) * s * (t.length - 1); if (tw <= maxW) break; s -= 2; } while (s > 14); return s; };
-    x.fillStyle = P.bg; x.fillRect(0, 0, W, H);
+    if (!vid) { x.fillStyle = P.bg; x.fillRect(0, 0, W, H); }
     x.strokeStyle = P.line; x.lineWidth = 2; x.strokeRect(40, 40, W - 80, H - 80);
     x.textBaseline = 'alphabetic';
     const per = this.igPeriod();
@@ -529,12 +554,87 @@ class Component extends DCLogic {
     x.fillStyle = P.fg; x.font = '400 ' + (story ? 58 : 50) + 'px ' + serif; spaced('beautybydenize.com', W / 2, fy, 2, 'center');
     fy += story ? 56 : 44;
     x.fillStyle = P.muted; x.font = '300 ' + (story ? 30 : 27) + 'px ' + sans; x.textAlign = 'center'; x.fillText('+371 26645508  ·  @beautybydenize', W / 2, fy);
-    const blob = await new Promise((r) => c.toBlob(r, 'image/png'));
+    // video fonā: priekšskatījumā viens kadrs no video, virsū teksts
+    this.igLayer = c;
+    let out = c;
+    if (vid) {
+      const v = await this.igLoadVideo(st.igVideo);
+      if (seq !== this.igSeq) return;
+      out = document.createElement('canvas'); out.width = W; out.height = H;
+      this.igFrame(out.getContext('2d'), v, W, H); out.getContext('2d').drawImage(c, 0, 0);
+    }
+    const blob = await new Promise((r) => out.toBlob(r, vid ? 'image/jpeg' : 'image/png', 0.9));
     if (seq !== this.igSeq) return;
     if (this.state.igUrl) URL.revokeObjectURL(this.state.igUrl);
     this.igBlob = blob;
     this.setState({ igUrl: URL.createObjectURL(blob), igFile: 'brivie-laiki-' + per.key + '-' + (story ? 'stasts' : 'ieraksts') + '.png', igLoading: false, igMsg: '',
       igInfo: (n ? n + (n === 1 ? ' diena' : ' dienas') + ' ar brīviem laikiem' : 'Nav brīvu laiku') + ' · ' + (story ? '1080×1920' : '1080×1350') });
+  }
+  // video kadrs "cover" režīmā + tumšs pārklājums
+  igFrame(x, v, W, H) {
+    const vw = v.videoWidth || 9, vh = v.videoHeight || 16, sc = Math.max(W / vw, H / vh);
+    const dw = vw * sc, dh = vh * sc;
+    x.fillStyle = '#140E0B'; x.fillRect(0, 0, W, H);
+    try { x.drawImage(v, (W - dw) / 2, (H - dh) * 0.35, dw, dh); } catch (e) {}
+    x.fillStyle = 'rgba(20, 12, 8, .58)'; x.fillRect(0, 0, W, H);
+  }
+  igLoadVideo(src) {
+    return new Promise((res) => {
+      const v = document.createElement('video');
+      v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = src;
+      const done = () => res(v);
+      v.addEventListener('loadeddata', () => { v.currentTime = Math.min(1, (v.duration || 2) / 3); }, { once: true });
+      v.addEventListener('seeked', done, { once: true });
+      v.addEventListener('error', done, { once: true });
+      setTimeout(done, 6000);
+    });
+  }
+  async igMakeVideo() {
+    const st = this.state;
+    if (!this.igLayer || st.igVidBusy) return;
+    if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) { this.setState({ igMsg: 'Šis pārlūks nevar izveidot video. Izmanto Chrome vai Safari.' }); return; }
+    const types = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'];
+    const type = types.find((t) => MediaRecorder.isTypeSupported(t)) || '';
+    const story = (st.igFormat || 'story') === 'story', W = 720, H = story ? 1280 : 900;
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const x = c.getContext('2d'), layer = this.igLayer;
+    const v = document.createElement('video');
+    v.muted = true; v.playsInline = true; v.src = st.igVideo;
+    this.setState({ igVidBusy: true, igVidProg: 0, igMsg: '' });
+    try {
+      await new Promise((r, j) => { v.addEventListener('loadeddata', r, { once: true }); v.addEventListener('error', j, { once: true }); });
+      const len = Math.min(v.duration && isFinite(v.duration) ? v.duration : 10, 15);
+      const draw = () => { this.igFrame(x, v, W, H); x.drawImage(layer, 0, 0, W, H); };
+      draw();
+      const rec = new MediaRecorder(c.captureStream(30), type ? { mimeType: type, videoBitsPerSecond: 6000000 } : { videoBitsPerSecond: 6000000 });
+      const chunks = []; rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+      const stopped = new Promise((r) => { rec.onstop = r; });
+      v.currentTime = 0; await v.play(); rec.start(250);
+      await new Promise((r) => {
+        const tick = () => {
+          draw();
+          const t = v.currentTime;
+          if (t >= len - 0.05 || v.ended) { r(); return; }
+          if (Math.round(t * 2) !== this.igLastProg) { this.igLastProg = Math.round(t * 2); this.setState({ igVidProg: Math.min(99, Math.round((t / len) * 100)) }); }
+          requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      });
+      rec.stop(); v.pause(); await stopped;
+      const mime = (rec.mimeType || type || 'video/webm').split(';')[0];
+      const blob = new Blob(chunks, { type: mime });
+      this.igVidBlob = blob;
+      this.setState({ igVidBusy: false, igVidProg: 100, igVidUrl: URL.createObjectURL(blob), igVidFile: st.igFile.replace(/\.png$/, '') + (mime.includes('mp4') ? '.mp4' : '.webm'),
+        igMsg: mime.includes('mp4') ? '' : 'Šis pārlūks izveidoja .webm failu — Instagram to var nepieņemt. Ieteicams veidot video uz iPhone (Safari) vai jaunākā Chrome.' });
+    } catch (e) { this.setState({ igVidBusy: false, igMsg: 'Neizdevās izveidot video. Mēģini vēlreiz vai izvēlies citu video.' }); }
+  }
+  async igShareVid() {
+    if (!this.igVidBlob) return;
+    const file = new File([this.igVidBlob], this.state.igVidFile, { type: this.igVidBlob.type });
+    try {
+      if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file] });
+      else this.setState({ igMsg: 'Šī ierīce neatbalsta tiešu kopīgošanu — lejupielādē video.' });
+    } catch (e) { if (e && e.name !== 'AbortError') this.setState({ igMsg: 'Neizdevās atvērt kopīgošanu — lejupielādē video.' }); }
   }
   async igShare() {
     if (!this.igBlob) return;
@@ -630,6 +730,13 @@ class Component extends DCLogic {
       igPeriods: [['week', 'Šī nedēļa'], ['next', 'Nākamā nedēļa'], ['month', 'Šis mēnesis'], ['nextMonth', 'Nākamais mēnesis']].map(([k, l]) => ({ label: l, on: st.igPeriod === k, off: st.igPeriod !== k, pick: () => { set({ igPeriod: k }); this.igRender(); } })),
       igFormats: [['story', 'Stāsts 9:16'], ['post', 'Ieraksts 4:5']].map(([k, l]) => ({ label: l, on: st.igFormat === k, off: st.igFormat !== k, pick: () => { set({ igFormat: k }); this.igRender(); } })),
       igThemes: [['dark', 'Tumšs'], ['light', 'Gaišs']].map(([k, l]) => ({ label: l, on: st.igTheme === k, off: st.igTheme !== k, pick: () => { set({ igTheme: k }); this.igRender(); } })),
+      igBgs: [['color', 'Krāsa'], ['video', 'Video']].map(([k, l]) => ({ label: l, on: (st.igBg || 'color') === k, off: (st.igBg || 'color') !== k, pick: () => { set({ igBg: k }); this.igRender(); } })),
+      igIsVideo: st.igBg === 'video', igIsColor: st.igBg !== 'video',
+      igVideos: ['assets/video/meistarklase-hero.mp4', 'assets/video/video-01.mp4', 'assets/video/video-02.mp4', 'assets/video/video-03.mp4', 'assets/video/video-04.mp4', 'assets/video/video-05.mp4', 'assets/video/video-06.mp4', 'assets/video/video-07.mp4', 'assets/video/video-08.mp4'].map((src, i) => ({
+        src: src + '#t=1', n: i + 1, on: st.igVideo === src, off: st.igVideo !== src, pick: () => { set({ igVideo: src }); this.igRender(); } })),
+      makeVid: () => this.igMakeVideo(), igVidBusy: !!st.igVidBusy, igVidIdle: !st.igVidBusy, igVidProg: (st.igVidProg || 0) + '%',
+      igVidReady: !!st.igVidUrl, igVidUrl: st.igVidUrl, igVidFile: st.igVidFile, igShareVid: () => this.igShareVid(),
+      igImgReady: !!st.igUrl && !st.igVidUrl,
       igTitle: st.igTitle, setIgTitle: (e) => { set({ igTitle: e.target.value }); this.igLater(); },
       igUrl: st.igUrl, igFile: st.igFile, igReady: !!st.igUrl, igLoading: !!st.igLoading && !st.igUrl, igMsg: st.igMsg, igInfo: st.igInfo,
       igCanShare: !!this.igCanShare, igBusy: false, igShare: () => this.igShare(), igPrevW: st.igFormat === 'post' ? '380px' : '320px',
