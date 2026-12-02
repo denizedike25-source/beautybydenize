@@ -2,7 +2,8 @@
 // Google kalendārā nekas netiek mainīts — funkcija tikai nolasa kalendāra slepeno iCal adresi.
 //
 // Vercel → Settings → Environment Variables:
-//   GOOGLE_ICS_URL — Google kalendāra „Slepenā adrese iCal formātā” (Settings → kalendārs → Integrate calendar)
+//   GOOGLE_ICS_URL, GOOGLE_ICS_URL_2, GOOGLE_ICS_URL_3, GOOGLE_ICS_URL_4 … — katram Google kalendāram sava
+//   „Slepenā adrese iCal formātā” (Settings → kalendārs → Integrate calendar). Pieraksti no visiem kalendāriem tiek apvienoti.
 //
 // Tiek ņemti tikai skaistumkopšanas pieraksti (skat. KEYWORDS).
 //
@@ -70,8 +71,10 @@ async function isAdmin(req) {
 }
 
 module.exports = async function handler(req, res) {
-  const icsUrl = (process.env.GOOGLE_ICS_URL || '').trim().replace(/^["']|["']$/g, '').replace(/^webcal:\/\//i, 'https://');
-  if (!icsUrl) { res.status(200).json({ busy: [], configured: false }); return; }
+  const clean = (u) => String(u || '').trim().replace(/^["']|["']$/g, '').replace(/^webcal:\/\//i, 'https://');
+  const envKeys = Object.keys(process.env).filter((k) => /^GOOGLE_ICS_URL(_\d+)?$/.test(k)).sort();
+  const urls = [...new Set(envKeys.flatMap((k) => String(process.env[k]).split(/[\s,]+/)).map(clean).filter((u) => /^https?:\/\//i.test(u)))];
+  if (!urls.length) { res.status(200).json({ busy: [], configured: false }); return; }
   const today = local(new Date())[0];
   const q = req.query || {};
   const from = /^\d{4}-\d{2}-\d{2}$/.test(q.from || '') ? q.from : today;
@@ -79,9 +82,15 @@ module.exports = async function handler(req, res) {
   if (to > addDay(from, 400)) to = addDay(from, 400);
   try {
     const admin = await isAdmin(req);
-    const r = await fetch(icsUrl);
-    if (!r.ok) throw new Error('Kalendārs neatbildēja (' + r.status + ')');
-    const data = ical.sync.parseICS(await r.text());
+    // Visi kalendāri vienlaikus; ja kāds neatbild, pārējie tik un tā tiek parādīti
+    const results = await Promise.all(urls.map(async (u) => {
+      try { const r = await fetch(u); if (!r.ok) return { err: r.status }; return { data: ical.sync.parseICS(await r.text()) }; }
+      catch (e) { return { err: 'tīkls' }; }
+    }));
+    const failed = results.filter((x) => x.err).map((x, i) => x.err);
+    if (failed.length === results.length) throw new Error('Kalendārs neatbildēja (' + failed.join(', ') + ')');
+    const data = {};
+    results.forEach((x, i) => { if (x.data) Object.entries(x.data).forEach(([k, v]) => { data[i + ':' + k] = v; }); });
     const winFrom = new Date(from + 'T00:00:00Z'); winFrom.setUTCDate(winFrom.getUTCDate() - 1);
     const winTo = new Date(addDay(to, 2) + 'T00:00:00Z');
     const busy = [];
@@ -106,9 +115,12 @@ module.exports = async function handler(req, res) {
         for (const s of slots) busy.push(admin ? s : { day: s.day, start: s.start, end: s.end });
       }
     }
+    // Viens un tas pats pieraksts vairākos kalendāros — rāda vienreiz
+    const seen = new Set();
+    for (let i = busy.length - 1; i >= 0; i--) { const k = busy[i].day + busy[i].start + busy[i].end + (busy[i].title || ''); if (seen.has(k)) busy.splice(i, 1); else seen.add(k); }
     busy.sort((a, b) => (a.day + a.start < b.day + b.start ? -1 : 1));
     res.setHeader('Cache-Control', admin ? 'private, no-store' : 's-maxage=120, stale-while-revalidate=300');
-    res.status(200).json({ busy, configured: true, skipped });
+    res.status(200).json({ busy, configured: true, calendars: urls.length, failed: failed.length, skipped });
   } catch (e) {
     res.status(200).json({ busy: [], configured: true, error: String(e.message || e) });
   }

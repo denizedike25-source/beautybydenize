@@ -90,3 +90,4 @@ Tiek ņemti tikai skaistumkopšanas pieraksti — notikumi, kuru nosaukumā vai 
 
 Iestatīšana: Google Calendar → Iestatījumi → kalendārs → „Integrēt kalendāru” → **Slepenā adrese iCal formātā** → nokopē.
 Vercel → projekts → Settings → Environment Variables → `GOOGLE_ICS_URL` = šī adrese → Redeploy.
+Vairākiem kalendāriem: katram savs mainīgais — `GOOGLE_ICS_URL`, `GOOGLE_ICS_URL_2`, `GOOGLE_ICS_URL_3`, `GOOGLE_ICS_URL_4` … Pieraksti tiek apvienoti, dublikāti rādīti vienreiz.
