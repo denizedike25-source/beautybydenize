@@ -135,10 +135,6 @@ body{margin:0;background:#F4ECE3}
 <button type="button" class="btn" onClick="{{ offDay }}" disabled="{{ busyDay }}" style="border: 1px solid #3B2418; background: transparent; color: #3B2418">Nestrādāju</button>
 <template data-if value="{{ canReset }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ resetDay }}" disabled="{{ busyDay }}" style="font: inherit; font-size: 13px; color: #7A5240; background: none; border: 0; text-decoration: underline; cursor: pointer; padding: 0 4px">Atgriezt nedēļas grafiku</button></template>
 </div>
-<div style="border-top: 1px solid #F0E6DC; padding-top: 14px; display: flex; flex-direction: column; gap: 8px">
-<span style="font-size: 13px; color: #7A5240">Strādā vienādi vairākās dienās?</span>
-<button type="button" onClick="{{ copyMonth }}" disabled="{{ busyDay }}" style="align-self: flex-start; font: inherit; font-size: 14px; min-height: 40px; padding: 0 14px; border: 1px solid #E3D5C6; background: #FBF7F2; color: #3B2418; border-radius: 4px; cursor: pointer">{{ copyLabel }}</button>
-</div>
 </template>
 </div>
 </div>
@@ -230,10 +226,12 @@ body{margin:0;background:#F4ECE3}
 <div style="position: relative; aspect-ratio: 4 / 5; border-radius: 6px; overflow: hidden; background: #2A1910; border: 2px solid {{ m.ring }}">
 <template data-if value="{{ m.isV }}" hint-placeholder-val="{{ false }}"><video src="{{ m.thumb }}" muted playsinline preload="metadata" style="width: 100%; height: 100%; object-fit: cover; display: block"></video><span aria-hidden="true" style="position: absolute; left: 6px; bottom: 6px; font-size: 10px; color: #fff; background: rgba(0,0,0,.55); padding: 2px 5px; border-radius: 3px">▶ video</span></template>
 <template data-if value="{{ m.isI }}" hint-placeholder-val="{{ true }}"><img src="{{ m.thumb }}" alt="" loading="lazy" style="width: 100%; height: 100%; object-fit: cover; display: block"></template>
+<template data-if value="{{ m.empty }}" hint-placeholder-val="{{ false }}"><div style="width: 100%; height: 100%; background: #F4ECE3; display: flex; align-items: center; justify-content: center; text-align: center; padding: 10px; box-sizing: border-box; font-size: 12px; color: #8C6650">Tukša vieta</div></template>
 <template data-if value="{{ m.changed }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: 6px; left: 6px; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; background: #B08A5E; color: #fff; padding: 2px 6px; border-radius: 3px">Nomainīta</span></template>
 </div>
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; font-weight: 500; color: #3B2418; line-height: 1.35">{{ m.where }}</span><template data-if value="{{ m.hasAlt }}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; color: #8C6650; line-height: 1.35">{{ m.alt }}</span></template><a href="{{ m.show }}" target="_blank" rel="noopener" style="font-size: 12px; color: #8A5A3C; margin-top: 2px">Parādīt vietnē ↗</a></div>
 <label style="position: relative; display: flex; align-items: center; justify-content: center; min-height: 40px; border: 1px solid #3B2418; border-radius: 4px; font-size: 13px; cursor: pointer; color: #3B2418; background: #fff">{{ m.btn }}<input type="file" accept="{{ m.accept }}" onChange="{{ m.upload }}" disabled="{{ m.busy }}" style="position: absolute; width: 1px; height: 1px; opacity: 0"></label>
-<template data-if value="{{ m.changed }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ m.reset }}" style="font: inherit; font-size: 12px; color: #7A5240; background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer">Atjaunot oriģinālo</button></template>
+<template data-if value="{{ m.changed }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ m.reset }}" style="font: inherit; font-size: 12px; color: #7A5240; background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer">{{ m.resetLabel }}</button></template>
 </div>
 </template>
 </div>
@@ -499,21 +497,55 @@ class Component extends DCLogic {
     const pages = [['index.html', 'Sākumlapa'], ['pakalpojumi.html', 'Pakalpojumi'], ['ligavam.html', 'Līgavām'], ['meistarklase.html', 'Meistarklase'], ['portfolio.html', 'Portfolio'], ['par-mani.html', 'Par mani'], ['kontakti.html', 'Kontakti'], ['rezervacija.html', 'Rezervācija']];
     const blobs = window.DC_BLOBS || {};
     const found = [];
+    // Atrod, kurā lapas blokā (no augšas) katra bilde/video atrodas un kāds ir bloka virsraksts
+    const kidsOf = (el) => (el.tagName === 'TEMPLATE' ? [...el.content.children] : [...el.children]);
+    const expand = (els) => els.flatMap((e) => (e.tagName === 'TEMPLATE' && !e.hasAttribute('data-import') ? expand(kidsOf(e)) : [e]));
+    const walk = (el, fn) => { fn(el); kidsOf(el).forEach((k) => walk(k, fn)); };
+    const resolve = (v) => { if (!v || v.includes('{{')) return null; if (v.startsWith('/_blob/')) return blobs[v.slice(7)] || null; const m = v.match(/^\/?(assets\/[^#?]+)/); return m ? m[1] : null; };
+    const clip = (t) => { t = (t || '').replace(/\s+/g, ' ').trim(); return t.length > 42 ? t.slice(0, 40) + '…' : t; };
     await Promise.all(pages.map(async ([f, name], i) => {
       try {
         const html = await (await fetch(f, { cache: 'no-store' })).text();
-        const paths = [];
-        (html.match(/\/_blob\/[0-9a-f]{32}/g) || []).forEach((b) => { const p = blobs[b.slice(7)]; if (p) paths.push(p); });
-        (html.match(/(?:src|poster)="(assets\/[^"#]+)/g) || []).forEach((m) => paths.push(m.replace(/^(src|poster)="/, '')));
-        found[i] = { name, paths: [...new Set(paths)].filter((p) => !/\.webm$/i.test(p)) };
-      } catch (e) { found[i] = { name, paths: [] }; }
+        const doc = new DOMParser().parseFromString(html, 'text/html');
+        const tpl = doc.getElementById('dc-page');
+        const items = [], seen = new Set();
+        if (tpl) {
+          const root = kidsOf(tpl)[0];
+          const blocks = root ? expand(kidsOf(root)).filter((e) => !(e.tagName === 'TEMPLATE' && e.hasAttribute('data-import'))) : [];
+          blocks.forEach((blk, bi) => {
+            let head = '';
+            walk(blk, (e) => { if (!head && /^H[1-3]$/.test(e.tagName)) head = e.textContent; });
+            walk(blk, (e) => {
+              if (e.hasAttribute && e.hasAttribute('data-slot')) {
+                const key = 'slot:' + e.getAttribute('data-slot');
+                if (!seen.has(key)) { seen.add(key); items.push({ path: key, where: (bi + 1) + '. bloks no augšas' + (head ? ' · „' + clip(head) + '”' : ''), alt: 'Tukša vieta' }); }
+                return;
+              }
+              const tag = e.tagName;
+              if (!['IMG', 'VIDEO', 'SOURCE'].includes(tag)) return;
+              [['src', e.getAttribute('src')], ['poster', e.getAttribute('poster')]].forEach(([attr, val]) => {
+                const path = resolve(val);
+                if (!path || seen.has(path) || /\.webm$/i.test(path)) return;
+                if (attr === 'poster') return; // priekšskata bilde mainās kopā ar video
+                seen.add(path);
+                const media = tag === 'SOURCE' ? e.parentElement || e : e;
+                const alt = media.getAttribute('alt') || media.getAttribute('aria-label') || '';
+                items.push({ path, where: (bi + 1) + '. bloks no augšas' + (head ? ' · „' + clip(head) + '”' : ''), alt: clip(alt.replace(/^Video:\s*/, '')) });
+              });
+            });
+          });
+        }
+        // bildes, ko lapa ieliek no saraksta (piemēram, portfolio galerija)
+        (html.match(/\/_blob\/[0-9a-f]{32}/g) || []).forEach((b) => { const p = blobs[b.slice(7)]; if (p && !seen.has(p)) { seen.add(p); items.push({ path: p, where: 'Bilžu galerija', alt: '' }); } });
+        found[i] = { name, file: f, items };
+      } catch (e) { found[i] = { name, file: f, items: [] }; }
     }));
     let media = {}, needsDb = false;
     try {
       const r = await fetch(window.DC_SUPABASE_URL + '/storage/v1/object/public/site-media/site-media.json?t=' + Date.now());
       if (r.ok) media = await r.json(); else if (r.status === 400 || r.status === 404) { const t = await r.text(); needsDb = /bucket/i.test(t); }
     } catch (e) {}
-    this.setState({ siteLoading: false, sitePages: found.filter((x) => x && x.paths.length), siteMedia: media || {}, siteNeedsDb: needsDb });
+    this.setState({ siteLoading: false, sitePages: found.filter((x) => x && x.items.length), siteMedia: media || {}, siteNeedsDb: needsDb });
   }
   async siteSave(media) {
     const blob = new Blob([JSON.stringify(media)], { type: 'application/json' });
@@ -526,8 +558,9 @@ class Component extends DCLogic {
     const file = e.target.files && e.target.files[0];
     e.target.value = '';
     if (!file) return;
-    const wantVid = /\.(mp4|webm|mov)$/i.test(path);
-    if (wantVid ? !file.type.startsWith('video/') : !file.type.startsWith('image/')) { this.setState({ siteMsg: wantVid ? 'Šeit jāizvēlas video.' : 'Šeit jāizvēlas bilde.' }); return; }
+    const slot = path.startsWith('slot:'), wantVid = slot ? file.type.startsWith('video/') : /\.(mp4|webm|mov)$/i.test(path);
+    if (!file.type.startsWith('video/') && !file.type.startsWith('image/')) { this.setState({ siteMsg: 'Izvēlies bildi vai video.' }); return; }
+    if (!slot && (wantVid ? !file.type.startsWith('video/') : !file.type.startsWith('image/'))) { this.setState({ siteMsg: wantVid ? 'Šeit jāizvēlas video.' : 'Šeit jāizvēlas bilde.' }); return; }
     if (file.size > 50 * 1024 * 1024) { this.setState({ siteMsg: 'Fails ir lielāks par 50 MB.' }); return; }
     const ext = (file.name.split('.').pop() || (wantVid ? 'mp4' : 'jpg')).toLowerCase().replace(/[^a-z0-9]/g, '');
     const name = Date.now() + '.' + ext;
@@ -539,7 +572,7 @@ class Component extends DCLogic {
     this.setState({ siteBusy: '' });
   }
   async siteReset(path) {
-    if (!window.confirm('Atjaunot oriģinālo bildi/video?')) return;
+    if (!window.confirm(path.startsWith('slot:') ? 'Noņemt šo bildi/video no vietnes?' : 'Atjaunot oriģinālo bildi/video?')) return;
     const m = { ...(this.state.siteMedia || {}) }; delete m[path];
     await this.siteSave(m);
   }
@@ -990,10 +1023,13 @@ class Component extends DCLogic {
           setStatus: (e) => up({ status: e.target.value }), setComment: (e) => up({ comment: e.target.value }) };
       })() : {},
       tabSite: st.tab === 'site', siteLoading: !!st.siteLoading, siteMsg: st.siteMsg, siteNeedsDb: !!st.siteNeedsDb,
-      sitePages: (st.sitePages || []).map((pg) => ({ name: pg.name, items: pg.paths.map((path) => {
-        const v = /\.(mp4|webm|mov)$/i.test(path), cur = (st.siteMedia || {})[path], busy = st.siteBusy === path;
-        return { isV: v, isI: !v, thumb: (cur || path) + (v ? '#t=1' : ''), changed: !!cur, ring: cur ? '#B08A5E' : 'transparent',
-          accept: v ? 'video/*' : 'image/*', btn: busy ? 'Augšupielādē…' : (v ? 'Nomainīt video' : 'Nomainīt bildi'), busy,
+      sitePages: (st.sitePages || []).map((pg) => ({ name: pg.name, items: pg.items.map(({ path, where, alt }) => {
+        const slot = path.startsWith('slot:'), cur = (st.siteMedia || {})[path], busy = st.siteBusy === path;
+        const v = slot ? /\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(cur || '') : /\.(mp4|webm|mov)$/i.test(path);
+        const empty = slot && !cur;
+        return { where, alt, hasAlt: !!alt, show: pg.file + '#media=' + encodeURIComponent(path), empty, isV: !empty && v, isI: !empty && !v, thumb: (cur || path) + (v ? '#t=1' : ''), changed: !!cur, ring: cur ? '#B08A5E' : (empty ? '#D9C7B5' : 'transparent'),
+          accept: slot ? 'image/*,video/*' : (v ? 'video/*' : 'image/*'), btn: busy ? 'Augšupielādē…' : (empty ? '+ Pievienot bildi vai video' : slot ? 'Nomainīt' : (v ? 'Nomainīt video' : 'Nomainīt bildi')), busy,
+          resetLabel: slot ? 'Noņemt' : 'Atjaunot oriģinālo',
           upload: (e) => this.siteUpload(path, e), reset: () => this.siteReset(path) };
       }) })),
       gcalOff: st.gcalState === 'off', gcalErr: st.gcalState === 'err', gcalOk: st.gcalState === 'ok',

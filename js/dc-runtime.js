@@ -262,8 +262,57 @@
       }
     }
     this.kids.length = ctx.imports.length;
+    fillSlots(this.host);
     startVideos(this.host);
   };
+
+  // Tukšās vietas (data-slot), kurās Denize admin panelī pievienojusi bildi vai video
+  function fillSlots(root) {
+    var media = window.DC_MEDIA || {};
+    var slots = root.querySelectorAll('[data-slot]');
+    for (var i = 0; i < slots.length; i++) {
+      var el = slots[i], url = media['slot:' + el.getAttribute('data-slot')];
+      var cur = el.querySelector(':scope > [data-slot-media]');
+      if (!url) { if (cur) cur.remove(); continue; }
+      if (cur && cur.getAttribute('data-src') === url) continue;
+      if (cur) cur.remove();
+      var isV = /\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(url);
+      var m = document.createElement(isV ? 'video' : 'img');
+      if (isV) { m.muted = true; m.autoplay = true; m.loop = true; m.playsInline = true; m.setAttribute('muted', ''); m.setAttribute('playsinline', ''); m.setAttribute('autoplay', ''); m.setAttribute('loop', ''); }
+      else m.alt = '';
+      m.src = url;
+      m.setAttribute('data-slot-media', '');
+      m.setAttribute('data-src', url);
+      m.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block';
+      el.insertBefore(m, el.firstChild);
+      var hide = el.querySelectorAll('[data-slot-hide]');
+      for (var h = 0; h < hide.length; h++) hide[h].style.display = 'none';
+    }
+  }
+
+  // Admin panelis → „Parādīt vietnē”: lapa.html#media=assets/img/x.jpg vai #media=slot:nosaukums
+  function highlightMedia() {
+    var m = location.hash.match(/^#media=(.+)$/);
+    if (!m) return;
+    var key = decodeURIComponent(m[1]), media = window.DC_MEDIA || {}, target = null;
+    if (key.indexOf('slot:') === 0) target = document.querySelector('[data-slot="' + key.slice(5) + '"]');
+    else {
+      var urls = [key, '/' + key, media[key]].filter(Boolean);
+      var els = document.querySelectorAll('img, video, source');
+      for (var i = 0; i < els.length && !target; i++) {
+        var a = (els[i].getAttribute('src') || '').split('#')[0];
+        if (urls.indexOf(a) >= 0) target = els[i].tagName === 'SOURCE' ? els[i].parentElement : els[i];
+      }
+    }
+    if (!target) return;
+    target.scrollIntoView({ block: 'center' });
+    target.style.outline = '5px solid #D6B98C';
+    target.style.outlineOffset = '-5px';
+    target.style.boxShadow = '0 0 0 9999px rgba(20,12,8,.35)';
+    target.style.position = target.style.position || 'relative';
+    target.style.zIndex = '5';
+    setTimeout(function () { target.style.boxShadow = ''; }, 2500);
+  }
 
   function startVideos(root) {
     var vids = root.querySelectorAll('video');
@@ -282,7 +331,8 @@
     if (!app) return;
     app.innerHTML = '';
     new Mount('page', {}, app);
-    if (location.hash) {
+    if (/^#media=/.test(location.hash)) setTimeout(highlightMedia, 400);
+    else if (location.hash) {
       var t = document.getElementById(location.hash.slice(1));
       if (t) setTimeout(function () { t.scrollIntoView(); }, 50);
     }
