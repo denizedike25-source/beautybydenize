@@ -215,6 +215,33 @@ body{margin:0;background:#F4ECE3}
 </div>
 </template>
 
+<template data-if value="{{ tabSite }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 24px">
+<div><span class="cap" style="color: #7A5240">Mājaslapa</span><h1 class="disp" style="font-size: clamp(28px, 11vw, 44px); margin-top: 8px">Vietnes bildes</h1></div>
+<template data-if value="{{ siteNeedsDb }}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0; padding: 14px 18px; background: #FBEFE6; border: 1px solid #E8C9B5; border-radius: 6px; font-size: 14px; line-height: 1.6; color: #8A3A22">Bilžu maiņa vēl nav ieslēgta datubāzē (Supabase krātuve „site-media”).</p></template>
+<template data-if value="{{ siteMsg }}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0; font-size: 14px; color: #A23B2A">{{ siteMsg }}</p></template>
+<template data-if value="{{ siteLoading }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 14px; color: #7A5240">Ielādē…</p></template>
+<template data-for list="{{ sitePages }}" as="pg" hint-placeholder-count="3">
+<div class="card" style="display: flex; flex-direction: column; gap: 16px">
+<h2 class="disp" style="font-size: 24px">{{ pg.name }}</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px">
+<template data-for list="{{ pg.items }}" as="m" hint-placeholder-count="4">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="position: relative; aspect-ratio: 4 / 5; border-radius: 6px; overflow: hidden; background: #2A1910; border: 2px solid {{ m.ring }}">
+<template data-if value="{{ m.isV }}" hint-placeholder-val="{{ false }}"><video src="{{ m.thumb }}" muted playsinline preload="metadata" style="width: 100%; height: 100%; object-fit: cover; display: block"></video><span aria-hidden="true" style="position: absolute; left: 6px; bottom: 6px; font-size: 10px; color: #fff; background: rgba(0,0,0,.55); padding: 2px 5px; border-radius: 3px">▶ video</span></template>
+<template data-if value="{{ m.isI }}" hint-placeholder-val="{{ true }}"><img src="{{ m.thumb }}" alt="" loading="lazy" style="width: 100%; height: 100%; object-fit: cover; display: block"></template>
+<template data-if value="{{ m.changed }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: 6px; left: 6px; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; background: #B08A5E; color: #fff; padding: 2px 6px; border-radius: 3px">Nomainīta</span></template>
+</div>
+<label style="position: relative; display: flex; align-items: center; justify-content: center; min-height: 40px; border: 1px solid #3B2418; border-radius: 4px; font-size: 13px; cursor: pointer; color: #3B2418; background: #fff">{{ m.btn }}<input type="file" accept="{{ m.accept }}" onChange="{{ m.upload }}" disabled="{{ m.busy }}" style="position: absolute; width: 1px; height: 1px; opacity: 0"></label>
+<template data-if value="{{ m.changed }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ m.reset }}" style="font: inherit; font-size: 12px; color: #7A5240; background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer">Atjaunot oriģinālo</button></template>
+</div>
+</template>
+</div>
+</div>
+</template>
+</div>
+</template>
+
 <template data-if value="{{ tabBookings }}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; flex-direction: column; gap: 24px">
 <div><span class="cap" style="color: #7A5240">Pārskats</span><h1 class="disp" style="font-size: clamp(28px, 11vw, 44px); margin-top: 8px">Rezervācijas</h1></div>
@@ -267,7 +294,7 @@ class Component extends DCLogic {
     super(p);
     const names = ['Pirmdiena', 'Otrdiena', 'Trešdiena', 'Ceturtdiena', 'Piektdiena', 'Sestdiena', 'Svētdiena'];
     const w = names.map((n) => ({ name: n, on: true, from: '06:00', to: '22:00' }));
-    this.state = { tab: 'slots', week: w, saved: false, hoursErr: '', gcal: [], gcalState: '', igPeriod: 'week', igFormat: 'story', igTheme: 'dark', igBg: 'color', igVideo: 'assets/video/meistarklase-hero.mp4', igOwn: [], igOwnErr: false, igUploading: false, igHidden: [], igVidUrl: '', igVidFile: '', igVidProg: 0, igVidBusy: false, igTitle: 'Brīvie laiki', igUrl: '', igFile: '', igLoading: false, igMsg: '', igInfo: '', calMo: 0, selDay: null, draft: null, dayHours: {}, needsDb: false, dayErr: '', dayOk: '', busyDay: false, closed: {}, bookings: [], off: [], offFrom: '', offTo: '', offErr: '',
+    this.state = { tab: 'slots', week: w, saved: false, hoursErr: '', gcal: [], gcalState: '', igPeriod: 'week', igFormat: 'story', igTheme: 'dark', igBg: 'color', igVideo: 'assets/video/meistarklase-hero.mp4', sitePages: [], siteMedia: {}, siteLoading: false, siteMsg: '', siteBusy: '', siteNeedsDb: false, igOwn: [], igOwnErr: false, igUploading: false, igHidden: [], igVidUrl: '', igVidFile: '', igVidProg: 0, igVidBusy: false, igTitle: 'Brīvie laiki', igUrl: '', igFile: '', igLoading: false, igMsg: '', igInfo: '', calMo: 0, selDay: null, draft: null, dayHours: {}, needsDb: false, dayErr: '', dayOk: '', busyDay: false, closed: {}, bookings: [], off: [], offFrom: '', offTo: '', offErr: '',
       authed: false, checking: true, email: '', pass: '', mode: 'login', busy: false, recovery: false, np1: '', np2: '', npErr: '', npOk: '', userEmail: '', err: '', msg: '' };
   }
   // ---------- pieteikšanās ----------
@@ -464,6 +491,57 @@ class Component extends DCLogic {
   async setStatus(id, status) {
     const { error } = await window.DC_DB.from('bookings').update({ status }).eq('id', id);
     if (error) this.setState({ msg: 'Neizdevās mainīt statusu.' }); else this.load();
+  }
+  // ---------- Vietnes bildes un video ----------
+  // Atrod visas bildes un video vietnes lapās (no lapu HTML), un Denizes nomaiņas no krātuves site-media
+  async siteLoad() {
+    this.setState({ siteLoading: true, siteMsg: '' });
+    const pages = [['index.html', 'Sākumlapa'], ['pakalpojumi.html', 'Pakalpojumi'], ['ligavam.html', 'Līgavām'], ['meistarklase.html', 'Meistarklase'], ['portfolio.html', 'Portfolio'], ['par-mani.html', 'Par mani'], ['kontakti.html', 'Kontakti'], ['rezervacija.html', 'Rezervācija']];
+    const blobs = window.DC_BLOBS || {};
+    const found = [];
+    await Promise.all(pages.map(async ([f, name], i) => {
+      try {
+        const html = await (await fetch(f, { cache: 'no-store' })).text();
+        const paths = [];
+        (html.match(/\/_blob\/[0-9a-f]{32}/g) || []).forEach((b) => { const p = blobs[b.slice(7)]; if (p) paths.push(p); });
+        (html.match(/(?:src|poster)="(assets\/[^"#]+)/g) || []).forEach((m) => paths.push(m.replace(/^(src|poster)="/, '')));
+        found[i] = { name, paths: [...new Set(paths)].filter((p) => !/\.webm$/i.test(p)) };
+      } catch (e) { found[i] = { name, paths: [] }; }
+    }));
+    let media = {}, needsDb = false;
+    try {
+      const r = await fetch(window.DC_SUPABASE_URL + '/storage/v1/object/public/site-media/site-media.json?t=' + Date.now());
+      if (r.ok) media = await r.json(); else if (r.status === 400 || r.status === 404) { const t = await r.text(); needsDb = /bucket/i.test(t); }
+    } catch (e) {}
+    this.setState({ siteLoading: false, sitePages: found.filter((x) => x && x.paths.length), siteMedia: media || {}, siteNeedsDb: needsDb });
+  }
+  async siteSave(media) {
+    const blob = new Blob([JSON.stringify(media)], { type: 'application/json' });
+    const { error } = await window.DC_DB.storage.from('site-media').upload('site-media.json', blob, { upsert: true, contentType: 'application/json', cacheControl: '30' });
+    if (error) { this.setState({ siteMsg: 'Neizdevās saglabāt: ' + error.message }); return false; }
+    this.setState({ siteMedia: media, siteMsg: '' });
+    return true;
+  }
+  async siteUpload(path, e) {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    const wantVid = /\.(mp4|webm|mov)$/i.test(path);
+    if (wantVid ? !file.type.startsWith('video/') : !file.type.startsWith('image/')) { this.setState({ siteMsg: wantVid ? 'Šeit jāizvēlas video.' : 'Šeit jāizvēlas bilde.' }); return; }
+    if (file.size > 50 * 1024 * 1024) { this.setState({ siteMsg: 'Fails ir lielāks par 50 MB.' }); return; }
+    const ext = (file.name.split('.').pop() || (wantVid ? 'mp4' : 'jpg')).toLowerCase().replace(/[^a-z0-9]/g, '');
+    const name = Date.now() + '.' + ext;
+    this.setState({ siteBusy: path, siteMsg: '' });
+    const { error } = await window.DC_DB.storage.from('site-media').upload(name, file, { contentType: file.type, upsert: false });
+    if (error) { this.setState({ siteBusy: '', siteMsg: 'Neizdevās augšupielādēt: ' + error.message }); return; }
+    const url = window.DC_DB.storage.from('site-media').getPublicUrl(name).data.publicUrl;
+    await this.siteSave({ ...(this.state.siteMedia || {}), [path]: url });
+    this.setState({ siteBusy: '' });
+  }
+  async siteReset(path) {
+    if (!window.confirm('Atjaunot oriģinālo bildi/video?')) return;
+    const m = { ...(this.state.siteMedia || {}) }; delete m[path];
+    await this.siteSave(m);
   }
   // ---------- Instagram bilde ----------
   // Brīvie laika logi dienā: dienas grafiks mīnus rezervācijas un aizvērtie laiki
@@ -740,7 +818,7 @@ class Component extends DCLogic {
     const hours = [];
     for (let m = 360; m <= 1320; m += 30) hours.push(String(Math.floor(m / 60)).padStart(2, '0') + ':' + (m % 60 ? '30' : '00'));
     const upd = (i, patch) => set({ week: st.week.map((d, j) => (j === i ? { ...d, ...patch } : d)), saved: false });
-    const tabsDef = [['slots', 'Dienu grafiks'], ['insta', 'Instagram'], ['bookings', 'Rezervācijas']];
+    const tabsDef = [['slots', 'Dienu grafiks'], ['insta', 'Instagram'], ['bookings', 'Rezervācijas'], ['site', 'Vietnes bildes']];
     const base = new Date(); base.setHours(0, 0, 0, 0);
     const todayIso = this.iso(base);
     const wdShort = ['Sv', 'P', 'O', 'T', 'C', 'Pk', 'S'];
@@ -820,7 +898,7 @@ class Component extends DCLogic {
       np1: st.np1, np2: st.np2, setNp1: (e) => set({ np1: e.target.value, npErr: '', npOk: '' }), setNp2: (e) => set({ np2: e.target.value, npErr: '', npOk: '' }),
       npErr: st.npErr, npOk: st.npOk, saveNewPass: (e) => this.saveNewPass(e), userEmail: st.userEmail, tabAcc: st.tab === 'acc',
       login: (e) => this.login(e), logout: () => this.logout(),
-      tabs: tabsDef.map(([k, l]) => ({ label: l, on: st.tab === k, off: st.tab !== k, pick: () => { set({ tab: k }); if (k === 'insta') { this.igRender(); if (!this.igOwnLoaded) { this.igOwnLoaded = true; this.igLoadOwn(); } } } })),
+      tabs: tabsDef.map(([k, l]) => ({ label: l, on: st.tab === k, off: st.tab !== k, pick: () => { set({ tab: k }); if (k === 'insta') { this.igRender(); if (!this.igOwnLoaded) { this.igOwnLoaded = true; this.igLoadOwn(); } } if (k === 'site') this.siteLoad(); } })),
       tabHours: st.tab === 'hours', tabSlots: st.tab === 'slots', tabBookings: st.tab === 'bookings', tabIg: st.tab === 'insta',
       igPeriods: [['week', 'Šī nedēļa'], ['next', 'Nākamā nedēļa'], ['month', 'Šis mēnesis'], ['nextMonth', 'Nākamais mēnesis']].map(([k, l]) => ({ label: l, on: st.igPeriod === k, off: st.igPeriod !== k, pick: () => { set({ igPeriod: k }); this.igRender(); } })),
       igFormats: [['story', 'Stāsts 9:16'], ['post', 'Ieraksts 4:5']].map(([k, l]) => ({ label: l, on: st.igFormat === k, off: st.igFormat !== k, pick: () => { set({ igFormat: k }); this.igRender(); } })),
@@ -911,6 +989,13 @@ class Component extends DCLogic {
           setPlace: (e) => up({ place: e.target.value }), setAddress: (e) => up({ address: e.target.value }), setPrice: (e) => up({ price: e.target.value }),
           setStatus: (e) => up({ status: e.target.value }), setComment: (e) => up({ comment: e.target.value }) };
       })() : {},
+      tabSite: st.tab === 'site', siteLoading: !!st.siteLoading, siteMsg: st.siteMsg, siteNeedsDb: !!st.siteNeedsDb,
+      sitePages: (st.sitePages || []).map((pg) => ({ name: pg.name, items: pg.paths.map((path) => {
+        const v = /\.(mp4|webm|mov)$/i.test(path), cur = (st.siteMedia || {})[path], busy = st.siteBusy === path;
+        return { isV: v, isI: !v, thumb: (cur || path) + (v ? '#t=1' : ''), changed: !!cur, ring: cur ? '#B08A5E' : 'transparent',
+          accept: v ? 'video/*' : 'image/*', btn: busy ? 'Augšupielādē…' : (v ? 'Nomainīt video' : 'Nomainīt bildi'), busy,
+          upload: (e) => this.siteUpload(path, e), reset: () => this.siteReset(path) };
+      }) })),
       gcalOff: st.gcalState === 'off', gcalErr: st.gcalState === 'err', gcalOk: st.gcalState === 'ok',
       noBookings: st.bookings.length === 0 && !(st.gcal || []).length,    };
   }

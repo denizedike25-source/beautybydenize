@@ -59,7 +59,12 @@
     }
     if ((name === 'src' || name === 'href' || name === 'poster') && val.indexOf('/_blob/') === 0) {
       var id = val.slice(7);
-      return BLOBS[id] || val;
+      val = BLOBS[id] || val;
+    }
+    // Denizes nomainītās bildes un video (admin panelis → „Vietnes bildes”)
+    if ((name === 'src' || name === 'poster') && window.DC_MEDIA) {
+      var key = val.replace(/^\//, '').split('#')[0];
+      if (window.DC_MEDIA[key]) return window.DC_MEDIA[key] + (val.indexOf('#') > 0 ? val.slice(val.indexOf('#')) : '');
     }
     return val;
   }
@@ -283,6 +288,18 @@
     }
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
-  else boot();
+  // Pirms lapas atveidošanas ielādē nomainīto bilžu sarakstu (ne ilgāk par 1,5 s)
+  function start() {
+    var base = window.DC_SUPABASE_URL;
+    if (!base || !window.fetch) { boot(); return; }
+    var done = false;
+    var go = function () { if (!done) { done = true; boot(); } };
+    setTimeout(go, 1500);
+    fetch(base + '/storage/v1/object/public/site-media/site-media.json?v=' + Math.floor(Date.now() / 60000))
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { if (j && typeof j === 'object') window.DC_MEDIA = j; go(); })
+      .catch(go);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
 })();
