@@ -182,11 +182,11 @@ body{margin:0;background:#F4ECE3}
 <template data-if value="{{ m.isV }}" hint-placeholder-val="{{ false }}"><video src="{{ m.thumb }}" muted playsinline preload="metadata" style="width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none"></video><span aria-hidden="true" style="position: absolute; left: 4px; bottom: 4px; font-size: 9px; color: #fff; background: rgba(0,0,0,.55); padding: 1px 4px; border-radius: 3px">▶</span></template>
 <template data-if value="{{ m.isI }}" hint-placeholder-val="{{ true }}"><img src="{{ m.thumb }}" alt="" loading="lazy" style="width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none"></template>
 </button>
-<template data-if value="{{ m.own }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ m.del }}" aria-label="Dzēst šo failu" style="position: absolute; top: -6px; right: -6px; width: 22px; height: 22px; border-radius: 50%; border: 0; background: #3B2418; color: #fff; font-size: 13px; line-height: 1; cursor: pointer; padding: 0">×</button></template>
+<template data-if value="{{ igCanAdd }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ m.del }}" aria-label="Noņemt no saraksta" style="position: absolute; top: -6px; right: -6px; width: 22px; height: 22px; border-radius: 50%; border: 0; background: #3B2418; color: #fff; font-size: 13px; line-height: 1; cursor: pointer; padding: 0">×</button></template>
 </div>
 </template>
 </div>
-<span style="font-size: 12px; line-height: 1.5; color: #8C6650">Ar „+” vari pievienot savus foto un video (līdz 50 MB) — tie paliks sarakstā arī nākamreiz. ▶ ir video.</span>
+<template data-if value="{{ igHasHidden }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ igUnhide }}" style="align-self: flex-start; font: inherit; font-size: 12px; color: #7A5240; background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer">Atjaunot noņemtos vietnes foto un video</button></template>
 </div>
 </template>
 <label style="display: flex; flex-direction: column; gap: 8px"><span class="cap" style="font-size: 10px; color: #7A5240">Virsraksts</span><input class="sel" type="text" maxlength="40" value="{{ igTitle }}" onInput="{{ setIgTitle }}" placeholder="Brīvie laiki"></label>
@@ -203,7 +203,6 @@ body{margin:0;background:#F4ECE3}
 <template data-if value="{{ igReady }}" hint-placeholder-val="{{ true }}"><a class="btn" href="{{ igUrl }}" download="{{ igFile }}" style="text-decoration: none; border: 1px solid #3B2418; background: transparent; color: #3B2418">Lejupielādēt bildi</a></template>
 </template>
 <template data-if value="{{ igMsg }}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; color: #7A5240">{{ igMsg }}</span></template>
-<span style="font-size: 13px; line-height: 1.5; color: #8C6650">Uz datora: lejupielādē bildi un augšupielādē Instagram, vai nosūti to sev uz telefonu.</span>
 </div>
 </div>
 
@@ -211,7 +210,6 @@ body{margin:0;background:#F4ECE3}
 <template data-if value="{{ igVidReady }}" hint-placeholder-val="{{ false }}"><video src="{{ igVidUrl }}" controls autoplay muted loop playsinline style="width: 100%; max-width: {{ igPrevW }}; height: auto; display: block; box-shadow: 0 10px 30px rgba(43,29,22,.18)"></video></template>
 <template data-if value="{{ igImgReady }}" hint-placeholder-val="{{ true }}"><img src="{{ igUrl }}" alt="Instagram bildes priekšskatījums ar brīvajiem laikiem" style="width: 100%; max-width: {{ igPrevW }}; height: auto; display: block; box-shadow: 0 10px 30px rgba(43,29,22,.18)"></template>
 <template data-if value="{{ igLoading }}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; color: #7A5240; padding: 40px 0">Veido bildi…</span></template>
-<span style="font-size: 12px; color: #8C6650">{{ igInfo }}</span>
 </div>
 </div>
 </div>
@@ -220,14 +218,36 @@ body{margin:0;background:#F4ECE3}
 <template data-if value="{{ tabBookings }}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; flex-direction: column; gap: 24px">
 <div><span class="cap" style="color: #7A5240">Pārskats</span><h1 class="disp" style="font-size: clamp(28px, 11vw, 44px); margin-top: 8px">Rezervācijas</h1></div>
-<template data-if value="{{ gcalOk }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 14px; color: #5A3826">Sarakstā ir arī notikumi no Google kalendāra (statuss „Google kalendārs”). Tos klientes nevar rezervēt. Google kalendārā nekas netiek mainīts.</p></template>
 <template data-if value="{{ gcalErr }}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0; font-size: 14px; color: #A23B2A">Neizdevās nolasīt Google kalendāru. Pārbaudi kalendāra saiti Vercel iestatījumos (GOOGLE_ICS_URL).</p></template>
+<template data-if value="{{ editing }}" hint-placeholder-val="{{ false }}">
+<form class="card" onSubmit="{{ saveEdit }}" style="display: flex; flex-direction: column; gap: 18px; border-color: #B08A5E">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap"><h2 class="disp" style="font-size: 26px">Labot rezervāciju</h2><span style="font-size: 13px; color: #7A5240">Klientei izmaiņas netiek sūtītas automātiski — paziņo viņai pati.</span></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 16px">
+<label style="display: flex; flex-direction: column; gap: 6px"><span class="cap" style="font-size: 10px; color: #7A5240">Datums</span><input type="date" value="{{ ed.day }}" onChange="{{ ed.setDay }}" style="min-height: 44px; border: 1px solid #D9C7B5; background: #fff; padding: 0 12px; font: inherit; color: #3B2418; border-radius: 4px; box-sizing: border-box; width: 100%"></label>
+<label style="display: flex; flex-direction: column; gap: 6px"><span class="cap" style="font-size: 10px; color: #7A5240">Laiks</span><select value="{{ ed.time }}" onChange="{{ ed.setTime }}" style="min-height: 44px; border: 1px solid #D9C7B5; background: #fff; padding: 0 12px; font: inherit; color: #3B2418; border-radius: 4px; box-sizing: border-box; width: 100%"><template data-for list="{{ edTimes }}" as="t" hint-placeholder-count="4"><option value="{{ t }}">{{ t }}</option></template></select></label>
+<label style="display: flex; flex-direction: column; gap: 6px"><span class="cap" style="font-size: 10px; color: #7A5240">Pakalpojums</span><select value="{{ ed.service }}" onChange="{{ ed.setService }}" style="min-height: 44px; border: 1px solid #D9C7B5; background: #fff; padding: 0 12px; font: inherit; color: #3B2418; border-radius: 4px; box-sizing: border-box; width: 100%"><template data-for list="{{ edServices }}" as="o" hint-placeholder-count="4"><option value="{{ o.name }}">{{ o.label }}</option></template></select></label>
+<label style="display: flex; flex-direction: column; gap: 6px"><span class="cap" style="font-size: 10px; color: #7A5240">Ilgums (min)</span><input type="number" min="15" max="600" step="5" value="{{ ed.dur }}" onInput="{{ ed.setDur }}" style="min-height: 44px; border: 1px solid #D9C7B5; background: #fff; padding: 0 12px; font: inherit; color: #3B2418; border-radius: 4px; box-sizing: border-box; width: 100%"></label>
+<label style="display: flex; flex-direction: column; gap: 6px"><span class="cap" style="font-size: 10px; color: #7A5240">Kliente</span><input type="text" value="{{ ed.name }}" onInput="{{ ed.setName }}" style="min-height: 44px; border: 1px solid #D9C7B5; background: #fff; padding: 0 12px; font: inherit; color: #3B2418; border-radius: 4px; box-sizing: border-box; width: 100%"></label>
+<label style="display: flex; flex-direction: column; gap: 6px"><span class="cap" style="font-size: 10px; color: #7A5240">Tālrunis</span><input type="tel" value="{{ ed.phone }}" onInput="{{ ed.setPhone }}" style="min-height: 44px; border: 1px solid #D9C7B5; background: #fff; padding: 0 12px; font: inherit; color: #3B2418; border-radius: 4px; box-sizing: border-box; width: 100%"></label>
+<label style="display: flex; flex-direction: column; gap: 6px"><span class="cap" style="font-size: 10px; color: #7A5240">Vieta</span><select value="{{ ed.place }}" onChange="{{ ed.setPlace }}" style="min-height: 44px; border: 1px solid #D9C7B5; background: #fff; padding: 0 12px; font: inherit; color: #3B2418; border-radius: 4px; box-sizing: border-box; width: 100%"><option value="studio">Studijā</option><option value="visit">Izbraukums</option></select></label>
+<label style="display: flex; flex-direction: column; gap: 6px"><span class="cap" style="font-size: 10px; color: #7A5240">Cena (€)</span><input type="number" min="0" step="1" value="{{ ed.price }}" onInput="{{ ed.setPrice }}" style="min-height: 44px; border: 1px solid #D9C7B5; background: #fff; padding: 0 12px; font: inherit; color: #3B2418; border-radius: 4px; box-sizing: border-box; width: 100%"></label>
+<label style="display: flex; flex-direction: column; gap: 6px"><span class="cap" style="font-size: 10px; color: #7A5240">Statuss</span><select value="{{ ed.status }}" onChange="{{ ed.setStatus }}" style="min-height: 44px; border: 1px solid #D9C7B5; background: #fff; padding: 0 12px; font: inherit; color: #3B2418; border-radius: 4px; box-sizing: border-box; width: 100%"><option value="new">Jauna</option><option value="confirmed">Apstiprināta</option><option value="cancelled">Atcelta</option></select></label>
+</div>
+<template data-if value="{{ ed.isVisit }}" hint-placeholder-val="{{ false }}"><label style="display: flex; flex-direction: column; gap: 6px"><span class="cap" style="font-size: 10px; color: #7A5240">Adrese</span><input type="text" value="{{ ed.address }}" onInput="{{ ed.setAddress }}" style="min-height: 44px; border: 1px solid #D9C7B5; background: #fff; padding: 0 12px; font: inherit; color: #3B2418; border-radius: 4px; box-sizing: border-box; width: 100%"></label></template>
+<label style="display: flex; flex-direction: column; gap: 6px"><span class="cap" style="font-size: 10px; color: #7A5240">Komentārs</span><textarea rows="2" onInput="{{ ed.setComment }}" style="min-height: 44px; border: 1px solid #D9C7B5; background: #fff; padding: 0 12px; font: inherit; color: #3B2418; border-radius: 4px; box-sizing: border-box; width: 100%; padding: 10px 12px; min-height: 64px; resize: vertical">{{ ed.comment }}</textarea></label>
+<template data-if value="{{ edErr }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 14px; color: #A23B2A">{{ edErr }}</span></template>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<button type="submit" class="btn" disabled="{{ edBusy }}" style="border: 0; background: #3B2418; color: #F6E9E4">Saglabāt izmaiņas</button>
+<button type="button" class="btn" onClick="{{ cancelEdit }}" style="border: 1px solid #3B2418; background: transparent; color: #3B2418">Atcelt labošanu</button>
+</div>
+</form>
+</template>
 <div class="card" style="padding: 0; overflow-x: auto">
 <table style="width: 100%; border-collapse: collapse; font-size: 15px; min-width: 900px">
 <thead><tr style="text-align: left"><th class="cap" style="font-size: 10px; color: #7A5240; padding: 16px 20px">Datums</th><th class="cap" style="font-size: 10px; color: #7A5240; padding: 16px 20px">Laiks</th><th class="cap" style="font-size: 10px; color: #7A5240; padding: 16px 20px">Pakalpojums</th><th class="cap" style="font-size: 10px; color: #7A5240; padding: 16px 20px">Kliente</th><th class="cap" style="font-size: 10px; color: #7A5240; padding: 16px 20px">Vieta</th><th class="cap" style="font-size: 10px; color: #7A5240; padding: 16px 20px">Cena</th><th class="cap" style="font-size: 10px; color: #7A5240; padding: 16px 20px">Statuss</th><th class="cap" style="font-size: 10px; color: #7A5240; padding: 16px 20px"></th></tr></thead>
 <tbody>
 <template data-for list="{{ bookings }}" as="b" hint-placeholder-count="4">
-<tr style="border-top: 1px solid #F0E6DC"><td style="padding: 14px 20px; vertical-align: top">{{ b.date }}</td><td style="padding: 14px 20px; vertical-align: top">{{ b.time }}</td><td style="padding: 14px 20px; vertical-align: top">{{ b.svc }}<template data-if value="{{ b.note }}" hint-placeholder-val="{{ false }}"><div style="font-size: 13px; color: #7A5240; margin-top: 4px; max-width: 260px">{{ b.note }}</div></template></td><td style="padding: 14px 20px; vertical-align: top">{{ b.name }}<div><a href="{{ b.tel }}" style="color: #7A5240; font-size: 14px">{{ b.phone }}</a></div></td><td style="padding: 14px 20px; vertical-align: top">{{ b.place }}</td><td style="padding: 14px 20px; vertical-align: top">{{ b.price }}</td><td style="padding: 14px 20px; vertical-align: top">{{ b.status }}</td><td style="padding: 14px 20px; vertical-align: top"><div style="display: flex; gap: 8px; flex-wrap: wrap"><template data-if value="{{ b.isNew }}" hint-placeholder-val="{{ true }}"><button type="button" class="btn" onClick="{{ b.confirm }}" style="min-height: 40px; padding: 0 14px; border: 0; background: #3B2418; color: #F6E9E4">Apstiprināt</button></template><template data-if value="{{ b.active }}" hint-placeholder-val="{{ true }}"><button type="button" class="btn" onClick="{{ b.cancel }}" style="min-height: 40px; padding: 0 14px; border: 1px solid #3B2418; background: transparent; color: #3B2418">Atcelt</button></template></div></td></tr>
+<tr style="border-top: 1px solid #F0E6DC"><td style="padding: 14px 20px; vertical-align: top">{{ b.date }}</td><td style="padding: 14px 20px; vertical-align: top">{{ b.time }}</td><td style="padding: 14px 20px; vertical-align: top">{{ b.svc }}<template data-if value="{{ b.note }}" hint-placeholder-val="{{ false }}"><div style="font-size: 13px; color: #7A5240; margin-top: 4px; max-width: 260px">{{ b.note }}</div></template></td><td style="padding: 14px 20px; vertical-align: top">{{ b.name }}<div><a href="{{ b.tel }}" style="color: #7A5240; font-size: 14px">{{ b.phone }}</a></div></td><td style="padding: 14px 20px; vertical-align: top">{{ b.place }}</td><td style="padding: 14px 20px; vertical-align: top">{{ b.price }}</td><td style="padding: 14px 20px; vertical-align: top">{{ b.status }}</td><td style="padding: 14px 20px; vertical-align: top"><div style="display: flex; gap: 8px; flex-wrap: wrap"><template data-if value="{{ b.isNew }}" hint-placeholder-val="{{ true }}"><button type="button" class="btn" onClick="{{ b.confirm }}" style="min-height: 40px; padding: 0 14px; border: 0; background: #3B2418; color: #F6E9E4">Apstiprināt</button></template><template data-if value="{{ b.canEdit }}" hint-placeholder-val="{{ true }}"><button type="button" class="btn" onClick="{{ b.edit }}" style="min-height: 40px; padding: 0 14px; border: 1px solid #B08A5E; background: #FBF4EA; color: #3B2418">Labot</button></template><template data-if value="{{ b.active }}" hint-placeholder-val="{{ true }}"><button type="button" class="btn" onClick="{{ b.cancel }}" style="min-height: 40px; padding: 0 14px; border: 1px solid #3B2418; background: transparent; color: #3B2418">Atcelt</button></template></div></td></tr>
 </template>
 </tbody>
 </table>
@@ -247,7 +267,7 @@ class Component extends DCLogic {
     super(p);
     const names = ['Pirmdiena', 'Otrdiena', 'Trešdiena', 'Ceturtdiena', 'Piektdiena', 'Sestdiena', 'Svētdiena'];
     const w = names.map((n) => ({ name: n, on: true, from: '06:00', to: '22:00' }));
-    this.state = { tab: 'slots', week: w, saved: false, hoursErr: '', gcal: [], gcalState: '', igPeriod: 'week', igFormat: 'story', igTheme: 'dark', igBg: 'color', igVideo: 'assets/video/meistarklase-hero.mp4', igOwn: [], igOwnErr: false, igUploading: false, igVidUrl: '', igVidFile: '', igVidProg: 0, igVidBusy: false, igTitle: 'Brīvie laiki', igUrl: '', igFile: '', igLoading: false, igMsg: '', igInfo: '', calMo: 0, selDay: null, draft: null, dayHours: {}, needsDb: false, dayErr: '', dayOk: '', busyDay: false, closed: {}, bookings: [], off: [], offFrom: '', offTo: '', offErr: '',
+    this.state = { tab: 'slots', week: w, saved: false, hoursErr: '', gcal: [], gcalState: '', igPeriod: 'week', igFormat: 'story', igTheme: 'dark', igBg: 'color', igVideo: 'assets/video/meistarklase-hero.mp4', igOwn: [], igOwnErr: false, igUploading: false, igHidden: [], igVidUrl: '', igVidFile: '', igVidProg: 0, igVidBusy: false, igTitle: 'Brīvie laiki', igUrl: '', igFile: '', igLoading: false, igMsg: '', igInfo: '', calMo: 0, selDay: null, draft: null, dayHours: {}, needsDb: false, dayErr: '', dayOk: '', busyDay: false, closed: {}, bookings: [], off: [], offFrom: '', offTo: '', offErr: '',
       authed: false, checking: true, email: '', pass: '', mode: 'login', busy: false, recovery: false, np1: '', np2: '', npErr: '', npOk: '', userEmail: '', err: '', msg: '' };
   }
   // ---------- pieteikšanās ----------
@@ -414,6 +434,33 @@ class Component extends DCLogic {
     this.setState({ offFrom: '', offTo: '', offErr: '' }); this.load();
   }
   async delOff(id) { await window.DC_DB.from('time_off').delete().eq('id', id); this.load(); }
+  startEdit(b) {
+    this.setState({ editId: b.id, edErr: '', ed: {
+      day: b.day, time: b.start_time.slice(0, 5), service: b.service, dur: String(b.duration_min), name: b.client_name, phone: b.phone,
+      place: b.place || 'studio', address: b.address || '', price: b.price_eur != null ? String(Number(b.price_eur)) : '', status: b.status, comment: b.comment || ''
+    } });
+    try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
+  }
+  async saveEdit(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    const ed = this.state.ed, dur = parseInt(ed.dur, 10);
+    if (!ed.day || !/^\d\d:\d\d$/.test(ed.time)) { this.setState({ edErr: 'Izvēlies datumu un laiku.' }); return; }
+    if (!(dur >= 15 && dur <= 600)) { this.setState({ edErr: 'Ilgumam jābūt no 15 līdz 600 minūtēm.' }); return; }
+    if (ed.name.trim().length < 2 || ed.phone.trim().length < 6) { this.setState({ edErr: 'Ievadi klientes vārdu un tālruni.' }); return; }
+    if (ed.place === 'visit' && !ed.address.trim()) { this.setState({ edErr: 'Izbraukumam ievadi adresi.' }); return; }
+    this.setState({ edBusy: true, edErr: '' });
+    const { error } = await window.DC_DB.from('bookings').update({
+      day: ed.day, start_time: ed.time, service: ed.service, duration_min: dur, client_name: ed.name.trim(), phone: ed.phone.trim(),
+      place: ed.place, address: ed.place === 'visit' ? ed.address.trim() : null, price_eur: ed.price === '' ? null : Number(ed.price),
+      status: ed.status, comment: ed.comment.trim() || null
+    }).eq('id', this.state.editId);
+    if (error) {
+      this.setState({ edBusy: false, edErr: error.code === '23P01' ? 'Šajā laikā jau ir cita rezervācija. Izvēlies citu laiku.' : 'Neizdevās saglabāt: ' + error.message });
+      return;
+    }
+    this.setState({ edBusy: false, editId: null, ed: null, msg: '' });
+    this.load();
+  }
   async setStatus(id, status) {
     const { error } = await window.DC_DB.from('bookings').update({ status }).eq('id', id);
     if (error) this.setState({ msg: 'Neizdevās mainīt statusu.' }); else this.load();
@@ -463,7 +510,7 @@ class Component extends DCLogic {
     this.setState({ igLoading: !this.state.igUrl });
     if (!this.igFonts) { this.igFonts = true; try { await Promise.race([Promise.all(['400 60px "Cormorant Garamond"', '500 60px "Cormorant Garamond"', 'italic 400 60px "Cormorant Garamond"', '300 30px Manrope', '400 30px Manrope', '500 30px Manrope'].map((f) => document.fonts.load(f))), new Promise((r) => setTimeout(r, 2500))]); } catch (e) {} }
     if (seq !== this.igSeq) return;
-    const st = this.state, story = (st.igFormat || 'story') === 'story', vid = st.igBg === 'video', light = !vid && st.igTheme === 'light';
+    const st = this.state, story = (st.igFormat || 'story') === 'story', vid = st.igBg === 'video' && !!st.igVideo, light = !vid && st.igTheme === 'light';
     const W = 1080, H = story ? 1920 : 1350;
     if (this.state.igVidUrl) { URL.revokeObjectURL(this.state.igVidUrl); this.setState({ igVidUrl: '', igVidProg: 0 }); }
     const c = document.createElement('canvas'); c.width = W; c.height = H;
@@ -623,8 +670,31 @@ class Component extends DCLogic {
     const { data, error } = await db.storage.from('ig-media').list('', { limit: 200, sortBy: { column: 'created_at', order: 'desc' } });
     if (error) { this.setState({ igOwn: [], igOwnErr: true }); return; }
     const own = (data || []).filter((f) => f.name && !f.name.startsWith('.')).map((f) => ({ name: f.name, src: db.storage.from('ig-media').getPublicUrl(f.name).data.publicUrl }));
-    this.setState({ igOwn: own, igOwnErr: false });
+    let hidden = [];
+    try {
+      const u = db.storage.from('ig-media').getPublicUrl('.hidden.json').data.publicUrl;
+      const r = await fetch(u + '?t=' + Date.now());
+      if (r.ok) { const j = await r.json(); if (Array.isArray(j)) hidden = j; }
+    } catch (e) {}
+    try { const loc = JSON.parse(localStorage.getItem('bbd-ig-hidden') || '[]'); if (Array.isArray(loc)) hidden = [...new Set(hidden.concat(loc))]; } catch (e) {}
+    this.setState({ igOwn: own, igOwnErr: false, igHidden: hidden });
   }
+  // Vietnes foto/video noņemšana no saraksta (saraksts glabājas krātuvē, tāpēc derīgs visās ierīcēs)
+  async igSaveHidden(list) {
+    const blob = new Blob([JSON.stringify(list)], { type: 'application/json' });
+    const { error } = await window.DC_DB.storage.from('ig-media').upload('.hidden.json', blob, { upsert: true, contentType: 'application/json', cacheControl: '0' });
+    // ja krātuve vēl neļauj saglabāt sarakstu, tas tiek saglabāts šajā pārlūkā
+    try { localStorage.setItem('bbd-ig-hidden', JSON.stringify(list)); } catch (e) {}
+    if (error) console.warn('ig hidden list stored locally only:', error.message);
+    this.setState({ igHidden: list });
+    return true;
+  }
+  async igHide(src) {
+    if (!window.confirm('Noņemt šo no saraksta?')) return;
+    const ok = await this.igSaveHidden([...new Set((this.state.igHidden || []).concat([src]))]);
+    if (ok && this.state.igVideo === src) { this.setState({ igVideo: '' }); this.igRender(); }
+  }
+  async igUnhideAll() { await this.igSaveHidden([]); }
   async igUpload(e) {
     const file = e.target.files && e.target.files[0];
     e.target.value = '';
@@ -646,7 +716,7 @@ class Component extends DCLogic {
     if (!window.confirm('Dzēst šo failu no saraksta?')) return;
     const { error } = await window.DC_DB.storage.from('ig-media').remove([name]);
     if (error) { this.setState({ igMsg: 'Neizdevās izdzēst: ' + error.message }); return; }
-    if (this.state.igVideo === src) this.setState({ igVideo: 'assets/video/meistarklase-hero.mp4' });
+    if (this.state.igVideo === src) this.setState({ igVideo: '' });
     await this.igLoadOwn(); this.igRender();
   }
   async igShareVid() {
@@ -761,14 +831,16 @@ class Component extends DCLogic {
         const imgs = ['denize.jpg', 'denize-2.jpg', 'kosmetika.jpg', 'puderis.jpg', 'ligava.jpg', 'laminesana-01.jpg', 'laminesana-02.jpg', 'laminesana-03.jpg', 'darbs-01.jpg', 'darbs-02.jpg', 'darbs-03.jpg', 'darbs-04.jpg', 'darbs-06.jpg', 'darbs-07.jpg', 'darbs-09.jpg', 'darbs-10.jpg', 'darbs-11.jpg', 'darbs-12.jpg'].map((f) => ({ src: 'assets/img/' + f }));
         const vids = ['meistarklase-hero.mp4', 'video-01.mp4', 'video-02.mp4', 'video-03.mp4', 'video-04.mp4', 'video-05.mp4', 'video-06.mp4', 'video-07.mp4', 'video-08.mp4'].map((f) => ({ src: 'assets/video/' + f }));
         const own = (st.igOwn || []).map((o) => ({ src: o.src, name: o.name, own: true }));
-        return own.concat(vids, imgs).map((m, i) => {
+        const hid = new Set(st.igHidden || []);
+        return own.concat(vids.filter((m) => !hid.has(m.src)), imgs.filter((m) => !hid.has(m.src))).map((m, i) => {
           const v = this.igIsVid(m.src), on = st.igVideo === m.src;
           return { thumb: v ? m.src + '#t=1' : m.src, isV: v, isI: !v, own: !!m.own, on, off: !on, n: i + 1,
             ring: on ? '#B08A5E' : 'transparent', op: on ? '1' : '.8',
             pick: () => { set({ igVideo: m.src }); this.igRender(); },
-            del: () => this.igDelete(m.name, m.src) };
+            del: () => (m.own ? this.igDelete(m.name, m.src) : this.igHide(m.src)) };
         });
       })(),
+      igHasHidden: (st.igHidden || []).length > 0, igUnhide: () => this.igUnhideAll(),
       igAddLabel: st.igUploading ? 'Augšupielādē…' : 'Pievienot', igUpload: (e) => this.igUpload(e), igCanAdd: !st.igOwnErr,
       makeVid: () => this.igMakeVideo(), igVidBusy: !!st.igVidBusy, igVidIdle: !st.igVidBusy, igVidProg: (st.igVidProg || 0) + '%',
       igVidReady: !!st.igVidUrl, igVidUrl: st.igVidUrl, igVidFile: st.igVidFile, igShareVid: () => this.igShareVid(),
@@ -815,12 +887,30 @@ class Component extends DCLogic {
         place: b.place === 'visit' ? ('Izbraukums: ' + (b.address || '')) : 'Studijā', note: b.comment || '',
         price: b.price_eur != null ? String(b.price_eur).replace('.00', '').replace('.', ',') + ' €' + (b.place === 'visit' ? ' + ceļš' : '') : '',
         status: statusLv[b.status] || b.status, isNew: b.status === 'new', isCancelled: b.status === 'cancelled', active: b.status !== 'cancelled',
-        confirm: () => this.setStatus(b.id, 'confirmed'), cancel: () => this.setStatus(b.id, 'cancelled')
+        confirm: () => this.setStatus(b.id, 'confirmed'), cancel: () => this.setStatus(b.id, 'cancelled'),
+        canEdit: true, edit: () => this.startEdit(b)
       })).concat((st.gcal || []).map((g) => ({
         sort: g.day + ' ' + g.start, date: fmtDate(g.day), time: g.start === '00:00' && g.end === '24:00' ? 'Visa diena' : g.start + '–' + g.end,
         svc: g.title || 'Aizņemts', name: '', phone: '', tel: '', place: '', note: '', price: '',
-        status: 'Google kalendārs', isNew: false, isCancelled: false, active: false
+        status: 'Google kalendārs', isNew: false, isCancelled: false, active: false, canEdit: false
       }))).sort((x, y) => (x.sort < y.sort ? -1 : 1)),
+      editing: !!st.editId && !!st.ed, edErr: st.edErr, edBusy: !!st.edBusy, cancelEdit: () => set({ editId: null, ed: null, edErr: '' }), saveEdit: (e) => this.saveEdit(e),
+      edTimes: (() => { const t = []; for (let m = 300; m <= 1410; m += 15) t.push(String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0')); if (st.ed && !t.includes(st.ed.time)) t.unshift(st.ed.time); return t; })(),
+      edServices: (() => {
+        const list = [['Soft Glam / Glamour make-up', 75], ['Bridal morning ritual', 90], ['Meistarklase', 180], ['Uzacu laminēšana', 35], ['Skropstu laminēšana', 30], ['Skropstu & uzacu laminēšana', 60], ['Sebo Balance Therapy', 75], ['Glow Energy Facial', 75], ['Triple Acid Custom Peel', 75]];
+        if (st.ed && !list.some(([n]) => n === st.ed.service)) list.unshift([st.ed.service, parseInt(st.ed.dur, 10) || 60]);
+        return list.map(([n, d]) => ({ name: n, label: n + ' · ' + d + ' min' }));
+      })(),
+      ed: st.ed ? (() => {
+        const ed = st.ed, up = (patch) => set({ ed: { ...st.ed, ...patch }, edErr: '' });
+        const durOf = { 'Soft Glam / Glamour make-up': 75, 'Bridal morning ritual': 90, 'Meistarklase': 180, 'Uzacu laminēšana': 35, 'Skropstu laminēšana': 30, 'Skropstu & uzacu laminēšana': 60, 'Sebo Balance Therapy': 75, 'Glow Energy Facial': 75, 'Triple Acid Custom Peel': 75 };
+        return { ...ed, isVisit: ed.place === 'visit',
+          setDay: (e) => up({ day: e.target.value }), setTime: (e) => up({ time: e.target.value }),
+          setService: (e) => up({ service: e.target.value, dur: durOf[e.target.value] ? String(durOf[e.target.value]) : ed.dur }),
+          setDur: (e) => up({ dur: e.target.value }), setName: (e) => up({ name: e.target.value }), setPhone: (e) => up({ phone: e.target.value }),
+          setPlace: (e) => up({ place: e.target.value }), setAddress: (e) => up({ address: e.target.value }), setPrice: (e) => up({ price: e.target.value }),
+          setStatus: (e) => up({ status: e.target.value }), setComment: (e) => up({ comment: e.target.value }) };
+      })() : {},
       gcalOff: st.gcalState === 'off', gcalErr: st.gcalState === 'err', gcalOk: st.gcalState === 'ok',
       noBookings: st.bookings.length === 0 && !(st.gcal || []).length,    };
   }
