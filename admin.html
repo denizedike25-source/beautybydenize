@@ -143,32 +143,6 @@ body{margin:0;background:#F4ECE3}
 </div>
 </div>
 
-<div class="card" style="display: flex; flex-direction: column; gap: 18px">
-<div><h2 class="disp" style="font-size: 26px">Atsevišķi laiki — {{ selShort }}</h2><p style="margin: 8px 0 0; font-size: 14px; color: #6B5446">Pieskaries laikam, lai to aizvērtu vai atkal atvērtu tikai šajā dienā.</p></div>
-<div style="display: flex; flex-wrap: wrap; gap: 18px; font-size: 13px; color: #5A3826">
-<span style="display: flex; align-items: center; gap: 8px"><span style="width: 14px; height: 14px; border: 1px solid #3B2418; background: #fff; border-radius: 3px"></span>Pieejams</span>
-<span style="display: flex; align-items: center; gap: 8px"><span style="width: 14px; height: 14px; background: #E9DFD5; border-radius: 3px"></span>Aizvērts</span>
-<span style="display: flex; align-items: center; gap: 8px"><span style="width: 14px; height: 14px; background: #3B2418; border-radius: 3px"></span>Rezervēts</span>
-</div>
-<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px">
-<template data-for list="{{ slots }}" as="s" hint-placeholder-count="12">
-<template data-if value="{{ s.open }}" hint-placeholder-val="{{ true }}"><button type="button" class="sl" onClick="{{ s.toggle }}" style="background: #fff; color: #3B2418; border: 1px solid #3B2418">{{ s.t }}</button></template>
-<template data-if value="{{ s.closed }}" hint-placeholder-val="{{ false }}"><button type="button" class="sl" onClick="{{ s.toggle }}" style="background: #E9DFD5; color: #7A5240; border: 1px solid #E9DFD5; text-decoration: line-through">{{ s.t }}</button></template>
-<template data-if value="{{ s.booked }}" hint-placeholder-val="{{ false }}"><button type="button" class="sl" disabled style="background: #3B2418; color: #F6E9E4; border: 1px solid #3B2418; cursor: default">{{ s.t }}</button></template>
-</template>
-</div>
-<template data-if value="{{ noSlots }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 15px; color: #8C6650">Šajā dienā nestrādā, tāpēc laiku nav.</p></template>
-</div>
-<div class="card" style="display: flex; flex-direction: column; gap: 16px">
-<div><h2 class="disp" style="font-size: 26px">Atvaļinājums / brīvdienas</h2><p style="margin: 8px 0 0; font-size: 14px; color: #6B5446">Vairākas dienas pēc kārtas, kad nestrādā — pat ja tām jau ir ielikti laiki.</p></div>
-<div style="display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end">
-<label style="display: flex; flex-direction: column; gap: 6px"><span class="cap" style="font-size: 10px; color: #7A5240">No</span><input class="sel" type="date" value="{{ offFrom }}" onChange="{{ setOffFrom }}"></label>
-<label style="display: flex; flex-direction: column; gap: 6px"><span class="cap" style="font-size: 10px; color: #7A5240">Līdz</span><input class="sel" type="date" value="{{ offTo }}" onChange="{{ setOffTo }}"></label>
-<button type="button" class="btn" onClick="{{ addOff }}" style="border: 0; background: #3B2418; color: #F6E9E4">Pievienot</button>
-</div>
-<template data-if value="{{ offErr }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 14px; color: #A23B2A">{{ offErr }}</span></template>
-<template data-if value="{{ hasOff }}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-wrap: wrap; gap: 10px"><template data-for list="{{ offList }}" as="o" hint-placeholder-count="2"><span style="display: inline-flex; align-items: center; gap: 10px; background: #F4ECE3; padding: 8px 8px 8px 14px; border-radius: 4px; font-size: 15px">{{ o.label }}<button type="button" onClick="{{ o.del }}" aria-label="Noņemt brīvdienas" style="min-width: 32px; min-height: 32px; border: 0; background: transparent; color: #7A5240; cursor: pointer; font-size: 18px">×</button></span></template></div></template>
-</div>
 </div>
 </template>
 
