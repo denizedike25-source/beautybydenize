@@ -90,3 +90,11 @@ Tiek ņemti tikai skaistumkopšanas pieraksti — notikumi, kuru nosaukumā vai 
 Iestatīšana: Google Calendar → Iestatījumi → kalendārs → „Integrēt kalendāru” → **Slepenā adrese iCal formātā** → nokopē.
 Vercel → projekts → Settings → Environment Variables → `GOOGLE_ICS_URL` = šī adrese → Redeploy.
 Vairākiem kalendāriem: katram savs mainīgais — `GOOGLE_ICS_URL`, `GOOGLE_ICS_URL_2`, `GOOGLE_ICS_URL_3`, `GOOGLE_ICS_URL_4` … Pieraksti tiek apvienoti, dublikāti rādīti vienreiz.
+
+## Rezervāciju kopija Google kalendārā
+
+Kad kliente vietnē rezervē laiku, datubāze (trigeris, `supabase/2026-12-google-kopija.sql`) izsauc `api/booking-to-gcal.js`, kas ieraksta notikumu Denizes Google kalendārā. Tikai pievienošana: admin panelis Google kalendāru nekad nemaina un nedzēš; Denizes pašas pievienotās/pārnestās rezervācijas uz Google netiek sūtītas.
+
+Iestatīšana (vienreiz): Google Cloud → projekts → ieslēgt „Google Calendar API” → izveidot servisa kontu → atslēga (JSON).
+Google kalendāra iestatījumos kalendāru kopīgot ar servisa konta e-pastu ar tiesībām „Veikt izmaiņas notikumos”.
+Vercel → Environment Variables: `GOOGLE_SA_KEY` = viss JSON faila saturs, `GOOGLE_CALENDAR_ID` = kalendāra ID → Redeploy.
