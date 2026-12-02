@@ -50,6 +50,7 @@ Savienojums ir `js/config.js` failā (`DC_SUPABASE_URL`, `DC_SUPABASE_KEY`). Pub
 Datubāzes shēma ir `supabase/schema.sql` (to var palaist atkārtoti Supabase → SQL Editor):
 - `work_hours` — nedēļas darba laiks (0 = pirmdiena);
 - `closed_slots` — konkrētā dienā slēgti laiki;
+- `day_hours` — darba laiks konkrētam datumam (var būt vairāki posmi dienā); ja dienai tas ir ielikts, nedēļas grafiks šajā dienā netiek izmantots. Ieslēdz ar `supabase/2026-12-dienu-grafiks.sql`;
 - `time_off` — atvaļinājumi un brīvdienas;
 - `bookings` — rezervācijas. Datubāze pati neļauj divas rezervācijas vienā laikā un ārpus darba laika;
 - `admins` — e-pasti, kuriem ir piekļuve panelim (šobrīd denizedike25@gmail.com);

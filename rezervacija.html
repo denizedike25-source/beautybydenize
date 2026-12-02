@@ -192,7 +192,7 @@ class Component extends DCLogic {
   constructor(p) {
     super(p);
     this.state = { mo: 0, step: 1, svc: null, day: null, time: null, name: '', phone: '', place: 'studio', addr: '', km: '',
-      comment: '', consent: false, sending: false, sendErr: '', dayMsg: '', wh: null, off: [], closed: {}, busy: {} };
+      comment: '', consent: false, sending: false, sendErr: '', dayMsg: '', wh: null, off: [], closed: {}, dayHours: {}, busy: {} };
   }
   // ---------- dati no Supabase ----------
   componentDidMount() { this.loadBase(); }
@@ -201,15 +201,19 @@ class Component extends DCLogic {
     if (!db) return;
     const today = this.iso(new Date());
     try {
-      const [wh, off, cl] = await Promise.all([
+      const [wh, off, cl, dh] = await Promise.all([
         db.from('work_hours').select('*').order('weekday'),
         db.from('time_off').select('start_date,end_date').gte('end_date', today),
-        db.from('closed_slots').select('day,slot').gt('day', today)
+        db.from('closed_slots').select('day,slot').gt('day', today),
+        db.from('day_hours').select('day,start_time,end_time').gt('day', today).order('start_time')
       ]);
       if (wh.error) throw wh.error;
       const closed = {};
       (cl.data || []).forEach((r) => { (closed[r.day] = closed[r.day] || []).push(this.toMin(r.slot)); });
-      this.setState({ wh: wh.data, off: off.data || [], closed });
+      // Darba laiks konkrētām dienām (ja Denize to ielikusi) aizstāj nedēļas grafiku
+      const dayHours = {};
+      (dh.error ? [] : dh.data || []).forEach((r) => { (dayHours[r.day] = dayHours[r.day] || []).push([this.toMin(r.start_time), this.toMin(r.end_time)]); });
+      this.setState({ wh: wh.data, off: off.data || [], closed, dayHours });
     } catch (e) { this.setState({ dayMsg: 'Neizdevās ielādēt brīvos laikus. Lūdzu, atsvaidzini lapu vai zvani +371 26645508.' }); }
   }
   async loadDay(isoDay) {
@@ -258,7 +262,7 @@ class Component extends DCLogic {
     const dim = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
     const whOf = (d) => (st.wh ? st.wh.find((w) => w.weekday === (d.getDay() + 6) % 7) : null);
     const isOff = (k) => st.off.some((o) => k >= o.start_date && k <= o.end_date);
-    const dayClosed = (d) => { const w = whOf(d); return (st.wh && (!w || !w.is_open)) || isOff(this.iso(d)); };
+    const dayClosed = (d) => { const k = this.iso(d); if (isOff(k)) return true; if (st.dayHours[k]) return false; const w = whOf(d); return !!st.wh && (!w || !w.is_open); };
     const cells = [];
     for (let b = 0; b < (first.getDay() + 6) % 7; b++) cells.push({ blank: true, dis: false, on: false, off: false, n: '' });
     for (let n = 1; n <= dim; n++) {
@@ -272,11 +276,11 @@ class Component extends DCLogic {
     const dur = st.svc === null ? 60 : durMin[st.svc];
     const fmt = (m) => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
     const w = dayDate ? whOf(dayDate) : null;
-    const openM = w ? this.toMin(w.open_time) : 360, closeM = w ? this.toMin(w.close_time) : 1320;
+    const ranges = st.day !== null && st.dayHours[st.day] ? st.dayHours[st.day] : [[w ? this.toMin(w.open_time) : 360, w ? this.toMin(w.close_time) : 1320]];
     const busy = st.day !== null ? st.busy[st.day] : undefined;
     const loadingTimes = st.day !== null && busy === undefined && !st.dayMsg;
     const all = [];
-    if (st.day !== null && busy !== undefined) for (let m = openM; m + dur <= closeM; m += 30) all.push(m);
+    if (st.day !== null && busy !== undefined) ranges.forEach(([a, b]) => { for (let m = a; m + dur <= b; m += 30) all.push(m); });
     const closedHere = st.day !== null ? (st.closed[st.day] || []) : [];
     const isTaken = (m) => (busy || []).some(([a, b]) => m < b && m + dur > a) || closedHere.some((c) => c >= m && c < m + dur);
     const nye = !!dayDate && dayDate.getMonth() === 11 && dayDate.getDate() === 31;

@@ -36,6 +36,15 @@ create table if not exists public.closed_slots (
   primary key (day, slot)
 );
 
+-- ---------- Darba laiks konkrētam datumam (aizstāj nedēļas grafiku šajā dienā) ----------
+create table if not exists public.day_hours (
+  day        date not null,
+  start_time time not null,
+  end_time   time not null,
+  primary key (day, start_time),
+  check (end_time > start_time)
+);
+
 -- ---------- Atvaļinājumi / brīvdienas ----------
 create table if not exists public.time_off (
   id         bigint generated always as identity primary key,
@@ -67,7 +76,7 @@ create table if not exists public.bookings (
 );
 create index if not exists bookings_day_idx on public.bookings (day);
 
--- Klientes rezervāciju pārbaude: tikai darba laikā, ne brīvdienās, ne slēgtos laikos
+-- Klientes rezervāciju pārbaude: dienas grafiks (ja ir) vai nedēļas grafiks, ne brīvdienās, ne slēgtos laikos
 create or replace function public.check_booking() returns trigger
 language plpgsql security definer set search_path = public as $$
 declare
@@ -80,10 +89,20 @@ begin
   if new.day <= current_date or new.day > current_date + 730 then
     raise exception 'Šis datums nav pieejams';
   end if;
-  select * into wh from public.work_hours where weekday = extract(isodow from new.day)::int - 1;
   e := new.start_time + make_interval(mins => new.duration_min);
-  if wh is null or not wh.is_open or new.start_time < wh.open_time or e > wh.close_time or e <= new.start_time then
+  if e <= new.start_time then
     raise exception 'Šis laiks nav pieejams';
+  end if;
+  if exists (select 1 from public.day_hours d where d.day = new.day) then
+    if not exists (select 1 from public.day_hours d
+                   where d.day = new.day and new.start_time >= d.start_time and e <= d.end_time) then
+      raise exception 'Šis laiks nav pieejams';
+    end if;
+  else
+    select * into wh from public.work_hours where weekday = extract(isodow from new.day)::int - 1;
+    if wh is null or not wh.is_open or new.start_time < wh.open_time or e > wh.close_time then
+      raise exception 'Šis laiks nav pieejams';
+    end if;
   end if;
   if exists (select 1 from public.time_off t where new.day between t.start_date and t.end_date) then
     raise exception 'Šis laiks nav pieejams';
@@ -113,6 +132,7 @@ $$;
 alter table public.admins       enable row level security;
 alter table public.work_hours   enable row level security;
 alter table public.closed_slots enable row level security;
+alter table public.day_hours    enable row level security;
 alter table public.time_off     enable row level security;
 alter table public.bookings     enable row level security;
 
@@ -128,6 +148,11 @@ drop policy if exists "visi lasa" on public.closed_slots;
 create policy "visi lasa" on public.closed_slots for select using (true);
 drop policy if exists "admin maina" on public.closed_slots;
 create policy "admin maina" on public.closed_slots for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
+drop policy if exists "visi lasa" on public.day_hours;
+create policy "visi lasa" on public.day_hours for select using (true);
+drop policy if exists "admin maina" on public.day_hours;
+create policy "admin maina" on public.day_hours for all to authenticated using (public.is_admin()) with check (public.is_admin());
 
 drop policy if exists "visi lasa" on public.time_off;
 create policy "visi lasa" on public.time_off for select using (true);
@@ -146,8 +171,8 @@ create policy "admin dzēš" on public.bookings for delete to authenticated usin
 
 -- ---------- API piekļuve ----------
 grant usage on schema public to anon, authenticated;
-grant select on public.work_hours, public.closed_slots, public.time_off to anon, authenticated;
-grant insert, update, delete on public.work_hours, public.closed_slots, public.time_off to authenticated;
+grant select on public.work_hours, public.closed_slots, public.day_hours, public.time_off to anon, authenticated;
+grant insert, update, delete on public.work_hours, public.closed_slots, public.day_hours, public.time_off to authenticated;
 grant insert on public.bookings to anon, authenticated;
 grant select, update, delete on public.bookings to authenticated;
 grant select on public.admins to authenticated;
