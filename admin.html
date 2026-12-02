@@ -494,7 +494,7 @@ class Component extends DCLogic {
   // Atrod visas bildes un video vietnes lapās (no lapu HTML), un Denizes nomaiņas no krātuves site-media
   async siteLoad() {
     this.setState({ siteLoading: true, siteMsg: '' });
-    const pages = [['index.html', 'Sākumlapa'], ['pakalpojumi.html', 'Pakalpojumi'], ['ligavam.html', 'Līgavām'], ['meistarklase.html', 'Meistarklase'], ['portfolio.html', 'Portfolio'], ['par-mani.html', 'Par mani'], ['kontakti.html', 'Kontakti'], ['rezervacija.html', 'Rezervācija']];
+    const pages = [['index.html', 'Sākumlapa'], ['pakalpojumi.html', 'Pakalpojumi'], ['ligavam.html', 'Līgavām'], ['meistarklase.html', 'Meistarklase'], ['portfolio.html', 'Portfolio'], ['kontakti.html', 'Kontakti'], ['rezervacija.html', 'Rezervācija']];
     const blobs = window.DC_BLOBS || {};
     const found = [];
     // Atrod, kurā lapas blokā (no augšas) katra bilde/video atrodas un kāds ir bloka virsraksts
