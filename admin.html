@@ -266,6 +266,8 @@ body{margin:0;background:#F4ECE3}
 <template data-if value="{{ tabBookings }}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; flex-direction: column; gap: 24px">
 <div><span class="cap" style="color: #7A5240">Pārskats</span><h1 class="disp" style="font-size: clamp(28px, 11vw, 44px); margin-top: 8px">Rezervācijas</h1></div>
+<template data-if value="{{ gcalOk }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 14px; color: #5A3826">Sarakstā ir arī notikumi no Google kalendāra (statuss „Google kalendārs”). Tos klientes nevar rezervēt. Google kalendārā nekas netiek mainīts.</p></template>
+<template data-if value="{{ gcalErr }}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0; font-size: 14px; color: #A23B2A">Neizdevās nolasīt Google kalendāru. Pārbaudi kalendāra saiti Vercel iestatījumos (GOOGLE_ICS_URL).</p></template>
 <div class="card" style="padding: 0; overflow-x: auto">
 <table style="width: 100%; border-collapse: collapse; font-size: 15px; min-width: 900px">
 <thead><tr style="text-align: left"><th class="cap" style="font-size: 10px; color: #7A5240; padding: 16px 20px">Datums</th><th class="cap" style="font-size: 10px; color: #7A5240; padding: 16px 20px">Laiks</th><th class="cap" style="font-size: 10px; color: #7A5240; padding: 16px 20px">Pakalpojums</th><th class="cap" style="font-size: 10px; color: #7A5240; padding: 16px 20px">Kliente</th><th class="cap" style="font-size: 10px; color: #7A5240; padding: 16px 20px">Vieta</th><th class="cap" style="font-size: 10px; color: #7A5240; padding: 16px 20px">Cena</th><th class="cap" style="font-size: 10px; color: #7A5240; padding: 16px 20px">Statuss</th><th class="cap" style="font-size: 10px; color: #7A5240; padding: 16px 20px"></th></tr></thead>
@@ -291,7 +293,7 @@ class Component extends DCLogic {
     super(p);
     const names = ['Pirmdiena', 'Otrdiena', 'Trešdiena', 'Ceturtdiena', 'Piektdiena', 'Sestdiena', 'Svētdiena'];
     const w = names.map((n) => ({ name: n, on: true, from: '06:00', to: '22:00' }));
-    this.state = { tab: 'slots', week: w, saved: false, hoursErr: '', igPeriod: 'week', igFormat: 'story', igTheme: 'dark', igBg: 'color', igVideo: 'assets/video/meistarklase-hero.mp4', igOwn: [], igOwnErr: false, igUploading: false, igVidUrl: '', igVidFile: '', igVidProg: 0, igVidBusy: false, igTitle: 'Brīvie laiki', igUrl: '', igFile: '', igLoading: false, igMsg: '', igInfo: '', calMo: 0, selDay: null, draft: null, dayHours: {}, needsDb: false, dayErr: '', dayOk: '', busyDay: false, closed: {}, bookings: [], off: [], offFrom: '', offTo: '', offErr: '',
+    this.state = { tab: 'slots', week: w, saved: false, hoursErr: '', gcal: [], gcalState: '', igPeriod: 'week', igFormat: 'story', igTheme: 'dark', igBg: 'color', igVideo: 'assets/video/meistarklase-hero.mp4', igOwn: [], igOwnErr: false, igUploading: false, igVidUrl: '', igVidFile: '', igVidProg: 0, igVidBusy: false, igTitle: 'Brīvie laiki', igUrl: '', igFile: '', igLoading: false, igMsg: '', igInfo: '', calMo: 0, selDay: null, draft: null, dayHours: {}, needsDb: false, dayErr: '', dayOk: '', busyDay: false, closed: {}, bookings: [], off: [], offFrom: '', offTo: '', offErr: '',
       authed: false, checking: true, email: '', pass: '', mode: 'login', busy: false, recovery: false, np1: '', np2: '', npErr: '', npOk: '', userEmail: '', err: '', msg: '' };
   }
   // ---------- pieteikšanās ----------
@@ -360,6 +362,19 @@ class Component extends DCLogic {
     this.igCanShare = (() => { try { return !!(navigator.canShare && navigator.canShare({ files: [new File(['x'], 'a.png', { type: 'image/png' })] })); } catch (e) { return false; } })();
     this.setState({ week, closed, dayHours, needsDb: !!dh.error, bookings: bk.data || [], off: off.data || [], msg: (wh.error || bk.error) ? 'Daļu datu neizdevās ielādēt.' : '' });
     if (this.state.tab === 'insta') this.igRender();
+    this.loadGcal();
+  }
+  async loadGcal() {
+    try {
+      const { data } = await window.DC_DB.auth.getSession();
+      const tok = data && data.session ? data.session.access_token : '';
+      const from = this.iso(new Date()), t = new Date(); t.setDate(t.getDate() + 400);
+      const r = await fetch('/api/gcal?from=' + from + '&to=' + this.iso(t), { headers: tok ? { Authorization: 'Bearer ' + tok } : {} });
+      if (!r.ok) { this.setState({ gcal: [], gcalState: 'off' }); return; }
+      const j = await r.json();
+      this.setState({ gcal: j.busy || [], gcalState: !j.configured ? 'off' : j.error ? 'err' : 'ok' });
+      if (this.state.tab === 'insta') this.igRender();
+    } catch (e) { this.setState({ gcal: [], gcalState: 'off' }); }
   }
   async saveHours() {
     const bad = this.state.week.find((d) => d.on && d.to <= d.from);
@@ -454,7 +469,7 @@ class Component extends DCLogic {
   igWindows(k) {
     const st = this.state, info = this.dayInfo(k);
     if (!info.ranges.length) return [];
-    const bk = st.bookings.filter((b) => b.day === k && b.status !== 'cancelled').map((b) => { const s = this.toMin(b.start_time); return [s, s + b.duration_min]; });
+    const bk = st.bookings.filter((b) => b.day === k && b.status !== 'cancelled').map((b) => { const s = this.toMin(b.start_time); return [s, s + b.duration_min]; }).concat(this.gcalDay(k));
     const hm = (m) => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
     const free = [];
     info.ranges.forEach(([a, b]) => {
@@ -589,6 +604,7 @@ class Component extends DCLogic {
     try { x.drawImage(v, (W - dw) / 2, (H - dh) * 0.35, dw, dh); } catch (e) {}
     x.fillStyle = 'rgba(20, 12, 8, .58)'; x.fillRect(0, 0, W, H);
   }
+  gcalDay(k) { return (this.state.gcal || []).filter((g) => g.day === k).map((g) => [this.toMin(g.start), g.end === '24:00' ? 1440 : this.toMin(g.end)]); }
   igIsVid(src) { return /\.(mp4|mov|webm|m4v)(\?|#|$)/i.test(src || ''); }
   igLoadMedia(src) { return this.igIsVid(src) ? this.igLoadVideo(src) : this.igLoadImage(src); }
   igLoadImage(src) {
@@ -765,7 +781,7 @@ class Component extends DCLogic {
     const wdPlural = dayNames[selDate.getDay()].toLowerCase().replace(/a$/, 'ām');
 
     // ----- atsevišķi laiki izvēlētajā dienā -----
-    const dayBk = st.bookings.filter((b) => b.day === selIso && b.status !== 'cancelled').map((b) => { const s = this.toMin(b.start_time); return [s, s + b.duration_min]; });
+    const dayBk = st.bookings.filter((b) => b.day === selIso && b.status !== 'cancelled').map((b) => { const s = this.toMin(b.start_time); return [s, s + b.duration_min]; }).concat(this.gcalDay(selIso));
     const slotList = [];
     info.ranges.forEach(([a, b]) => { for (let m = this.toMin(a); m < this.toMin(b); m += 30) slotList.push(m); });
     const isBooked = (m) => dayBk.some(([a, b]) => m < b && m + 30 > a);
@@ -840,14 +856,19 @@ class Component extends DCLogic {
       offList: st.off.filter((o) => o.start_date !== o.end_date).map((o) => ({ label: fmtDate(o.start_date) + (o.end_date !== o.start_date ? ' – ' + fmtDate(o.end_date) : ''), del: () => this.delOff(o.id) })),
       hasOff: st.off.some((o) => o.start_date !== o.end_date),
       bookings: st.bookings.map((b) => ({
+        sort: b.day + ' ' + b.start_time.slice(0, 5),
         date: fmtDate(b.day), time: b.start_time.slice(0, 5), svc: b.service, name: b.client_name, phone: b.phone, tel: 'tel:' + b.phone.replace(/\s/g, ''),
         place: b.place === 'visit' ? ('Izbraukums: ' + (b.address || '')) : 'Studijā', note: b.comment || '',
         price: b.price_eur != null ? String(b.price_eur).replace('.00', '').replace('.', ',') + ' €' + (b.place === 'visit' ? ' + ceļš' : '') : '',
         status: statusLv[b.status] || b.status, isNew: b.status === 'new', isCancelled: b.status === 'cancelled', active: b.status !== 'cancelled',
         confirm: () => this.setStatus(b.id, 'confirmed'), cancel: () => this.setStatus(b.id, 'cancelled')
-      })),
-      noBookings: st.bookings.length === 0
-    };
+      })).concat((st.gcal || []).map((g) => ({
+        sort: g.day + ' ' + g.start, date: fmtDate(g.day), time: g.start === '00:00' && g.end === '24:00' ? 'Visa diena' : g.start + '–' + g.end,
+        svc: g.title || 'Aizņemts', name: '', phone: '', tel: '', place: '', note: '', price: '',
+        status: 'Google kalendārs', isNew: false, isCancelled: false, active: false
+      }))).sort((x, y) => (x.sort < y.sort ? -1 : 1)),
+      gcalOff: st.gcalState === 'off', gcalErr: st.gcalState === 'err', gcalOk: st.gcalState === 'ok',
+      noBookings: st.bookings.length === 0 && !(st.gcal || []).length,    };
   }
 }
 </script>

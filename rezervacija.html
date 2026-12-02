@@ -219,9 +219,14 @@ class Component extends DCLogic {
   async loadDay(isoDay) {
     const db = window.DC_DB;
     if (!db) { this.setState({ busy: { ...this.state.busy, [isoDay]: [] } }); return; }
-    const { data, error } = await db.rpc('busy_slots', { p_day: isoDay });
+    // Aizņemtie laiki: rezervācijas vietnē + notikumi Denizes Google kalendārā
+    const [{ data, error }, gcal] = await Promise.all([
+      db.rpc('busy_slots', { p_day: isoDay }),
+      fetch('/api/gcal?from=' + isoDay + '&to=' + isoDay).then((r) => (r.ok ? r.json() : { busy: [] })).catch(() => ({ busy: [] }))
+    ]);
     if (error) { this.setState({ dayMsg: 'Neizdevās ielādēt brīvos laikus. Mēģini vēlreiz.' }); return; }
-    const list = (data || []).map((r) => { const s = this.toMin(r.start_time); return [s, s + r.duration_min]; });
+    const list = (data || []).map((r) => { const s = this.toMin(r.start_time); return [s, s + r.duration_min]; })
+      .concat((gcal.busy || []).filter((g) => g.day === isoDay).map((g) => [this.toMin(g.start), g.end === '24:00' ? 1440 : this.toMin(g.end)]));
     this.setState({ busy: { ...this.state.busy, [isoDay]: list } });
   }
   iso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }

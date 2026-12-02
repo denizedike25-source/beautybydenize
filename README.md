@@ -79,3 +79,13 @@ Lai piekļuvi dotu vēl kādam, Supabase → Table Editor → `admins` pievieno 
 - Izbraukums uz ballītēm un pasākumiem: +30 € + 0,40 €/km turp un atpakaļ (laminēšana un sejas procedūras — tikai studijā). Vietas izvēle parādās pēc datuma un laika izvēles.
 - Attālumu no Raudas ielas 4, Tukumā, Denize aprēķina pēc klientes adreses.
 - Rezervēt var līdz 2 gadiem uz priekšu.
+
+## Google kalendārs
+
+`api/gcal.js` nolasa Denizes Google kalendāru (tikai lasa — kalendārā nekas netiek mainīts):
+- rezervācijas lapā kalendāra notikumu laiki nav pieejami rezervēšanai;
+- admin panelī notikumi redzami sadaļā „Rezervācijas” (statuss „Google kalendārs”), dienu grafikā un Instagram bildē tie skaitās aizņemti.
+Notikumi, kas Google kalendārā atzīmēti kā „Brīvs”, netiek ņemti vērā.
+
+Iestatīšana: Google Calendar → Iestatījumi → kalendārs → „Integrēt kalendāru” → **Slepenā adrese iCal formātā** → nokopē.
+Vercel → projekts → Settings → Environment Variables → `GOOGLE_ICS_URL` = šī adrese → Redeploy.

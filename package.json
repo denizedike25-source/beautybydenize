@@ -4,5 +4,8 @@
   "description": "Beauty by Denize — statiska mājaslapa (bez build soļa)",
   "scripts": {
     "dev": "lsof -ti:8000 | xargs kill 2>/dev/null; echo 'Atver http://localhost:8000' && python3 -m http.server 8000"
+  },
+  "dependencies": {
+    "node-ical": "^0.27.7"
   }
 }
