@@ -70,7 +70,7 @@ async function isAdmin(req) {
 }
 
 module.exports = async function handler(req, res) {
-  const icsUrl = process.env.GOOGLE_ICS_URL;
+  const icsUrl = (process.env.GOOGLE_ICS_URL || '').trim().replace(/^["']|["']$/g, '').replace(/^webcal:\/\//i, 'https://');
   if (!icsUrl) { res.status(200).json({ busy: [], configured: false }); return; }
   const today = local(new Date())[0];
   const q = req.query || {};
@@ -85,10 +85,11 @@ module.exports = async function handler(req, res) {
     const winFrom = new Date(from + 'T00:00:00Z'); winFrom.setUTCDate(winFrom.getUTCDate() - 1);
     const winTo = new Date(addDay(to, 2) + 'T00:00:00Z');
     const busy = [];
+    let skipped = 0; // notikumi periodā, kas nav atpazīti kā skaistumkopšanas pieraksti
     for (const ev of Object.values(data)) {
       if (!ev || ev.type !== 'VEVENT' || ev.status === 'CANCELLED') continue;
       if (String(ev.transparency || '').toUpperCase() === 'TRANSPARENT') continue; // „Brīvs” notikums netraucē rezervācijām
-      if (!isBeauty(ev)) continue; // tikai make-up, uzacis, skropstas un līdzīgi pieraksti
+      const beauty = isBeauty(ev); // tikai make-up, uzacis, skropstas un līdzīgi pieraksti
       const title = typeof ev.summary === 'string' ? ev.summary : (ev.summary && ev.summary.val) || 'Aizņemts';
       let items;
       if (ev.rrule) {
@@ -100,14 +101,14 @@ module.exports = async function handler(req, res) {
       }
       for (const it of items) {
         if (!it.start) continue;
-        for (const s of toSlots(it.start, it.end, it.full, it.title)) {
-          if (s.day >= from && s.day <= to && s.end > s.start) busy.push(admin ? s : { day: s.day, start: s.start, end: s.end });
-        }
+        const slots = toSlots(it.start, it.end, it.full, it.title).filter((s) => s.day >= from && s.day <= to && s.end > s.start);
+        if (!beauty) { if (slots.length) skipped++; continue; }
+        for (const s of slots) busy.push(admin ? s : { day: s.day, start: s.start, end: s.end });
       }
     }
     busy.sort((a, b) => (a.day + a.start < b.day + b.start ? -1 : 1));
     res.setHeader('Cache-Control', admin ? 'private, no-store' : 's-maxage=120, stale-while-revalidate=300');
-    res.status(200).json({ busy, configured: true });
+    res.status(200).json({ busy, configured: true, skipped });
   } catch (e) {
     res.status(200).json({ busy: [], configured: true, error: String(e.message || e) });
   }
