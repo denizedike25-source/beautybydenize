@@ -34,12 +34,12 @@ npm run dev
 # atver http://localhost:8000
 ```
 
-Lokāli rezervācija strādā ar īsto datubāzi. Admin paneļa pieteikšanās saite ved uz dzīvo lapu, tāpēc admin paneli pārbaudi https://beautybydenize.vercel.app/admin.html.
+Lokāli rezervācija strādā ar īsto datubāzi. Admin paneļa pieteikšanās saite ved uz dzīvo lapu, tāpēc admin paneli pārbaudi https://www.beautybydenize.com/admin.html.
 
 ## Publicēšana
 
 - **Netlify:** Add new site → Import from GitHub → izvēlies šo krātuvi. Build command atstāj tukšu, publish directory: `/`.
-- **Vercel:** projekts `beautybydenize` (Denizes konts) — katra izmaiņa `main` zarā automātiski parādās https://beautybydenize.vercel.app
+- **Vercel:** projekts `beautybydenize` (Denizes konts) — katra izmaiņa `main` zarā automātiski parādās https://www.beautybydenize.com
 - **GitHub Pages:** Settings → Pages → Branch `main`, mape `/ (root)`.
 
 ## Rezervācijas un administrācijas panelis (Supabase)
