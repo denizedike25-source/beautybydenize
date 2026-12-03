@@ -690,7 +690,13 @@ class Component extends DCLogic {
     const out = [];
     free.forEach((m) => { const last = out[out.length - 1]; if (last && last[1] === m) last[1] = m + 30; else out.push([m, m + 30]); });
     const t = (m) => Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0');
-    return out.map(([a, b]) => t(a) + '–' + t(b));
+    // Bildē rāda tikai sākuma laikus: katra brīvā loga sākums un tad ik pēc stundas (ja vismaz stunda vēl brīva)
+    const starts = [];
+    out.forEach(([a, b]) => {
+      if (b - a < 60) { starts.push(a); return; }
+      for (let m = a; m + 60 <= b; m += 60) starts.push(m);
+    });
+    return starts.map(t);
   }
   igPeriod() {
     const st = this.state, base = new Date(); base.setHours(0, 0, 0, 0);
