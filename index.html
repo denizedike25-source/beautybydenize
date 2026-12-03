@@ -248,20 +248,11 @@ a{color:#2A1910}a:hover{opacity:.8}
 </div>
 </template>
 <script type="text/x-dc" data-name="page">
-// Google atsauksmes: ielādē no /api/reviews (Vercel). Kamēr nav ielādētas vai API nav iestatīts — rāda šīs.
+// Google atsauksmes (ieliktas ar roku — lai mainītu, labo šo sarakstu)
 const REV_FALLBACK = { rating: 5, count: 12, url: 'https://www.google.com/maps?cid=8096333793114060446', reviews: [{"name": "Leila D.", "init": "L", "text": "Ļoti profesionāla pieeja, rūpība pret detaļām un patīkama, mierīga atmosfēra procesa laikā. Tiešām jūtams, ka cilvēks mīl savu darbu un dara to ar sirdi. Noteikti iesaku un noteikti atgriezīšos vēl! :)", "when": ""}, {"name": "Kristiana D.", "init": "K", "text": "Esmu ārkārtīgi apmierināta ar viņas darbu! Viņa vienmēr perfekti pieskaņo pareizos toņus gaišai ādai, kas man ir ļoti svarīgi. Ar viņu ir viegli komunicēt, un viņa ir ļoti elastīga jebkurā situācijā. Gala rezultāts vienmēr ir nevainojams un pārsniedz cerības. ♥️🌼", "when": ""}, {"name": "Laura M.", "init": "L", "text": "Komunikabla, smaidīga un viņas rokas ir tiiiik maigas, pat nejutīsi, kad viss jau ir uzklāts uz sejas. Dziļi iesaku Denīzi.", "when": ""}] };
 class Component extends DCLogic {
-  constructor(p) { super(p); this.state = { rev: REV_FALLBACK }; }
-  async componentDidMount() {
-    try {
-      const r = await fetch('/api/reviews');
-      if (!r.ok) return;
-      const j = await r.json();
-      if (j && j.ok && j.reviews && j.reviews.length) this.setState({ rev: { rating: j.rating || REV_FALLBACK.rating, count: j.count || REV_FALLBACK.count, url: j.url || REV_FALLBACK.url, placeId: j.placeId || '', reviews: j.reviews } });
-    } catch (e) {}
-  }
   renderVals() {
-    const v = this.state.rev, n = v.count;
+    const v = REV_FALLBACK, n = v.count;
     const word = n % 10 === 1 && n % 100 !== 11 ? 'atsauksme' : 'atsauksmes';
     return {
       revs: v.reviews.slice(0, 3),
@@ -269,7 +260,7 @@ class Component extends DCLogic {
       revStarsLabel: 'Vērtējums ' + v.rating + ' no 5',
       revCountLabel: n + ' ' + word + ' Google',
       revUrl: v.url,
-      revWrite: v.placeId ? 'https://search.google.com/local/writereview?placeid=' + v.placeId : v.url
+      revWrite: v.url
     };
   }
 }
