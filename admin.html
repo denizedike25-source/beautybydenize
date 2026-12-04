@@ -827,9 +827,9 @@ class Component extends DCLogic {
         const by = cy + rowH / 2 + fs * 0.36;
         const lab = sameMo ? d.label.replace(/\d+\.$/, '') : d.label, sp = lab.indexOf(' ');
         // dienas saīsinājums mazāks, datums lielāks
-        x.fillStyle = P.muted; x.textAlign = 'left'; x.font = '500 ' + Math.round(fs * 0.62) + 'px ' + serif;
+        x.fillStyle = P.muted; x.textAlign = 'left'; x.font = '500 ' + Math.round(fs * 0.5) + 'px ' + serif;
         const ab = lab.slice(0, sp).toUpperCase(), abW = spaced(ab, cx, by, 2, 'left');
-        x.fillStyle = P.fg; x.font = '400 ' + Math.round(fs * 1.25) + 'px ' + serif; x.textAlign = 'left'; x.fillText(lab.slice(sp + 1), cx + abW + Math.round(fs * 0.35), by);
+        x.fillStyle = P.fg; x.font = '400 ' + Math.round(fs * 0.95) + 'px ' + serif; x.textAlign = 'left'; x.fillText(lab.slice(sp + 1), cx + abW + Math.round(fs * 0.3), by);
         // laiki uzreiz aiz dienas; ja neietilpst vienā rindā — divās; ja arī tad ne — mazāki burti
         const one = d.w.join(' · ');
         x.fillStyle = P.fg; x.textAlign = 'left';
