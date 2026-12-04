@@ -537,7 +537,7 @@ class Component extends DCLogic {
   // Visi Google ieraksti (no šodienas) → vietnes rezervācijas. Google kalendārā nekas netiek mainīts.
   async transferAll() {
     const st = this.state, today = this.iso(new Date());
-    const list = (st.gcal || []).filter((g) => g.day >= today && !(g.start === '00:00' && g.end === '24:00')
+    const list = (st.gcal || []).filter((g) => !g.block && g.day >= today && !(g.start === '00:00' && g.end === '24:00')
       && !st.bookings.some((b) => b.status !== 'cancelled' && b.day === g.day && b.start_time.slice(0, 5) === g.start));
     if (!list.length) { this.setState({ msg: 'Nav Google ierakstu, ko pārnest.' }); return; }
     if (!window.confirm('Pārnest ' + list.length + ' Google ierakstus uz vietnes rezervācijām? Google kalendārā nekas netiks mainīts.')) return;
@@ -1187,7 +1187,7 @@ class Component extends DCLogic {
       })).concat((st.gcal || []).filter((g) => !st.bookings.some((b) => b.status !== 'cancelled' && b.day === g.day && b.start_time.slice(0, 5) === g.start)).map((g) => ({
         sort: g.day + ' ' + g.start, date: fmtDate(g.day), time: g.start === '00:00' && g.end === '24:00' ? 'Visa diena' : g.start + '–' + g.end,
         svc: g.title || 'Aizņemts', name: '', phone: '', tel: '', place: '', note: '', price: '',
-        status: 'Google kalendārs', isNew: false, isCancelled: false, active: false, canEdit: false, isGoogle: true, transfer: () => this.startTransfer(g)
+        status: g.block ? 'Kabinets aizņemts' : 'Google kalendārs', isNew: false, isCancelled: false, active: false, canEdit: false, isGoogle: !g.block, transfer: () => this.startTransfer(g)
       }))).sort((x, y) => (x.sort < y.sort ? -1 : 1)),
       editing: !!st.editId && !!st.ed, edTitle: st.editId === 'new' ? (st.edFrom ? 'Pārnest uz vietni' : 'Jauna rezervācija') : 'Labot rezervāciju', addBooking: () => this.startNew(), transferAll: () => this.transferAll(), bulkBusy: !!st.bulkBusy, hasGoogle: (st.gcal || []).length > 0, edIsNew: st.editId === 'new', edSave: st.editId === 'new' ? (st.edFrom ? 'Saglabāt kā vietnes rezervāciju' : 'Pievienot rezervāciju') : 'Saglabāt izmaiņas', edErr: st.edErr, edBusy: !!st.edBusy, cancelEdit: () => set({ editId: null, ed: null, edFrom: null, edErr: '' }), saveEdit: (e) => this.saveEdit(e),
       edTimes: (() => { const t = []; for (let m = 300; m <= 1410; m += 15) t.push(String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0')); if (st.ed && !t.includes(st.ed.time)) t.unshift(st.ed.time); return t; })(),

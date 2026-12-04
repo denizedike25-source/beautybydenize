@@ -23,6 +23,14 @@ const KEYWORDS = (process.env.GCAL_KEYWORDS ||
   'make-up,makeup,make up,meikap,grim,vizaz,uzac,skrop,lamin,brow,lash,sej,facial,peel,glow,sebo,procedur,bridal,ligav,kaz,meistarklas,masterclass,ballit,fotosesij,izbrauk,klient')
   .split(',').map((w) => norm(w.trim())).filter(Boolean);
 function norm(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+// Notikumi, kuru laikā kabinets ir aizņemts (piemēram, „PAULA”) — šajā laikā rezervēt nevar,
+// bet tās nav Denizes klientes. Sarakstu var mainīt Vercel mainīgajā GCAL_BLOCKERS (vārdi ar komatu).
+const BLOCKERS = (process.env.GCAL_BLOCKERS || 'paula')
+  .split(',').map((w) => norm(w.trim())).filter(Boolean);
+function isBlocker(ev) {
+  const txt = norm(typeof ev.summary === 'string' ? ev.summary : (ev.summary && ev.summary.val) || '');
+  return BLOCKERS.some((w) => txt.includes(w));
+}
 function isBeauty(ev) {
   const txt = norm((typeof ev.summary === 'string' ? ev.summary : (ev.summary && ev.summary.val) || '') + ' ' + (typeof ev.description === 'string' ? ev.description : ''));
   return KEYWORDS.some((w) => txt.includes(w));
@@ -98,7 +106,8 @@ module.exports = async function handler(req, res) {
     for (const ev of Object.values(data)) {
       if (!ev || ev.type !== 'VEVENT' || ev.status === 'CANCELLED') continue;
       if (String(ev.transparency || '').toUpperCase() === 'TRANSPARENT') continue; // „Brīvs” notikums netraucē rezervācijām
-      const beauty = isBeauty(ev); // tikai make-up, uzacis, skropstas un līdzīgi pieraksti
+      const block = isBlocker(ev); // kabinets aizņemts (piem. PAULA)
+      const beauty = block || isBeauty(ev); // tikai make-up, uzacis, skropstas un līdzīgi pieraksti
       const title = typeof ev.summary === 'string' ? ev.summary : (ev.summary && ev.summary.val) || 'Aizņemts';
       let items;
       if (ev.rrule) {
@@ -112,7 +121,7 @@ module.exports = async function handler(req, res) {
         if (!it.start) continue;
         const slots = toSlots(it.start, it.end, it.full, it.title).filter((s) => s.day >= from && s.day <= to && s.end > s.start);
         if (!beauty) { if (slots.length) skipped++; continue; }
-        for (const s of slots) busy.push(admin ? s : { day: s.day, start: s.start, end: s.end });
+        for (const s of slots) busy.push(admin ? (block ? { ...s, block: true } : s) : { day: s.day, start: s.start, end: s.end });
       }
     }
     // Viens un tas pats pieraksts vairākos kalendāros — rāda vienreiz
