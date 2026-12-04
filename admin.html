@@ -775,10 +775,10 @@ class Component extends DCLogic {
     const fit = (t, font, size, maxW, sp) => { let s = size; do { x.font = font.replace('{s}', s); const tw = [...t].reduce((a, ch) => a + x.measureText(ch).width, 0) + (sp || 0) * s * (t.length - 1); if (tw <= maxW) break; s -= 2; } while (s > 14); return s; };
     if (!vid) { x.fillStyle = P.bg; x.fillRect(0, 0, W, H); }
     if (!vid && st.igBg === 'logo') {
-      // logo fonā: Denizes logo no „Vietnes bildes → Logo”, ļoti blāvs un sagāzts; ja logo nav — nosaukums burtiem
+      // logo fonā: Denizes logo no „Vietnes bildes → Logo”, ļoti blāvs, taisns, centrā; ja logo nav — nosaukums burtiem
       const logo = await this.igLogo();
       if (seq !== this.igSeq) return;
-      x.save(); x.translate(W / 2, H / 2); x.rotate(-12 * Math.PI / 180); x.globalAlpha = light ? 0.08 : 0.1;
+      x.save(); x.translate(W / 2, H / 2); x.globalAlpha = light ? 0.08 : 0.1;
       if (logo && logo.naturalWidth) {
         const lw = W * 0.86, lh = lw * logo.naturalHeight / logo.naturalWidth, sc = Math.min(1, (H * 0.5) / lh);
         x.drawImage(logo, -lw * sc / 2, -lh * sc / 2, lw * sc, lh * sc);
