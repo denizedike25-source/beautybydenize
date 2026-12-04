@@ -562,6 +562,8 @@ class Component extends DCLogic {
     if (!ed.day || !/^\d\d:\d\d$/.test(ed.time)) { this.setState({ edErr: 'Izvēlies datumu un laiku.' }); return; }
     if (!(dur >= 15 && dur <= 600)) { this.setState({ edErr: 'Ilgumam jābūt no 15 līdz 600 minūtēm.' }); return; }
     const isNew = this.state.editId === 'new';
+    const was = !isNew ? (this.state.bookings.find((x) => x.id === this.state.editId) || {}).status : null;
+    if (ed.status === 'cancelled' && was !== 'cancelled' && !window.confirm('Vai tiešām atcelt šo rezervāciju? Klientei paziņojums netiek sūtīts automātiski.')) return;
     if (isNew && ed.name.trim().length < 2) ed.name = 'Kliente';
     if (isNew && ed.phone.trim().length < 6) ed.phone = 'nav norādīts';
     if (ed.name.trim().length < 2 || ed.phone.trim().length < 6) { this.setState({ edErr: 'Ievadi klientes vārdu un tālruni.' }); return; }
@@ -590,6 +592,12 @@ class Component extends DCLogic {
     }
     this.setState({ edBusy: false, editId: null, ed: null, msg: '' });
     this.load();
+  }
+  // Drošības jautājums pirms rezervācijas atcelšanas
+  async cancelBooking(b) {
+    const d = b.day.split('-'), when = d[2] + '.' + d[1] + '. plkst. ' + b.start_time.slice(0, 5);
+    if (!window.confirm('Vai tiešām atcelt rezervāciju?\n\n' + (b.client_name || 'Kliente') + ' — ' + b.service + '\n' + when + '\n\nKlientei paziņojums netiek sūtīts automātiski.')) return;
+    await this.setStatus(b.id, 'cancelled');
   }
   async setStatus(id, status) {
     const { error } = await window.DC_DB.from('bookings').update({ status }).eq('id', id);
@@ -1179,7 +1187,7 @@ class Component extends DCLogic {
         place: b.place === 'visit' ? ('Izbraukums: ' + (b.address || '')) : 'Studijā', note: b.comment || '',
         price: b.price_eur != null ? String(b.price_eur).replace('.00', '').replace('.', ',') + ' €' + (b.place === 'visit' ? ' + ceļš' : '') : '',
         status: statusLv[b.status] || b.status, isNew: b.status === 'new', isCancelled: b.status === 'cancelled', active: b.status !== 'cancelled',
-        confirm: () => this.setStatus(b.id, 'confirmed'), cancel: () => this.setStatus(b.id, 'cancelled'),
+        confirm: () => this.setStatus(b.id, 'confirmed'), cancel: () => this.cancelBooking(b),
         canEdit: true, edit: () => this.startEdit(b)
       })).concat((st.gcal || []).filter((g) => !st.bookings.some((b) => b.status !== 'cancelled' && b.day === g.day && b.start_time.slice(0, 5) === g.start)).map((g) => ({
         sort: g.day + ' ' + g.start, date: fmtDate(g.day), time: g.start === '00:00' && g.end === '24:00' ? 'Visa diena' : g.start + '–' + g.end,
