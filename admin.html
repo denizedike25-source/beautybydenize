@@ -785,7 +785,7 @@ class Component extends DCLogic {
       const gap = 48, colW = cols === 1 ? R - L : (R - L - gap) / 2;
       const fs = Math.max(20, Math.min(cols === 1 ? 40 : 32, rowH * 0.5));
       const ft = Math.round(fs * 0.78);
-      const dayW = cols === 1 ? 200 : 140, room = colW - dayW;
+      const dayW = cols === 1 ? 220 : 160, room = colW - dayW;
       const wOf = (t, size) => { x.font = '400 ' + size + 'px ' + sans; return x.measureText(t).width; };
       const sameMo = new Set(per.days.map((d) => d.k.slice(0, 7))).size <= 1;
       for (let col = 0; col < cols; col++) { x.fillStyle = P.line; x.fillRect(L + col * (colW + gap), top, colW, 2); }
@@ -794,7 +794,11 @@ class Component extends DCLogic {
         const cx = L + col * (colW + gap), cy = top + row * rowH;
         x.fillStyle = P.line; x.fillRect(cx, cy + rowH - 2, colW, 2);
         const by = cy + rowH / 2 + fs * 0.36;
-        x.fillStyle = P.fg; x.font = '400 ' + fs + 'px ' + serif; x.textAlign = 'left'; x.fillText(sameMo ? d.label.replace(/\d+\.$/, '') : d.label, cx, by);
+        const lab = sameMo ? d.label.replace(/\d+\.$/, '') : d.label, sp = lab.indexOf(' ');
+        // dienas saīsinājums mazāks, datums lielāks
+        x.fillStyle = P.muted; x.textAlign = 'left'; x.font = '500 ' + Math.round(fs * 0.62) + 'px ' + serif;
+        const ab = lab.slice(0, sp).toUpperCase(), abW = spaced(ab, cx, by, 2, 'left');
+        x.fillStyle = P.fg; x.font = '400 ' + Math.round(fs * 1.25) + 'px ' + serif; x.textAlign = 'left'; x.fillText(lab.slice(sp + 1), cx + abW + Math.round(fs * 0.35), by);
         // laiki uzreiz aiz dienas; ja neietilpst vienā rindā — divās; ja arī tad ne — mazāki burti
         const one = d.w.join(' · ');
         x.fillStyle = P.fg; x.textAlign = 'left';
