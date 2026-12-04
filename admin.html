@@ -754,7 +754,7 @@ class Component extends DCLogic {
   async igRender() {
     const seq = (this.igSeq = (this.igSeq || 0) + 1);
     this.setState({ igLoading: !this.state.igUrl });
-    if (!this.igFonts) { this.igFonts = true; try { await Promise.race([Promise.all(['400 60px Cinzel', '500 60px Cinzel', '300 30px Raleway', '400 30px Raleway', '500 30px Raleway', 'italic 300 30px Raleway'].map((f) => document.fonts.load(f))), new Promise((r) => setTimeout(r, 2500))]); } catch (e) {} }
+    if (!this.igFonts) { this.igFonts = true; try { await Promise.race([Promise.all(['400 60px "Cormorant Garamond"', '500 60px "Cormorant Garamond"', 'italic 400 60px "Cormorant Garamond"', '300 30px Manrope', '400 30px Manrope', '500 30px Manrope'].map((f) => document.fonts.load(f))), new Promise((r) => setTimeout(r, 2500))]); } catch (e) {} }
     if (seq !== this.igSeq) return;
     const st = this.state, story = (st.igFormat || 'story') === 'story', vid = st.igBg === 'video' && !!st.igVideo, light = !vid && st.igTheme === 'light';
     const W = 1080, H = story ? 1920 : 1350;
@@ -764,7 +764,7 @@ class Component extends DCLogic {
     const P = light
       ? { bg: '#F4ECE3', fg: '#3B2418', gold: '#B08A5E', muted: '#7A5240', line: '#DCCAB6' }
       : { bg: '#2A1910', fg: '#F6E9E4', gold: '#D6B98C', muted: '#CDB8AA', line: 'rgba(214,185,140,.32)' };
-    const serif = 'Cinzel, Georgia, serif', sans = 'Raleway, Helvetica, Arial, sans-serif';
+    const serif = '"Cormorant Garamond", Georgia, serif', sans = 'Manrope, Helvetica, Arial, sans-serif';
     // teksts ar burtu atstarpi
     const spaced = (t, cx, y, sp, align) => {
       const ws = [...t].map((ch) => x.measureText(ch).width), tw = ws.reduce((a, b) => a + b, 0) + sp * (ws.length - 1);
@@ -785,67 +785,64 @@ class Component extends DCLogic {
       } else {
         x.fillStyle = P.gold; x.textAlign = 'center';
         x.font = '400 72px ' + serif; spaced('BEAUTY', 0, -150, 22, 'center');
-        x.font = 'italic 300 64px ' + sans; x.textAlign = 'center'; x.fillText('by', 0, -60);
+        x.font = 'italic 400 64px ' + serif; x.textAlign = 'center'; x.fillText('by', 0, -60);
         x.font = '400 180px ' + serif; spaced('DENIZE', 0, 120, 18, 'center');
       }
       x.restore();
     }
-    // Izkārtojums: viss pa kreisi — @beautybydenize, BRĪVIE LAIKI, periods, saraksts ar līnijām, apakšā PIERAKSTIES + adrese
+    x.strokeStyle = P.line; x.lineWidth = 2; x.strokeRect(40, 40, W - 80, H - 80);
     x.textBaseline = 'alphabetic';
     const per = this.igPeriod();
-    const L = 104, R = W - 104, k = story ? 1 : 0.86;
-    let y = Math.round((story ? 150 : 120));
-    x.fillStyle = P.gold; x.font = '500 ' + Math.round(26 * k) + 'px ' + sans; spaced('@BEAUTYBYDENIZE', L, y, 7 * k, 'left');
-    y += Math.round(72 * k);
+    let y = story ? 210 : 150;
+    x.fillStyle = P.gold; x.font = '500 26px ' + sans; spaced('BEAUTY BY DENIZE', W / 2, y, 9, 'center');
+    y += story ? 130 : 105;
     const title = (st.igTitle || 'Brīvie laiki').toUpperCase();
-    const ts = fit(title, '400 {s}px ' + serif, Math.round(92 * k), R - L, 0.08);
-    y += ts;
-    x.fillStyle = P.fg; x.font = '400 ' + ts + 'px ' + serif; spaced(title, L, y, ts * 0.08, 'left');
-    y += Math.round(28 * k) + Math.round(56 * k);
-    x.fillStyle = P.gold; x.font = '400 ' + Math.round(56 * k) + 'px ' + serif; spaced(per.label.toUpperCase(), L, y, 2, 'left');
-    y += Math.round(56 * k);
-    const footY = H - Math.round((story ? 110 : 90)), top = y, bottom = footY - Math.round(90 * k), avail = bottom - top;
+    const ts = fit(title, '400 {s}px ' + serif, story ? 104 : 88, W - 200, 0.08);
+    x.fillStyle = P.fg; x.font = '400 ' + ts + 'px ' + serif; spaced(title, W / 2, y, ts * 0.08, 'center');
+    y += story ? 70 : 58;
+    x.fillStyle = P.muted; x.font = 'italic 400 ' + (story ? 46 : 40) + 'px ' + serif; x.textAlign = 'center'; x.fillText(per.label, W / 2, y);
+    y += story ? 50 : 40;
+    x.fillStyle = P.gold; x.fillRect(W / 2 - 60, y, 120, 2);
+    const footH = story ? 300 : 240, top = y + (story ? 70 : 50), bottom = H - footH, avail = bottom - top;
     const n = per.days.length;
     if (!n) {
-      x.fillStyle = P.fg; x.font = 'italic 300 ' + Math.round(48 * k) + 'px ' + sans; x.textAlign = 'left';
-      x.fillText('Šajā periodā brīvo laiku vairs nav', L, top + 80);
+      x.fillStyle = P.fg; x.font = 'italic 400 ' + (story ? 52 : 46) + 'px ' + serif; x.textAlign = 'center';
+      x.fillText('Šajā periodā brīvo laiku', W / 2, top + avail / 2 - 30); x.fillText('vairs nav', W / 2, top + avail / 2 + 34);
     } else {
-      const maxRows = Math.floor(avail / (story ? 64 : 58));
-      const cols = n > maxRows ? 2 : 1, perCol = Math.ceil(n / cols);
-      const rowH = Math.min(Math.round(80 * k), avail / perCol);
-      const gap = 48, colW = cols === 1 ? R - L : (R - L - gap) / 2;
-      const fs = Math.max(20, Math.min(cols === 1 ? 40 : 32, rowH * 0.5));
-      const ft = Math.round(fs * 0.78);
-      const dayW = cols === 1 ? 220 : 160, room = colW - dayW;
+      const cols = (story ? n > 14 : n > 9) ? 2 : 1, perCol = Math.ceil(n / cols);
+      const rowH = Math.min(story ? 118 : 104, avail / perCol);
+      const colW = cols === 1 ? W - 240 : (W - 200) / 2 - 20, x0 = cols === 1 ? 120 : 100;
+      const fs = Math.max(20, Math.min(cols === 1 ? 44 : 34, rowH * 0.42));
+      const dayW = cols === 1 ? 210 : 150, room = colW - dayW;
       const wOf = (t, size) => { x.font = '400 ' + size + 'px ' + sans; return x.measureText(t).width; };
-      const sameMo = new Set(per.days.map((d) => d.k.slice(0, 7))).size <= 1;
-      for (let col = 0; col < cols; col++) { x.fillStyle = P.line; x.fillRect(L + col * (colW + gap), top, colW, 2); }
+      const startY = top + Math.max(0, (avail - perCol * rowH) / 2);
       per.days.forEach((d, i) => {
         const col = Math.floor(i / perCol), row = i % perCol;
-        const cx = L + col * (colW + gap), cy = top + row * rowH;
-        x.fillStyle = P.line; x.fillRect(cx, cy + rowH - 2, colW, 2);
+        const cx = x0 + col * (colW + 40), cy = startY + row * rowH;
+        x.fillStyle = P.line; x.fillRect(cx, cy + rowH - 1, colW, 1);
         const by = cy + rowH / 2 + fs * 0.36;
-        const lab = sameMo ? d.label.replace(/\d+\.$/, '') : d.label, sp = lab.indexOf(' ');
-        // dienas saīsinājums mazāks, datums lielāks
-        x.fillStyle = P.muted; x.textAlign = 'left'; x.font = '500 ' + Math.round(fs * 0.5) + 'px ' + serif;
-        const ab = lab.slice(0, sp).toUpperCase(), abW = spaced(ab, cx, by, 2, 'left');
-        x.fillStyle = P.fg; x.font = '400 ' + Math.round(fs * 0.95) + 'px ' + serif; x.textAlign = 'left'; x.fillText(lab.slice(sp + 1), cx + abW + Math.round(fs * 0.3), by);
-        // laiki uzreiz aiz dienas; ja neietilpst vienā rindā — divās; ja arī tad ne — mazāki burti
-        const one = d.w.join(' · ');
-        x.fillStyle = P.fg; x.textAlign = 'left';
-        if (wOf(one, ft) <= room) { x.font = '400 ' + ft + 'px ' + sans; x.fillText(one, cx + dayW, by); }
+        // diena: Manrope, lielie burti ar atstarpi (piem. PK 11.12.)
+        x.fillStyle = P.gold; x.font = '500 ' + Math.round(fs * 0.74) + 'px ' + sans; spaced(d.label.toUpperCase(), cx, by, 3, 'left');
+        // laiki vienā rindā; ja neietilpst — divās rindās; ja arī tad ne — mazāki burti
+        const one = d.w.join('  ·  ');
+        x.fillStyle = P.fg; x.textAlign = 'right';
+        if (wOf(one, fs) <= room) { x.font = '400 ' + fs + 'px ' + sans; x.fillText(one, cx + colW, by); }
         else {
-          const half = Math.ceil(d.w.length / 2), l1 = d.w.slice(0, half).join(' · '), l2 = d.w.slice(half).join(' · ');
-          let s2 = Math.min(ft, Math.floor(rowH * 0.32));
+          const half = Math.ceil(d.w.length / 2), l1 = d.w.slice(0, half).join('  ·  '), l2 = d.w.slice(half).join('  ·  ');
+          let s2 = Math.min(fs, Math.floor(rowH * 0.34));
           while (s2 > 14 && Math.max(wOf(l1, s2), wOf(l2, s2)) > room) s2 -= 1;
           x.font = '400 ' + s2 + 'px ' + sans;
-          x.fillText(l1, cx + dayW, cy + rowH / 2 - s2 * 0.2); x.fillText(l2, cx + dayW, cy + rowH / 2 + s2 * 0.95);
+          if (l2) { x.fillText(l1, cx + colW, cy + rowH / 2 - s2 * 0.2); x.fillText(l2, cx + colW, cy + rowH / 2 + s2 * 0.95); }
+          else x.fillText(l1, cx + colW, by);
         }
       });
     }
-    x.fillStyle = P.muted; x.font = '500 ' + Math.round(24 * k) + 'px ' + sans;
-    const pw = spaced('PIERAKSTIES', L, footY, 6 * k, 'left');
-    x.fillStyle = P.gold; x.font = '400 ' + Math.round(44 * k) + 'px ' + serif; spaced('BEAUTYBYDENIZE.COM', L + pw + 34, footY, 1, 'left');
+    let fy = H - footH + (story ? 105 : 62);
+    x.fillStyle = P.gold; x.font = '500 24px ' + sans; spaced('REZERVĒ LAIKU', W / 2, fy, 8, 'center');
+    fy += story ? 72 : 56;
+    x.fillStyle = P.fg; x.font = '400 ' + (story ? 58 : 50) + 'px ' + serif; spaced('beautybydenize.com', W / 2, fy, 2, 'center');
+    fy += story ? 56 : 44;
+    x.fillStyle = P.muted; x.font = '300 ' + (story ? 30 : 27) + 'px ' + sans; x.textAlign = 'center'; x.fillText('+371 26645508  ·  @beautybydenize', W / 2, fy);
     // video fonā: priekšskatījumā viens kadrs no video, virsū teksts
     this.igLayer = c;
     let out = c;
