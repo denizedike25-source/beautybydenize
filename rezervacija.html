@@ -192,7 +192,7 @@ class Component extends DCLogic {
   constructor(p) {
     super(p);
     this.state = { mo: 0, step: 1, svc: null, day: null, time: null, name: '', phone: '', place: 'studio', addr: '', km: '',
-      comment: '', consent: false, sending: false, sendErr: '', dayMsg: '', wh: null, off: [], closed: {}, dayHours: {}, busy: {} };
+      comment: '', consent: false, sending: false, sendErr: '', dayMsg: '', wh: null, off: [], closed: {}, dayHours: {}, dayStarts: {}, busy: {} };
   }
   // ---------- dati no Supabase ----------
   componentDidMount() { this.loadBase(); }
@@ -201,11 +201,12 @@ class Component extends DCLogic {
     if (!db) return;
     const today = this.iso(new Date());
     try {
-      const [wh, off, cl, dh] = await Promise.all([
+      const [wh, off, cl, dh, ds] = await Promise.all([
         db.from('work_hours').select('*').order('weekday'),
         db.from('time_off').select('start_date,end_date').gte('end_date', today),
         db.from('closed_slots').select('day,slot').gt('day', today),
-        db.from('day_hours').select('day,start_time,end_time').gt('day', today).order('start_time')
+        db.from('day_hours').select('day,start_time,end_time').gt('day', today).order('start_time'),
+        db.from('day_starts').select('day,start_time').gt('day', today).order('start_time')
       ]);
       if (wh.error) throw wh.error;
       const closed = {};
@@ -213,7 +214,10 @@ class Component extends DCLogic {
       // Darba laiks konkrētām dienām (ja Denize to ielikusi) aizstāj nedēļas grafiku
       const dayHours = {};
       (dh.error ? [] : dh.data || []).forEach((r) => { (dayHours[r.day] = dayHours[r.day] || []).push([this.toMin(r.start_time), this.toMin(r.end_time)]); });
-      this.setState({ wh: wh.data, off: off.data || [], closed, dayHours });
+      // Precīzi sākuma laiki dienai (ja Denize tos ielikusi) — klientes var izvēlēties tikai tos
+      const dayStarts = {};
+      (ds && !ds.error ? ds.data || [] : []).forEach((r) => { (dayStarts[r.day] = dayStarts[r.day] || []).push(this.toMin(r.start_time)); });
+      this.setState({ wh: wh.data, off: off.data || [], closed, dayHours, dayStarts });
     } catch (e) { this.setState({ dayMsg: 'Neizdevās ielādēt brīvos laikus. Lūdzu, atsvaidzini lapu vai zvani +371 26645508.' }); }
   }
   async loadDay(isoDay) {
@@ -268,7 +272,7 @@ class Component extends DCLogic {
     const whOf = (d) => (st.wh ? st.wh.find((w) => w.weekday === (d.getDay() + 6) % 7) : null);
     const isOff = (k) => st.off.some((o) => k >= o.start_date && k <= o.end_date);
     // Rezervēt var tikai dienas, kurām Denize ielikusi laikus dienu grafikā
-    const dayClosed = (d) => { const k = this.iso(d); return isOff(k) || !st.dayHours[k]; };
+    const dayClosed = (d) => { const k = this.iso(d); return isOff(k) || (!st.dayHours[k] && !(st.dayStarts || {})[k]); };
     const cells = [];
     for (let b = 0; b < (first.getDay() + 6) % 7; b++) cells.push({ blank: true, dis: false, on: false, off: false, n: '' });
     for (let n = 1; n <= dim; n++) {
@@ -286,7 +290,11 @@ class Component extends DCLogic {
     const busy = st.day !== null ? st.busy[st.day] : undefined;
     const loadingTimes = st.day !== null && busy === undefined && !st.dayMsg;
     const all = [];
-    if (st.day !== null && busy !== undefined) ranges.forEach(([a, b]) => { for (let m = a; m + dur <= b; m += 30) all.push(m); });
+    const fixed = st.day !== null ? (st.dayStarts || {})[st.day] : null;
+    if (st.day !== null && busy !== undefined) {
+      if (fixed && fixed.length) fixed.forEach((m) => all.push(m));
+      else ranges.forEach(([a, b]) => { for (let m = a; m + dur <= b; m += 30) all.push(m); });
+    }
     const closedHere = st.day !== null ? (st.closed[st.day] || []) : [];
     const isTaken = (m) => (busy || []).some(([a, b]) => m < b && m + dur > a) || closedHere.some((c) => c >= m && c < m + dur);
     const nye = !!dayDate && dayDate.getMonth() === 11 && dayDate.getDate() === 31;

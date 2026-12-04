@@ -146,6 +146,13 @@ body{margin:0;background:#F4ECE3}
 </div>
 </div>
 </div>
+<template data-if value="{{ selEditable }}" hint-placeholder-val="{{ true }}"><div style="display: flex; flex-direction: column; gap: 10px; border-top: 1px solid #F0E6DC; padding-top: 14px">
+<span class="cap" style="font-size: 10px; color: #7A5240">Precīzi sākuma laiki (nav obligāti)</span>
+<p style="margin: 0; font-size: 14px; line-height: 1.55; color: #5A3826">{{ startsHint }}</p>
+<template data-if value="{{ hasStarts }}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-wrap: wrap; gap: 8px"><template data-for list="{{ startChips }}" as="s" hint-placeholder-count="3"><span style="display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 4px 0 14px; background: #3B2418; color: #F6E9E4; border-radius: 999px; font-size: 14px">{{ s.t }}<button type="button" onClick="{{ s.del }}" aria-label="{{ s.label }}" disabled="{{ busyDay }}" style="width: 32px; height: 32px; border: 0; border-radius: 50%; background: transparent; color: #D6B98C; font-size: 18px; line-height: 1; cursor: pointer">×</button></span></template></div></template>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center"><label style="display: flex; align-items: center; gap: 8px"><span style="font-size: 14px; color: #5A3826">Laiks</span><input class="sel" type="time" step="300" value="{{ newStart }}" onInput="{{ setNewStart }}" style="min-width: 120px"></label><button type="button" class="btn" onClick="{{ addStart }}" disabled="{{ busyDay }}" style="border: 0; background: #3B2418; color: #F6E9E4">Pievienot</button></div>
+<template data-if value="{{ startsNeedDb }}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0; padding: 12px 16px; background: #FBEFE6; border: 1px solid #E8C9B5; border-radius: 6px; font-size: 14px; line-height: 1.6; color: #8A3A22">Sākuma laiki vēl nav ieslēgti datubāzē. Supabase → SQL Editor palaid failu <strong style="font-weight: 500">supabase/2026-12-sakuma-laiki.sql</strong> un atsvaidzini šo lapu.</p></template>
+</div></template>
 <template data-if value="{{ dayBookings.length }}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 6px; border-top: 1px solid #F0E6DC; padding-top: 12px"><span class="cap" style="font-size: 10px; color: #7A5240">Rezervēts šajā dienā</span><template data-for list="{{ dayBookings }}" as="r" hint-placeholder-count="2"><div style="display: flex; gap: 12px; font-size: 14px"><span style="font-weight: 500; min-width: 96px">{{ r.s }}</span><span style="color: #5A3826">{{ r.what }}</span></div></template></div></template>
 <template data-if value="{{ dayErr }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 14px; color: #A23B2A">{{ dayErr }}</span></template>
 <template data-if value="{{ dayOk }}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; color: #3F6B45">✓ {{ dayOk }}</span></template>
@@ -365,12 +372,13 @@ class Component extends DCLogic {
   fromIso(k) { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); }
   async load() {
     const db = window.DC_DB, today = this.iso(new Date());
-    const [wh, cl, bk, off, dh] = await Promise.all([
+    const [wh, cl, bk, off, dh, ds] = await Promise.all([
       db.from('work_hours').select('*').order('weekday'),
       db.from('closed_slots').select('day,slot').gte('day', today),
       db.from('bookings').select('*').gte('day', today).order('day').order('start_time'),
       db.from('time_off').select('*').gte('end_date', today).order('start_date'),
-      db.from('day_hours').select('day,start_time,end_time').gte('day', today).order('start_time')
+      db.from('day_hours').select('day,start_time,end_time').gte('day', today).order('start_time'),
+      db.from('day_starts').select('day,start_time').gte('day', today).order('start_time')
     ]);
     const closed = {};
     (cl.data || []).forEach((r) => { closed[r.day + '|' + r.slot.slice(0, 5)] = true; });
@@ -378,7 +386,9 @@ class Component extends DCLogic {
     (dh.data || []).forEach((r) => { (dayHours[r.day] = dayHours[r.day] || []).push([r.start_time.slice(0, 5), r.end_time.slice(0, 5)]); });
     const week = this.state.week.map((d, i) => { const r = (wh.data || []).find((x) => x.weekday === i); return r ? { ...d, on: r.is_open, from: r.open_time.slice(0, 5), to: r.close_time.slice(0, 5) } : d; });
     this.igCanShare = (() => { try { return !!(navigator.canShare && navigator.canShare({ files: [new File(['x'], 'a.png', { type: 'image/png' })] })); } catch (e) { return false; } })();
-    this.setState({ week, closed, dayHours, needsDb: !!dh.error, bookings: bk.data || [], off: off.data || [], msg: (wh.error || bk.error) ? 'Daļu datu neizdevās ielādēt.' : '' });
+    const dayStarts = {};
+    (ds.error ? [] : ds.data || []).forEach((r) => { (dayStarts[r.day] = dayStarts[r.day] || []).push(r.start_time.slice(0, 5)); });
+    this.setState({ week, closed, dayHours, dayStarts, startsNeedDb: !!ds.error, needsDb: !!dh.error, bookings: bk.data || [], off: off.data || [], msg: (wh.error || bk.error) ? 'Daļu datu neizdevās ielādēt.' : '' });
     if (this.state.tab === 'insta') this.igRender();
     this.loadGcal();
   }
@@ -678,8 +688,11 @@ class Component extends DCLogic {
   // Brīvie laika logi dienā: dienas grafiks mīnus rezervācijas un aizvērtie laiki
   igWindows(k) {
     const st = this.state, info = this.dayInfo(k);
-    if (!info.ranges.length) return [];
     const bk = st.bookings.filter((b) => b.day === k && b.status !== 'cancelled').map((b) => { const s = this.toMin(b.start_time); return [s, s + b.duration_min]; }).concat(this.gcalDay(k));
+    // ja dienai ielikti precīzi sākuma laiki — bildē tikai tie, kas vēl brīvi
+    const fixed = (st.dayStarts || {})[k];
+    if (fixed && fixed.length && !this.dayVac(k)) return fixed.filter((t) => { const m = this.toMin(t); return !bk.some(([x, y]) => m < y && m + 30 > x) && !st.closed[k + '|' + t]; }).map((t) => String(this.toMin(t) / 60 | 0) + ':' + t.slice(3, 5));
+    if (!info.ranges.length) return [];
     const hm = (m) => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
     const free = [];
     info.ranges.forEach(([a, b]) => {
@@ -697,6 +710,24 @@ class Component extends DCLogic {
       for (let m = a; m + 60 <= b; m += 60) starts.push(m);
     });
     return starts.map(t);
+  }
+  dayVac(k) { return (this.state.off || []).some((o) => k >= o.start_date && k <= o.end_date); }
+  // Precīzi sākuma laiki izvēlētajai dienai
+  async addStart(k) {
+    const st = this.state;
+    const t = (st.newStart || '').slice(0, 5);
+    if (!/^\d{2}:\d{2}$/.test(t)) { this.setState({ dayErr: 'Ievadi laiku, piemēram 10:15.', dayOk: '' }); return; }
+    if (((st.dayStarts || {})[k] || []).includes(t)) { this.setState({ dayErr: 'Šis laiks jau ir ielikts.', dayOk: '' }); return; }
+    this.setState({ busyDay: true, dayErr: '', dayOk: '' });
+    const { error } = await window.DC_DB.from('day_starts').insert({ day: k, start_time: t });
+    await this.load();
+    this.setState({ busyDay: false, newStart: '', dayErr: error ? 'Neizdevās saglabāt: ' + error.message : '', dayOk: error ? '' : 'Sākuma laiks ' + t + ' pievienots' });
+  }
+  async delStart(k, t) {
+    this.setState({ busyDay: true, dayErr: '', dayOk: '' });
+    const { error } = await window.DC_DB.from('day_starts').delete().eq('day', k).eq('start_time', t);
+    await this.load();
+    this.setState({ busyDay: false, dayErr: error ? 'Neizdevās noņemt: ' + error.message : '', dayOk: error ? '' : 'Sākuma laiks ' + t + ' noņemts' });
   }
   igPeriod() {
     const st = this.state, base = new Date(); base.setHours(0, 0, 0, 0);
@@ -1105,6 +1136,10 @@ class Component extends DCLogic {
       calHead: ['P', 'O', 'T', 'C', 'Pk', 'S', 'Sv'], calCells,
       calNoPrev: calMo === 0, calPrev: () => set({ calMo: Math.max(0, calMo - 1) }), calNext: () => set({ calMo: Math.min(24, calMo + 1) }),
       selTitle: dayNames[selDate.getDay()] + ', ' + selDate.getDate() + '. ' + monGen[selDate.getMonth()],
+      startChips: ((st.dayStarts || {})[selIso] || []).map((t) => ({ t, label: 'Noņemt ' + t, del: () => this.delStart(selIso, t) })),
+      hasStarts: !!((st.dayStarts || {})[selIso] || []).length,
+      startsHint: ((st.dayStarts || {})[selIso] || []).length ? 'Klientes šajā dienā var izvēlēties tikai šos laikus.' : 'Ja šeit ieliksi laikus, klientes šajā dienā varēs izvēlēties tikai tos. Ja nav ielikti, rāda visus laikus ik pa 30 min darba stundās.',
+      startsNeedDb: !!st.startsNeedDb, newStart: st.newStart || '', setNewStart: (e) => set({ newStart: e.target.value }), addStart: () => this.addStart(selIso),
       selShort: fmtDate(selIso), selStatus: statusText + (st.draft ? ' · nesaglabātas izmaiņas' : ''),
       selVac: info.kind === 'vac', selEditable: info.kind !== 'vac',
       ranges: draft.map((r, i) => ({
