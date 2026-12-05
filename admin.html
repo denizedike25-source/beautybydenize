@@ -782,12 +782,11 @@ class Component extends DCLogic {
     const out = this.freeSegs(k, 10).filter(([a, b]) => b - a >= 30);
     const t = (m) => Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0');
     // Bildē rāda tikai sākuma laikus: katra brīvā loga sākums un tad ik pēc stundas (ja vismaz stunda vēl brīva)
+    // ne vairāk kā 3 laiki dienā (kā rezervācijā), lai diena neizskatītos tukša: vispirms katra loga sākums
+    const perSeg = out.map(([a, b]) => { const l = []; if (b - a < 60) l.push(a); else for (let m = a; m + 60 <= b; m += 70) l.push(m); return l; });
     const starts = [];
-    out.forEach(([a, b]) => {
-      if (b - a < 60) { starts.push(a); return; }
-      for (let m = a; m + 60 <= b; m += 60) starts.push(m);
-    });
-    return starts.map(t);
+    for (let i = 0; starts.length < 3 && perSeg.some((l) => l.length > i); i++) perSeg.forEach((l) => { if (l[i] !== undefined && starts.length < 3) starts.push(l[i]); });
+    return starts.sort((p, q) => p - q).map(t);
   }
   // Brīvie logi dienā (minūtēs): darba laiks mīnus rezervācijas un Google ieraksti (± pārtraukums) un aizvērtie laiki
   freeSegs(k, brk) {

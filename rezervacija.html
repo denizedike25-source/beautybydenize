@@ -304,7 +304,11 @@ class Component extends DCLogic {
       return segs;
     };
         const blocks = (busy || []).map(([a, b]) => [a - BREAK, b + BREAK]).concat((st.closed[st.day] || []).map((c) => [c, c + 30]));
-        freeSegs(ranges, blocks).forEach(([a, b]) => { for (let m = a; m + dur <= b; m += dur + BREAK) all.push(m); });
+        // Klientēm rāda ne vairāk kā MAX laikus dienā, lai diena neizskatītos tukša:
+        // vispirms katra brīvā loga pirmais laiks (tuvāk esošajām rezervācijām), tad nākamie pēc kārtas
+        const MAX = 3, perSeg = freeSegs(ranges, blocks).map(([a, b]) => { const l = []; for (let m = a; m + dur <= b; m += dur + BREAK) l.push(m); return l; }).filter((l) => l.length);
+        for (let i = 0; all.length < MAX && perSeg.some((l) => l.length > i); i++) perSeg.forEach((l) => { if (l[i] !== undefined && all.length < MAX) all.push(l[i]); });
+        all.sort((p, q) => p - q);
       }
     }
     const closedHere = st.day !== null ? (st.closed[st.day] || []) : [];
