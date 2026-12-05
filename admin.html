@@ -153,7 +153,7 @@ body{margin:0;background:#F4ECE3}
 <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center"><label style="display: flex; align-items: center; gap: 8px"><span style="font-size: 14px; color: #5A3826">Laiks</span><input class="sel" type="time" step="300" value="{{ newStart }}" onInput="{{ setNewStart }}" style="min-width: 120px"></label><button type="button" class="btn" onClick="{{ addStart }}" disabled="{{ busyDay }}" style="border: 0; background: #3B2418; color: #F6E9E4">Pievienot</button></div>
 <template data-if value="{{ startsNeedDb }}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0; padding: 12px 16px; background: #FBEFE6; border: 1px solid #E8C9B5; border-radius: 6px; font-size: 14px; line-height: 1.6; color: #8A3A22">Sākuma laiki vēl nav ieslēgti datubāzē. Supabase → SQL Editor palaid failu <strong style="font-weight: 500">supabase/2026-12-sakuma-laiki.sql</strong> un atsvaidzini šo lapu.</p></template>
 </div></template>
-<template data-if value="{{ dayBookings.length }}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 6px; border-top: 1px solid #F0E6DC; padding-top: 12px"><span class="cap" style="font-size: 10px; color: #7A5240">Rezervēts šajā dienā</span><template data-for list="{{ dayBookings }}" as="r" hint-placeholder-count="2"><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 14px"><span style="font-weight: 500; min-width: 96px">{{ r.s }}</span><span style="color: #5A3826">{{ r.what }}</span><template data-if value="{{ r.cancelled }}" hint-placeholder-val="{{ false }}"><span style="display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px; background: #FBE9E5; border: 1px solid #E3A99A; color: #A23B2A; font-size: 11px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap">Atcelta</span></template></div></template></div></template>
+<template data-if value="{{ dayBookings.length }}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 6px; border-top: 1px solid #F0E6DC; padding-top: 12px"><span class="cap" style="font-size: 10px; color: #7A5240">Dienas plāns</span><template data-for list="{{ dayBookings }}" as="r" hint-placeholder-count="2"><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 14px"><span style="font-weight: 500; min-width: 96px">{{ r.s }}</span><span style="color: #5A3826">{{ r.what }}</span><template data-if value="{{ r.free }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ r.add }}" style="min-height: 34px; padding: 0 12px; border: 1px dashed #B08A5E; background: #FBF4EA; color: #3B2418; border-radius: 4px; font: inherit; font-size: 12px; cursor: pointer">+ Ielikt rezervāciju</button></template><template data-if value="{{ r.cancelled }}" hint-placeholder-val="{{ false }}"><span style="display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px; background: #FBE9E5; border: 1px solid #E3A99A; color: #A23B2A; font-size: 11px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap">Atcelta</span></template></div></template></div></template>
 <template data-if value="{{ dayErr }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 14px; color: #A23B2A">{{ dayErr }}</span></template>
 <template data-if value="{{ dayOk }}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; color: #3F6B45">✓ {{ dayOk }}</span></template>
 <div style="display: flex; flex-wrap: wrap; gap: 10px">
@@ -778,15 +778,8 @@ class Component extends DCLogic {
     const fixed = (st.dayStarts || {})[k];
     if (fixed && fixed.length && !this.dayVac(k)) return fixed.filter((t) => { const m = this.toMin(t); return !bk.some(([x, y]) => m < y && m + 30 > x) && !st.closed[k + '|' + t]; }).map((t) => String(this.toMin(t) / 60 | 0) + ':' + t.slice(3, 5));
     if (!info.ranges.length) return [];
-    const hm = (m) => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
-    const free = [];
-    info.ranges.forEach(([a, b]) => {
-      for (let m = this.toMin(a); m + 30 <= this.toMin(b); m += 30) {
-        if (!bk.some(([x, y]) => m < y && m + 30 > x) && !st.closed[k + '|' + hm(m)]) free.push(m);
-      }
-    });
-    const out = [];
-    free.forEach((m) => { const last = out[out.length - 1]; if (last && last[1] === m) last[1] = m + 30; else out.push([m, m + 30]); });
+    // brīvie logi tāpat kā rezervācijā: ar 10 min pārtraukumu ap katru rezervāciju
+    const out = this.freeSegs(k, 10).filter(([a, b]) => b - a >= 30);
     const t = (m) => Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0');
     // Bildē rāda tikai sākuma laikus: katra brīvā loga sākums un tad ik pēc stundas (ja vismaz stunda vēl brīva)
     const starts = [];
@@ -795,6 +788,25 @@ class Component extends DCLogic {
       for (let m = a; m + 60 <= b; m += 60) starts.push(m);
     });
     return starts.map(t);
+  }
+  // Brīvie logi dienā (minūtēs): darba laiks mīnus rezervācijas un Google ieraksti (± pārtraukums) un aizvērtie laiki
+  freeSegs(k, brk) {
+    const st = this.state, info = this.dayInfo(k);
+    const freeSegs = (ranges, blocks) => {
+      // darba logi mīnus aizņemtie laiki → brīvie logi [sākums, beigas] minūtēs
+      let segs = ranges.map(([a, b]) => [a, b]).sort((p, q) => p[0] - q[0]);
+      segs = segs.reduce((acc, s) => { const l = acc[acc.length - 1]; if (l && s[0] <= l[1]) l[1] = Math.max(l[1], s[1]); else acc.push(s.slice()); return acc; }, []);
+      blocks.forEach(([x, y]) => { segs = segs.flatMap(([s, e]) => (y <= s || x >= e) ? [[s, e]] : [[s, Math.min(e, x)], [Math.max(s, y), e]].filter(([p, q]) => q - p > 0)); });
+      return segs;
+    };
+    const blocks = st.bookings.filter((b) => b.day === k && b.status !== 'cancelled').map((b) => { const s = this.toMin(b.start_time); return [s - brk, s + b.duration_min + brk]; })
+      .concat(this.gcalDay(k).map(([a, b]) => [a - brk, b + brk]))
+      .concat(Object.keys(st.closed || {}).filter((c) => c.startsWith(k + '|')).map((c) => { const m = this.toMin(c.slice(k.length + 1)); return [m, m + 30]; }));
+    return freeSegs(info.ranges.map(([a, b]) => [this.toMin(a), this.toMin(b)]), blocks);
+  }
+  startNewAt(day, time) {
+    this.startNew();
+    this.setState({ ed: { ...this.state.ed, day, time } });
   }
   dayVac(k) { return (this.state.off || []).some((o) => k >= o.start_date && k <= o.end_date); }
   // Precīzi sākuma laiki izvēlētajai dienai
@@ -1382,6 +1394,7 @@ class Component extends DCLogic {
         .map((b) => ({ t: b.start_time.slice(0, 5), s: b.start_time.slice(0, 5) + '–' + fmtEnd(this.toMin(b.start_time) + b.duration_min), what: b.service + ' · ' + b.client_name, cancelled: b.status === 'cancelled' }))
         .concat((st.gcal || []).filter((g) => g.day === selIso && !st.bookings.some((b) => b.status !== 'cancelled' && b.day === g.day && b.start_time.slice(0, 5) === g.start))
           .map((g) => ({ t: g.start, s: g.start === '00:00' && g.end === '24:00' ? 'Visa diena' : g.start + '–' + g.end, what: (g.title || 'Aizņemts') + ' · Google kalendārs' })))
+        .concat(this.freeSegs(selIso, 0).filter(([a, b]) => b - a >= 15).map(([a, b]) => ({ t: fmtEnd(a), s: fmtEnd(a) + '–' + fmtEnd(b), what: 'Brīvs · ' + (b - a) + ' min', free: true, add: () => this.startNewAt(selIso, fmtEnd(a)) })))
         .sort((a, b) => (a.t < b.t ? -1 : 1)),
       draftSummary: draft.length ? draft.map(([a, b]) => parseInt(a, 10) + ':' + a.slice(3, 5) + '–' + parseInt(b, 10) + ':' + b.slice(3, 5)).join(' · ') : 'šajā dienā nestrādā',
       clearDraft: () => setDraft([]),

@@ -293,7 +293,19 @@ class Component extends DCLogic {
     const fixed = st.day !== null ? (st.dayStarts || {})[st.day] : null;
     if (st.day !== null && busy !== undefined) {
       if (fixed && fixed.length) fixed.forEach((m) => all.push(m));
-      else ranges.forEach(([a, b]) => { for (let m = a; m + dur <= b; m += 30) all.push(m); });
+      else {
+        // Laiki „virknē”: pēc katras rezervācijas 10 min pārtraukums, nākamais laiks sākas uzreiz pēc tā,
+        // un laiki tiek likti pēc izvēlētās procedūras garuma (piem. 75 min → 9:00, 10:25, 11:50 …)
+        const BREAK = 10, freeSegs = (ranges, blocks) => {
+      // darba logi mīnus aizņemtie laiki → brīvie logi [sākums, beigas] minūtēs
+      let segs = ranges.map(([a, b]) => [a, b]).sort((p, q) => p[0] - q[0]);
+      segs = segs.reduce((acc, s) => { const l = acc[acc.length - 1]; if (l && s[0] <= l[1]) l[1] = Math.max(l[1], s[1]); else acc.push(s.slice()); return acc; }, []);
+      blocks.forEach(([x, y]) => { segs = segs.flatMap(([s, e]) => (y <= s || x >= e) ? [[s, e]] : [[s, Math.min(e, x)], [Math.max(s, y), e]].filter(([p, q]) => q - p > 0)); });
+      return segs;
+    };
+        const blocks = (busy || []).map(([a, b]) => [a - BREAK, b + BREAK]).concat((st.closed[st.day] || []).map((c) => [c, c + 30]));
+        freeSegs(ranges, blocks).forEach(([a, b]) => { for (let m = a; m + dur <= b; m += dur + BREAK) all.push(m); });
+      }
     }
     const closedHere = st.day !== null ? (st.closed[st.day] || []) : [];
     const isTaken = (m) => (busy || []).some(([a, b]) => m < b && m + dur > a) || closedHere.some((c) => c >= m && c < m + dur);
