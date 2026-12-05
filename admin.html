@@ -771,8 +771,8 @@ class Component extends DCLogic {
     const fixed = (st.dayStarts || {})[k];
     if (fixed && fixed.length && !this.dayVac(k)) return fixed.filter((t) => { const m = this.toMin(t); return !bk.some(([x, y]) => m < y && m + 30 > x) && !st.closed[k + '|' + t]; }).map((t) => String(this.toMin(t) / 60 | 0) + ':' + t.slice(3, 5));
     if (!info.ranges.length) return [];
-    // brīvie logi tāpat kā rezervācijā: ar 10 min pārtraukumu ap katru rezervāciju
-    const out = this.freeSegs(k, 10).filter(([a, b]) => b - a >= 30);
+    // brīvie logi tāpat kā rezervācijā (bez pārtraukuma starp klientēm)
+    const out = this.freeSegs(k, 0).filter(([a, b]) => b - a >= 30);
     const t = (m) => Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0');
     // Bildē rāda tikai sākuma laikus: katra brīvā loga sākums un tad ik pēc stundas (ja vismaz stunda vēl brīva)
     // ne vairāk kā 3 laiki dienā (kā rezervācijā), lai diena neizskatītos tukša: vispirms katra loga sākums
