@@ -9,7 +9,7 @@
 <meta property="og:image" content="https://www.beautybydenize.com/assets/img/denize.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&amp;family=Manrope:wght@300;400;500&amp;family=Cinzel:wght@400;500;600&amp;family=Raleway:ital,wght@0,300;0,400;0,500;1,300;1,400&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,400&amp;family=Manrope:wght@300;400;500&amp;family=Cinzel:wght@400;500;600&amp;family=Raleway:ital,wght@0,300;0,400;0,500;1,300;1,400&amp;display=swap" rel="stylesheet">
 <style>
 body{margin:0;background:#F4ECE3}
 .cap{font-family:Manrope,sans-serif;text-transform:uppercase;letter-spacing:.24em;font-size:11px;font-weight:500}
@@ -237,6 +237,83 @@ body{margin:0;background:#F4ECE3}
 </div>
 </template>
 
+<template data-if value="{{ tabPr }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 10px"><span class="cap" style="color: #7A5240">Cenrādis</span><h1 class="disp" style="font-size: clamp(28px, 11vw, 44px)">Make-up cenrādis</h1><p style="margin: 0; font-size: 15px; line-height: 1.6; color: #5A3826">Maini cenas un tekstus. Dizains un izkārtojums paliek tādi paši. Kad viss gatavs, spied „Saglabāt”, un nākamreiz cenrādis atvērsies ar Tavām izmaiņām.</p></div>
+<template data-if value="{{ prNeedsDb }}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0; padding: 14px 18px; background: #FBEFE6; border: 1px solid #E8C9B5; border-radius: 6px; font-size: 14px; line-height: 1.6; color: #8A3A22">Saglabāšanai vajag Supabase krātuvi „site-media” (tā pati, ko izmanto „Vietnes bildes”).</p></template>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 24px; align-items: start">
+
+<div style="display: flex; flex-direction: column; gap: 18px">
+<div class="card" style="display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; flex-direction: column; gap: 10px"><span class="cap" style="font-size: 10px; color: #7A5240">Fons</span>
+<div style="display: flex; flex-wrap: wrap; gap: 8px"><template data-for list="{{ prBgs }}" as="o" hint-placeholder-count="3">
+<template data-if value="{{ o.on }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ o.pick }}" style="font: inherit; font-size: 14px; min-height: 40px; padding: 0 16px; border-radius: 999px; cursor: pointer; background: #3B2418; color: #F6E9E4; border: 1px solid #3B2418">{{ o.label }}</button></template>
+<template data-if value="{{ o.off }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ o.pick }}" style="font: inherit; font-size: 14px; min-height: 40px; padding: 0 16px; border-radius: 999px; cursor: pointer; background: #FBF7F2; color: #3B2418; border: 1px solid #E3D5C6">{{ o.label }}</button></template>
+</template></div></div>
+<template data-if value="{{ prShowMedia }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 10px"><span class="cap" style="font-size: 10px; color: #7A5240">Izvēlies foto vai video</span>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 8px; max-height: 320px; overflow-y: auto; padding: 6px 6px 2px 2px">
+<template data-if value="{{ igCanAdd }}" hint-placeholder-val="{{ true }}"><label style="position: relative; aspect-ratio: 2 / 3; border: 1px dashed #B08A5E; border-radius: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer; color: #7A5240; font-size: 11px; text-align: center; background: #FBF7F2"><span style="font-size: 22px; line-height: 1">+</span><span>{{ igAddLabel }}</span><input type="file" accept="image/*,video/*" onChange="{{ prUpload }}" style="position: absolute; width: 1px; height: 1px; opacity: 0"></label></template>
+<template data-for list="{{ prMediaList }}" as="m" hint-placeholder-count="8">
+<button type="button" onClick="{{ m.pick }}" aria-label="Fons {{ m.n }}" aria-pressed="{{ m.on }}" style="position: relative; aspect-ratio: 2 / 3; padding: 0; border: 3px solid {{ m.ring }}; border-radius: 6px; overflow: hidden; cursor: pointer; background: #2A1910; opacity: {{ m.op }}">
+<template data-if value="{{ m.isV }}" hint-placeholder-val="{{ false }}"><video src="{{ m.thumb }}" muted playsinline preload="metadata" style="width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none"></video><span aria-hidden="true" style="position: absolute; left: 4px; bottom: 4px; font-size: 9px; color: #fff; background: rgba(0,0,0,.55); padding: 1px 4px; border-radius: 3px">▶</span></template>
+<template data-if value="{{ m.isI }}" hint-placeholder-val="{{ true }}"><img src="{{ m.thumb }}" alt="" loading="lazy" style="width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none"></template>
+</button>
+</template>
+</div></div>
+</template>
+</div>
+
+<div class="card" style="display: flex; flex-direction: column; gap: 14px">
+<span class="cap" style="font-size: 10px; color: #7A5240">Augša un apakša</span>
+<label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; color: #5A3826">Virsraksts (jauna rinda ar Enter)</span><textarea class="sel" rows="2" value="{{ prTitle }}" onInput="{{ prSetTitle }}" style="padding: 10px 12px; min-height: 64px; resize: vertical"></textarea></label>
+<label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; color: #5A3826">Apakšvirsraksts</span><input class="sel" type="text" value="{{ prSubtitle }}" onInput="{{ prSetSubtitle }}"></label>
+<label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; color: #5A3826">Teksts apakšā (jauna rinda ar Enter)</span><textarea class="sel" rows="2" value="{{ prTagline }}" onInput="{{ prSetTagline }}" style="padding: 10px 12px; min-height: 64px; resize: vertical"></textarea></label>
+</div>
+
+<template data-for list="{{ prServices }}" as="s" hint-placeholder-count="2">
+<div class="card" style="display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 10px"><span class="cap" style="font-size: 10px; color: #7A5240">Pakalpojums {{ s.n }}</span><button type="button" onClick="{{ s.del }}" style="font: inherit; font-size: 13px; color: #A23B2A; background: none; border: 0; text-decoration: underline; cursor: pointer; padding: 0">Dzēst</button></div>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px">
+<label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; color: #5A3826">Līmenis</span><input class="sel" type="text" value="{{ s.tier }}" onInput="{{ s.setTier }}" placeholder="Premium"></label>
+<label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; color: #5A3826">Cena</span><input class="sel" type="text" value="{{ s.price }}" onInput="{{ s.setPrice }}" placeholder="40 €"></label>
+</div>
+<label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; color: #5A3826">Nosaukums (jauna rinda ar Enter)</span><textarea class="sel" rows="2" value="{{ s.name }}" onInput="{{ s.setName }}" style="padding: 10px 12px; min-height: 64px; resize: vertical"></textarea></label>
+<label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; color: #5A3826">Ilgums</span><input class="sel" type="text" value="{{ s.dur }}" onInput="{{ s.setDur }}" placeholder="Līdz 60 minūtēm"></label>
+<label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; color: #5A3826">Kas iekļauts (katrs punkts savā rindā)</span><textarea class="sel" rows="7" value="{{ s.items }}" onInput="{{ s.setItems }}" style="padding: 10px 12px; min-height: 150px; resize: vertical; line-height: 1.5"></textarea></label>
+</div>
+</template>
+<template data-if value="{{ prCanAdd }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ prAdd }}" class="btn" style="border: 1px dashed #B08A5E; background: #FBF7F2; color: #3B2418">+ Pievienot pakalpojumu</button></template>
+
+<div class="card" style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<button type="button" class="btn" onClick="{{ prSave }}" disabled="{{ prSaving }}" style="border: 0; background: #3B2418; color: #F6E9E4">{{ prSaveLabel }}</button>
+<button type="button" onClick="{{ prReset }}" style="font: inherit; font-size: 13px; color: #7A5240; background: none; border: 0; text-decoration: underline; cursor: pointer; padding: 0 4px">Atgriezt sākotnējo cenrādi</button>
+</div>
+<template data-if value="{{ prOk }}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; color: #3F6B45">✓ {{ prOk }}</span></template>
+<template data-if value="{{ prFitMsg }}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #8A5A3C">{{ prFitMsg }}</span></template>
+<template data-if value="{{ prMsg }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 14px; color: #A23B2A">{{ prMsg }}</span></template>
+</div>
+</div>
+
+<div class="card" style="display: flex; flex-direction: column; align-items: center; gap: 14px; background: #EFE7DF; position: sticky; top: 16px">
+<template data-if value="{{ prVidReady }}" hint-placeholder-val="{{ false }}"><video src="{{ prVidUrl }}" controls autoplay muted loop playsinline style="width: 100%; max-width: 420px; height: auto; display: block; box-shadow: 0 10px 30px rgba(43,29,22,.18)"></video></template>
+<template data-if value="{{ prImgReady }}" hint-placeholder-val="{{ true }}"><img src="{{ prUrl }}" alt="Cenrāža priekšskatījums" style="width: 100%; max-width: 420px; height: auto; display: block; box-shadow: 0 10px 30px rgba(43,29,22,.18)"></template>
+<template data-if value="{{ prLoading }}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; color: #7A5240; padding: 40px 0">Veido cenrādi…</span></template>
+<div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: center">
+<template data-if value="{{ prIsVideo }}" hint-placeholder-val="{{ false }}">
+<template data-if value="{{ prVidIdle }}" hint-placeholder-val="{{ true }}"><button type="button" class="btn" onClick="{{ prMakeVid }}" style="border: 0; background: #3B2418; color: #F6E9E4">Izveidot video</button></template>
+<template data-if value="{{ prVidBusy }}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; color: #3B2418">Veido video… {{ prVidProg }}</span></template>
+<template data-if value="{{ prVidReady }}" hint-placeholder-val="{{ false }}"><a class="btn" href="{{ prVidUrl }}" download="{{ prVidFile }}" style="text-decoration: none; border: 1px solid #3B2418; background: transparent; color: #3B2418">Lejupielādēt video</a></template>
+</template>
+<template data-if value="{{ prReady }}" hint-placeholder-val="{{ true }}"><a class="btn" href="{{ prUrl }}" download="{{ prFile }}" style="text-decoration: none; border: 1px solid #3B2418; background: transparent; color: #3B2418">Lejupielādēt bildi</a></template>
+<template data-if value="{{ igCanShareAny }}" hint-placeholder-val="{{ false }}"><button type="button" class="btn" onClick="{{ prShare }}" style="border: 0; background: #B08A5E; color: #2A1910">Kopīgot</button></template>
+</div>
+</div>
+</div>
+</div>
+</template>
+
 <template data-if value="{{ tabSite }}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; flex-direction: column; gap: 24px">
 <div><span class="cap" style="color: #7A5240">Mājaslapa</span><h1 class="disp" style="font-size: clamp(28px, 11vw, 44px); margin-top: 8px">Vietnes bildes</h1></div>
@@ -318,7 +395,7 @@ class Component extends DCLogic {
     super(p);
     const names = ['Pirmdiena', 'Otrdiena', 'Trešdiena', 'Ceturtdiena', 'Piektdiena', 'Sestdiena', 'Svētdiena'];
     const w = names.map((n) => ({ name: n, on: true, from: '06:00', to: '22:00' }));
-    this.state = { tab: 'slots', week: w, saved: false, hoursErr: '', gcal: [], gcalState: '', igPeriod: 'week', igFormat: 'story', igTheme: 'dark', igBg: 'color', igVideo: 'assets/video/meistarklase-hero.mp4', sitePages: [], siteMedia: {}, siteLoading: false, siteMsg: '', siteBusy: '', siteNeedsDb: false, igOwn: [], igOwnErr: false, igUploading: false, igHidden: [], igVidUrl: '', igVidFile: '', igVidProg: 0, igVidBusy: false, igTitle: 'Brīvie laiki', igUrl: '', igFile: '', igLoading: false, igMsg: '', igInfo: '', calMo: 0, selDay: null, draft: null, dayHours: {}, needsDb: false, dayErr: '', dayOk: '', busyDay: false, closed: {}, bookings: [], off: [], offFrom: '', offTo: '', offErr: '',
+    this.state = { tab: 'slots', week: w, saved: false, hoursErr: '', gcal: [], gcalState: '', igPeriod: 'week', igFormat: 'story', igTheme: 'dark', igBg: 'color', igVideo: 'assets/video/meistarklase-hero.mp4', prBg: 'light', prMedia: 'assets/img/kosmetika.jpg', prData: null, prUrl: '', prVidUrl: '', sitePages: [], siteMedia: {}, siteLoading: false, siteMsg: '', siteBusy: '', siteNeedsDb: false, igOwn: [], igOwnErr: false, igUploading: false, igHidden: [], igVidUrl: '', igVidFile: '', igVidProg: 0, igVidBusy: false, igTitle: 'Brīvie laiki', igUrl: '', igFile: '', igLoading: false, igMsg: '', igInfo: '', calMo: 0, selDay: null, draft: null, dayHours: {}, needsDb: false, dayErr: '', dayOk: '', busyDay: false, closed: {}, bookings: [], off: [], offFrom: '', offTo: '', offErr: '',
       authed: false, checking: true, email: '', pass: '', mode: 'login', busy: false, recovery: false, np1: '', np2: '', npErr: '', npOk: '', userEmail: '', err: '', msg: '' };
   }
   // ---------- pieteikšanās ----------
@@ -1020,12 +1097,125 @@ class Component extends DCLogic {
       else this.setState({ igMsg: 'Šī ierīce neatbalsta tiešu kopīgošanu — lejupielādē bildi.' });
     } catch (e) { if (e && e.name !== 'AbortError') this.setState({ igMsg: 'Neizdevās atvērt kopīgošanu — lejupielādē bildi.' }); }
   }
+  // ---------- cenrādis ----------
+  prData() { return this.state.prData || (window.BBDPriceList ? window.BBDPriceList.clone() : null); }
+  async prLoad() {
+    if (this.prLoaded) return; this.prLoaded = true;
+    let d = null;
+    try { const r = await fetch(window.DC_SUPABASE_URL + '/storage/v1/object/public/site-media/cenradis.json?t=' + Date.now()); if (r.ok) d = await r.json(); } catch (e) {}
+    const st = this.state;
+    const opt = (d && d.opts) || {};
+    this.setState({ prData: d && d.data ? d.data : window.BBDPriceList.clone(), prBg: opt.bg || st.prBg || 'light', prMedia: opt.media || st.prMedia || 'assets/img/kosmetika.jpg' });
+    this.prRender();
+  }
+  prEdit(fn) { const d = JSON.parse(JSON.stringify(this.prData())); fn(d); this.setState({ prData: d, prOk: '' }); this.prLater(); }
+  prLater() { clearTimeout(this.prT); this.prT = setTimeout(() => this.prRender(), 400); }
+  async prRender() {
+    const L = window.BBDPriceList; if (!L) return;
+    const seq = (this.prSeq = (this.prSeq || 0) + 1);
+    const st = this.state, bg = st.prBg || 'light', media = bg === 'media' && st.prMedia;
+    if (!st.prUrl) this.setState({ prLoading: true });
+    if (st.prVidUrl) { URL.revokeObjectURL(st.prVidUrl); this.setState({ prVidUrl: '', prVidProg: 0 }); }
+    const res = await L.renderLayer(this.prData(), { theme: bg === 'light' ? 'light' : 'dark', transparent: !!media, scale: 2 });
+    if (seq !== this.prSeq) return;
+    this.prLayer = res.canvas;
+    let out = res.canvas;
+    if (media) {
+      const v = await this.igLoadMedia(st.prMedia);
+      if (seq !== this.prSeq) return;
+      out = document.createElement('canvas'); out.width = res.canvas.width; out.height = res.canvas.height;
+      const x = out.getContext('2d'); L.drawMedia(x, v, out.width, out.height); x.drawImage(res.canvas, 0, 0);
+    }
+    const blob = await new Promise((r) => out.toBlob(r, 'image/jpeg', 0.93));
+    if (seq !== this.prSeq) return;
+    if (this.state.prUrl) URL.revokeObjectURL(this.state.prUrl);
+    this.prBlob = blob;
+    this.setState({ prUrl: URL.createObjectURL(blob), prFile: 'make-up-cenradis' + (bg === 'dark' ? '-tumss' : bg === 'media' ? '-foto' : '') + '.jpg', prLoading: false,
+      prFitMsg: res.k < 0.999 ? 'Teksta ir daudz, tāpēc burti ir nedaudz samazināti, lai viss ietilptu.' : '' });
+  }
+  async prSave() {
+    this.setState({ prSaving: true, prMsg: '', prOk: '' });
+    const st = this.state;
+    const body = { data: this.prData(), opts: { bg: st.prBg, media: st.prMedia }, saved: new Date().toISOString() };
+    const blob = new Blob([JSON.stringify(body)], { type: 'application/json' });
+    const { error } = await window.DC_DB.storage.from('site-media').upload('cenradis.json', blob, { upsert: true, contentType: 'application/json', cacheControl: '0' });
+    if (error) { this.setState({ prSaving: false, prMsg: 'Neizdevās saglabāt: ' + error.message, prNeedsDb: /bucket|not found/i.test(error.message) }); return; }
+    this.setState({ prSaving: false, prOk: 'Cenrādis saglabāts' });
+  }
+  prReset() {
+    if (!window.confirm('Atgriezt sākotnējo cenrādi? Tavas izmaiņas tiks aizstātas (līdz nospied „Saglabāt”, saglabātais nemainās).')) return;
+    this.setState({ prData: window.BBDPriceList.clone(), prOk: '' }); this.prLater();
+  }
+  async prUpload(e) {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    if (!/^(image|video)\//.test(file.type)) { this.setState({ prMsg: 'Var pievienot tikai foto vai video.' }); return; }
+    if (file.size > 50 * 1024 * 1024) { this.setState({ prMsg: 'Fails ir lielāks par 50 MB.' }); return; }
+    const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
+    const name = Date.now() + '.' + ext;
+    this.setState({ igUploading: true, prMsg: '' });
+    const { error } = await window.DC_DB.storage.from('ig-media').upload(name, file, { contentType: file.type, upsert: false });
+    if (error) { this.setState({ igUploading: false, prMsg: 'Neizdevās augšupielādēt: ' + error.message }); return; }
+    await this.igLoadOwn();
+    const src = window.DC_DB.storage.from('ig-media').getPublicUrl(name).data.publicUrl;
+    this.setState({ igUploading: false, prMedia: src, prBg: 'media' });
+    this.prRender();
+  }
+  async prMakeVideo() {
+    const st = this.state, L = window.BBDPriceList;
+    if (!this.prLayer || st.prVidBusy) return;
+    if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) { this.setState({ prMsg: 'Šis pārlūks nevar izveidot video. Izmanto Chrome vai Safari.' }); return; }
+    const types = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'];
+    const type = types.find((t) => MediaRecorder.isTypeSupported(t)) || '';
+    const W = 1080, H = 1620;
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const x = c.getContext('2d'), layer = this.prLayer;
+    const v = document.createElement('video');
+    v.muted = true; v.playsInline = true; v.crossOrigin = 'anonymous'; v.src = st.prMedia;
+    this.setState({ prVidBusy: true, prVidProg: 0, prMsg: '' });
+    try {
+      await new Promise((r, j) => { v.addEventListener('loadeddata', r, { once: true }); v.addEventListener('error', j, { once: true }); });
+      const len = Math.min(v.duration && isFinite(v.duration) ? v.duration : 10, 15);
+      const draw = () => { L.drawMedia(x, v, W, H); x.drawImage(layer, 0, 0, W, H); };
+      draw();
+      const rec = new MediaRecorder(c.captureStream(30), type ? { mimeType: type, videoBitsPerSecond: 8000000 } : { videoBitsPerSecond: 8000000 });
+      const chunks = []; rec.ondataavailable = (ev) => { if (ev.data && ev.data.size) chunks.push(ev.data); };
+      const stopped = new Promise((r) => { rec.onstop = r; });
+      v.currentTime = 0; await v.play(); rec.start(250);
+      await new Promise((r) => {
+        const tick = () => {
+          draw();
+          const t = v.currentTime;
+          if (t >= len - 0.05 || v.ended) { r(); return; }
+          const p = Math.min(99, Math.round((t / len) * 100)); if (p !== this.prLastProg) { this.prLastProg = p; this.setState({ prVidProg: p }); }
+          requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      });
+      rec.stop(); v.pause(); await stopped;
+      const mime = (rec.mimeType || type || 'video/webm').split(';')[0];
+      const blob = new Blob(chunks, { type: mime });
+      this.prVidBlob = blob;
+      this.setState({ prVidBusy: false, prVidProg: 100, prVidUrl: URL.createObjectURL(blob), prVidFile: 'make-up-cenradis' + (mime.includes('mp4') ? '.mp4' : '.webm'),
+        prMsg: mime.includes('mp4') ? '' : 'Šis pārlūks izveidoja .webm failu — Instagram to var nepieņemt. Ieteicams veidot video uz iPhone (Safari) vai jaunākā Chrome.' });
+    } catch (e) { this.setState({ prVidBusy: false, prMsg: 'Neizdevās izveidot video. Mēģini vēlreiz vai izvēlies citu video.' }); }
+  }
+  async prShare() {
+    const vid = !!(this.state.prVidUrl && this.prVidBlob), blob = vid ? this.prVidBlob : this.prBlob;
+    if (!blob) return;
+    const file = new File([blob], vid ? this.state.prVidFile : this.state.prFile, { type: blob.type });
+    try {
+      if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file] });
+      else this.setState({ prMsg: 'Šī ierīce neatbalsta tiešu kopīgošanu — lejupielādē failu.' });
+    } catch (e) { if (e && e.name !== 'AbortError') this.setState({ prMsg: 'Neizdevās atvērt kopīgošanu — lejupielādē failu.' }); }
+  }
   renderVals() {
     const st = this.state, set = (o) => this.setState(o);
     const hours = [];
     for (let m = 360; m <= 1320; m += 30) hours.push(String(Math.floor(m / 60)).padStart(2, '0') + ':' + (m % 60 ? '30' : '00'));
     const upd = (i, patch) => set({ week: st.week.map((d, j) => (j === i ? { ...d, ...patch } : d)), saved: false });
-    const tabsDef = [['slots', 'Dienu grafiks'], ['insta', 'Instagram'], ['bookings', 'Rezervācijas'], ['site', 'Vietnes bildes']];
+    const tabsDef = [['slots', 'Dienu grafiks'], ['insta', 'Instagram'], ['price', 'Cenrādis'], ['bookings', 'Rezervācijas'], ['site', 'Vietnes bildes']];
     const base = new Date(); base.setHours(0, 0, 0, 0);
     const todayIso = this.iso(base);
     const wdShort = ['Sv', 'P', 'O', 'T', 'C', 'Pk', 'S'];
@@ -1106,7 +1296,35 @@ class Component extends DCLogic {
       np1: st.np1, np2: st.np2, setNp1: (e) => set({ np1: e.target.value, npErr: '', npOk: '' }), setNp2: (e) => set({ np2: e.target.value, npErr: '', npOk: '' }),
       npErr: st.npErr, npOk: st.npOk, saveNewPass: (e) => this.saveNewPass(e), userEmail: st.userEmail, tabAcc: st.tab === 'acc',
       login: (e) => this.login(e), logout: () => this.logout(),
-      tabs: tabsDef.map(([k, l]) => ({ label: l, on: st.tab === k, off: st.tab !== k, pick: () => { set({ tab: k }); if (k === 'insta') { this.igRender(); if (!this.igOwnLoaded) { this.igOwnLoaded = true; this.igLoadOwn(); } } if (k === 'site') this.siteLoad(); } })),
+      tabs: tabsDef.map(([k, l]) => ({ label: l, on: st.tab === k, off: st.tab !== k, pick: () => { set({ tab: k }); if (k === 'insta') { this.igRender(); if (!this.igOwnLoaded) { this.igOwnLoaded = true; this.igLoadOwn(); } } if (k === 'site') this.siteLoad(); if (k === 'price') { this.prLoad(); if (!this.igOwnLoaded) { this.igOwnLoaded = true; this.igLoadOwn(); } } } })),
+      tabPr: st.tab === 'price', prNeedsDb: !!st.prNeedsDb,
+      prBgs: [['light', 'Gaišs'], ['dark', 'Tumšs'], ['media', 'Foto vai video']].map(([k, l]) => ({ label: l, on: (st.prBg || 'light') === k, off: (st.prBg || 'light') !== k, pick: () => { set({ prBg: k }); this.prRender(); } })),
+      prShowMedia: st.prBg === 'media',
+      prMediaList: (() => {
+        const imgs = ['kosmetika.jpg', 'puderis.jpg', 'denize.jpg', 'denize-2.jpg', 'ligava.jpg', 'darbs-01.jpg', 'darbs-02.jpg', 'darbs-03.jpg', 'darbs-04.jpg', 'darbs-06.jpg', 'darbs-07.jpg', 'darbs-09.jpg', 'darbs-10.jpg', 'darbs-11.jpg', 'darbs-12.jpg'].map((f) => 'assets/img/' + f);
+        const vids = ['meistarklase-hero.mp4', 'video-01.mp4', 'video-02.mp4', 'video-03.mp4', 'video-04.mp4', 'video-05.mp4', 'video-06.mp4', 'video-07.mp4', 'video-08.mp4'].map((f) => 'assets/video/' + f);
+        const hid = new Set(st.igHidden || []);
+        const all = (st.igOwn || []).map((o) => o.src).concat(vids.filter((s) => !hid.has(s)), imgs.filter((s) => !hid.has(s)));
+        return all.map((src, i) => { const v = this.igIsVid(src), on = st.prMedia === src; return { thumb: v ? src + '#t=1' : src, isV: v, isI: !v, n: i + 1, on, ring: on ? '#B08A5E' : 'transparent', op: on ? '1' : '.8', pick: () => { set({ prMedia: src }); this.prRender(); } }; });
+      })(),
+      prUpload: (e) => this.prUpload(e),
+      prTitle: (this.prData() || {}).title || '', prSetTitle: (e) => { const t = e.target.value; this.prEdit((d) => { d.title = t; }); },
+      prSubtitle: (this.prData() || {}).subtitle || '', prSetSubtitle: (e) => { const t = e.target.value; this.prEdit((d) => { d.subtitle = t; }); },
+      prTagline: (this.prData() || {}).tagline || '', prSetTagline: (e) => { const t = e.target.value; this.prEdit((d) => { d.tagline = t; }); },
+      prServices: ((this.prData() || {}).services || []).map((s, i) => ({ n: i + 1, tier: s.tier, price: s.price, name: s.name, dur: s.dur, items: (s.items || []).join('\n'),
+        setTier: (e) => { const t = e.target.value; this.prEdit((d) => { d.services[i].tier = t; }); },
+        setPrice: (e) => { const t = e.target.value; this.prEdit((d) => { d.services[i].price = t; }); },
+        setName: (e) => { const t = e.target.value; this.prEdit((d) => { d.services[i].name = t; }); },
+        setDur: (e) => { const t = e.target.value; this.prEdit((d) => { d.services[i].dur = t; }); },
+        setItems: (e) => { const t = e.target.value; this.prEdit((d) => { d.services[i].items = t.split('\n'); }); },
+        del: () => { if (window.confirm('Dzēst pakalpojumu ' + (i + 1) + '?')) this.prEdit((d) => { d.services.splice(i, 1); }); } })),
+      prCanAdd: ((this.prData() || {}).services || []).length < 3,
+      prAdd: () => this.prEdit((d) => { d.services.push({ tier: 'Jauns', name: 'Pakalpojums', price: '0 €', dur: '60 minūtes', items: ['Pirmais punkts'] }); }),
+      prSave: () => this.prSave(), prSaving: !!st.prSaving, prSaveLabel: st.prSaving ? 'Saglabā…' : 'Saglabāt', prReset: () => this.prReset(),
+      prOk: st.prOk, prMsg: st.prMsg, prFitMsg: st.prFitMsg,
+      prUrl: st.prUrl, prFile: st.prFile, prReady: !!st.prUrl, prImgReady: !!st.prUrl && !st.prVidUrl, prLoading: !!st.prLoading && !st.prUrl,
+      prIsVideo: st.prBg === 'media' && this.igIsVid(st.prMedia), prMakeVid: () => this.prMakeVideo(), prVidBusy: !!st.prVidBusy, prVidIdle: !st.prVidBusy && !st.prVidUrl, prVidProg: (st.prVidProg || 0) + '%',
+      prVidReady: !!st.prVidUrl, prVidUrl: st.prVidUrl, prVidFile: st.prVidFile, prShare: () => this.prShare(), igCanShareAny: !!(navigator.canShare),
       tabHours: st.tab === 'hours', tabSlots: st.tab === 'slots', tabBookings: st.tab === 'bookings', tabIg: st.tab === 'insta',
       igPeriods: [['week', 'Šī nedēļa'], ['next', 'Nākamā nedēļa'], ['month', 'Šis mēnesis'], ['nextMonth', 'Nākamais mēnesis']].map(([k, l]) => ({ label: l, on: st.igPeriod === k, off: st.igPeriod !== k, pick: () => { set({ igPeriod: k }); this.igRender(); } })),
       igFormats: [['story', 'Stāsts 9:16'], ['post', 'Ieraksts 4:5']].map(([k, l]) => ({ label: l, on: st.igFormat === k, off: st.igFormat !== k, pick: () => { set({ igFormat: k }); this.igRender(); } })),
@@ -1366,6 +1584,7 @@ class Component extends DCLogic {
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/config.js"></script>
+<script src="js/cenradis.js"></script>
 <script src="js/dc-runtime.js"></script>
 </body>
 </html>
