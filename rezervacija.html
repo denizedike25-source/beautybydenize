@@ -306,7 +306,20 @@ class Component extends DCLogic {
         const blocks = (busy || []).map(([a, b]) => [a - BREAK, b + BREAK]).concat((st.closed[st.day] || []).map((c) => [c, c + 30]));
         // Klientēm rāda ne vairāk kā MAX laikus dienā, lai diena neizskatītos tukša:
         // vispirms katra brīvā loga pirmais laiks (tuvāk esošajām rezervācijām), tad nākamie pēc kārtas
-        const MAX = 3, perSeg = freeSegs(ranges, blocks).map(([a, b]) => { const l = []; for (let m = a; m + dur <= b; m += dur + BREAK) l.push(m); return l; }).filter((l) => l.length);
+        // Ja procedūra neietilpst brīvajā logā, to drīkst sākt līdz FLEX min pirms darba sākuma vai beigt līdz FLEX min
+        // pēc darba beigām (ja tur nav citas rezervācijas), piem. 9:00–10:00 + rezervācija 10:00 → make-up 8:35
+        const FLEX = 25, win = freeSegs(ranges, []);
+        const MAX = 3, perSeg = freeSegs(ranges, blocks).map(([a, b]) => {
+          const l = [];
+          if (b - a >= dur) { for (let m = a; m + dur <= b; m += dur + BREAK) l.push(m); return l; }
+          const before = blocks.filter(([, y]) => y <= a).reduce((mx, [, y]) => Math.max(mx, y), -1e9);
+          const after = blocks.filter(([x]) => x >= b).reduce((mn, [x]) => Math.min(mn, x), 1e9);
+          const ea = win.some((w) => w[0] === a) ? Math.max(a - FLEX, before) : a;
+          const eb = win.some((w) => w[1] === b) ? Math.min(b + FLEX, after) : b;
+          const st0 = Math.max(ea, Math.min(a, eb - dur));
+          if (st0 + dur <= eb) l.push(st0);
+          return l;
+        }).filter((l) => l.length);
         for (let i = 0; all.length < MAX && perSeg.some((l) => l.length > i); i++) perSeg.forEach((l) => { if (l[i] !== undefined && all.length < MAX) all.push(l[i]); });
         all.sort((p, q) => p - q);
       }
