@@ -667,20 +667,23 @@ class Component extends DCLogic {
   // Jaunas rezervācijas apstiprināšana vai noraidīšana + SMS klientei
   async decideBooking(b, kind) {
     const d = b.day.split('-'), when = d[2] + '.' + d[1] + '. plkst. ' + b.start_time.slice(0, 5);
-    const q = (kind === 'confirm' ? 'Apstiprināt rezervāciju?' : 'Noraidīt rezervāciju? Laiks atkal būs brīvs.') + '\n\n' + (b.client_name || 'Kliente') + ' — ' + b.service + '\n' + when + '\n\nKlientei tiks nosūtīta SMS uz ' + (b.phone || '—') + '.';
+    const q = (kind === 'confirm' ? 'Apstiprināt rezervāciju?' : 'Noraidīt rezervāciju? Laiks atkal būs brīvs.') + '\n\n' + (b.client_name || 'Kliente') + ' — ' + b.service + '\n' + when + '\n\nPēc tam atvērsies īsziņa klientei (' + (b.phone || '—') + ') ar gatavu tekstu.';
     if (!window.confirm(q)) return;
     this.setState({ msg: '', smsOk: '' });
     const { error } = await window.DC_DB.from('bookings').update({ status: kind === 'confirm' ? 'confirmed' : 'cancelled' }).eq('id', b.id);
     if (error) { this.setState({ msg: 'Neizdevās mainīt statusu: ' + error.message }); return; }
     await this.load();
-    try {
-      const { data } = await window.DC_DB.auth.getSession();
-      const tok = data && data.session ? data.session.access_token : '';
-      const r = await fetch('/api/sms', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify({ id: b.id, kind }) });
-      const j = await r.json().catch(() => ({}));
-      if (r.ok && j.ok) this.setState({ smsOk: (kind === 'confirm' ? 'Apstiprināta' : 'Noraidīta') + ' — SMS nosūtīta uz ' + j.to });
-      else this.setState({ msg: (kind === 'confirm' ? 'Apstiprināta' : 'Noraidīta') + ', bet SMS netika nosūtīta: ' + (j.error || ('kļūda ' + r.status)) + '. Paziņo klientei pati.' });
-    } catch (e) { this.setState({ msg: 'Statuss nomainīts, bet SMS netika nosūtīta. Paziņo klientei pati.' }); }
+    // Atver Denizes telefona īsziņu lietotni ar jau sagatavotu tekstu (nosūta pati)
+    let ph = String(b.phone || '').replace(/[^\d+]/g, '');
+    if (ph.startsWith('00')) ph = '+' + ph.slice(2);
+    if (/^\d{8}$/.test(ph)) ph = '+371' + ph;
+    const name = String(b.client_name || '').trim().split(/\s+/)[0];
+    const hi = name ? 'Sveika, ' + name + '! ' : 'Sveika! ';
+    const text = kind === 'confirm'
+      ? hi + 'Tava rezervācija (' + b.service + ') ' + when + ' ir apstiprināta. Uz tikšanos! Beauty by Denize'
+      : hi + 'Diemžēl rezervāciju ' + when + ' nevaru apstiprināt. Lūdzu, izvēlies citu laiku beautybydenize.com vai atraksti man. Beauty by Denize';
+    this.setState({ smsOk: (kind === 'confirm' ? 'Apstiprināta' : 'Noraidīta') + ' — atveru īsziņu klientei' });
+    window.location.href = 'sms:' + ph + '?&body=' + encodeURIComponent(text);
   }
   async cancelBooking(b) {
     const d = b.day.split('-'), when = d[2] + '.' + d[1] + '. plkst. ' + b.start_time.slice(0, 5);
