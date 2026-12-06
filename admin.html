@@ -368,13 +368,13 @@ body{margin:0;background:#F4ECE3}
 <thead><tr style="text-align: left"><th class="cap" style="font-size: 10px; color: #7A5240; padding: 16px 20px">Datums</th><th class="cap" style="font-size: 10px; color: #7A5240; padding: 16px 20px">Laiks</th><th class="cap" style="font-size: 10px; color: #7A5240; padding: 16px 20px">Pakalpojums</th><th class="cap" style="font-size: 10px; color: #7A5240; padding: 16px 20px">Kliente</th><th class="cap" style="font-size: 10px; color: #7A5240; padding: 16px 20px">Vieta</th><th class="cap" style="font-size: 10px; color: #7A5240; padding: 16px 20px">Cena</th><th class="cap" style="font-size: 10px; color: #7A5240; padding: 16px 20px">Statuss</th><th class="cap" style="font-size: 10px; color: #7A5240; padding: 16px 20px"></th></tr></thead>
 <tbody>
 <template data-for list="{{ bookings }}" as="b" hint-placeholder-count="4">
-<tr style="border-top: 1px solid #F0E6DC"><td data-label="Datums" style="padding: 14px 20px; vertical-align: top">{{ b.date }}</td><td data-label="Laiks" style="padding: 14px 20px; vertical-align: top">{{ b.time }}</td><td data-label="Pakalpojums" style="padding: 14px 20px; vertical-align: top">{{ b.svc }}<template data-if value="{{ b.note }}" hint-placeholder-val="{{ false }}"><div style="font-size: 13px; color: #7A5240; margin-top: 4px; max-width: 260px">{{ b.note }}</div></template></td><td data-label="Kliente" style="padding: 14px 20px; vertical-align: top">{{ b.name }}<div><a href="{{ b.tel }}" style="color: #7A5240; font-size: 14px">{{ b.phone }}</a></div></td><td data-label="Vieta" style="padding: 14px 20px; vertical-align: top">{{ b.place }}</td><td data-label="Cena" style="padding: 14px 20px; vertical-align: top">{{ b.price }}</td><td data-label="Statuss" style="padding: 14px 20px; vertical-align: top"><template data-if value="{{ b.isCancelled }}" hint-placeholder-val="{{ false }}"><span style="display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px; background: #FBE9E5; border: 1px solid #E3A99A; color: #A23B2A; font-size: 11px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap">Atcelta</span></template><template data-if value="{{ b.notCancelled }}" hint-placeholder-val="{{ true }}">{{ b.status }}</template></td><td data-label="" style="padding: 14px 20px; vertical-align: top"><div style="display: flex; gap: 8px; flex-wrap: wrap"><template data-if value="{{ b.isNew }}" hint-placeholder-val="{{ true }}"><button type="button" class="btn" onClick="{{ b.confirm }}" style="min-height: 40px; padding: 0 14px; border: 0; background: #3B2418; color: #F6E9E4">Apstiprināt</button></template><template data-if value="{{ b.isGoogle }}" hint-placeholder-val="{{ false }}"><button type="button" class="btn" onClick="{{ b.transfer }}" style="min-height: 40px; padding: 0 14px; border: 1px solid #B08A5E; background: #FBF4EA; color: #3B2418">Pārnest uz vietni</button></template><template data-if value="{{ b.canEdit }}" hint-placeholder-val="{{ true }}"><button type="button" class="btn" onClick="{{ b.edit }}" style="min-height: 40px; padding: 0 14px; border: 1px solid #B08A5E; background: #FBF4EA; color: #3B2418">Labot</button></template><template data-if value="{{ b.active }}" hint-placeholder-val="{{ true }}"><button type="button" class="btn" onClick="{{ b.cancel }}" style="min-height: 40px; padding: 0 14px; border: 1px solid #3B2418; background: transparent; color: #3B2418">Atcelt</button></template></div></td></tr>
+<tr style="border-top: 1px solid #F0E6DC"><td data-label="Datums" style="padding: 14px 20px; vertical-align: top">{{ b.date }}</td><td data-label="Laiks" style="padding: 14px 20px; vertical-align: top">{{ b.time }}</td><td data-label="Pakalpojums" style="padding: 14px 20px; vertical-align: top">{{ b.svc }}<template data-if value="{{ b.note }}" hint-placeholder-val="{{ false }}"><div style="font-size: 13px; color: #7A5240; margin-top: 4px; max-width: 260px">{{ b.note }}</div></template></td><td data-label="Kliente" style="padding: 14px 20px; vertical-align: top">{{ b.name }}<div><a href="{{ b.tel }}" style="color: #7A5240; font-size: 14px">{{ b.phone }}</a></div></td><td data-label="Vieta" style="padding: 14px 20px; vertical-align: top">{{ b.place }}</td><td data-label="Cena" style="padding: 14px 20px; vertical-align: top">{{ b.price }}</td><td data-label="Statuss" style="padding: 14px 20px; vertical-align: top"><template data-if value="{{ b.isCancelled }}" hint-placeholder-val="{{ false }}"><span style="display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px; background: #FBE9E5; border: 1px solid #E3A99A; color: #A23B2A; font-size: 11px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap">Atcelta</span></template><template data-if value="{{ b.notCancelled }}" hint-placeholder-val="{{ true }}">{{ b.status }}</template></td><td data-label="" style="padding: 14px 20px; vertical-align: top"><div style="display: flex; gap: 8px; flex-wrap: wrap"><template data-if value="{{ b.isNew }}" hint-placeholder-val="{{ true }}"><button type="button" class="btn" onClick="{{ b.confirm }}" style="min-height: 40px; padding: 0 14px; border: 0; background: #3B2418; color: #F6E9E4">Apstiprināt</button><button type="button" class="btn" onClick="{{ b.reject }}" style="min-height: 40px; padding: 0 14px; border: 1px solid #A23B2A; background: #FBE9E5; color: #A23B2A">Noraidīt</button></template><template data-if value="{{ b.isGoogle }}" hint-placeholder-val="{{ false }}"><button type="button" class="btn" onClick="{{ b.transfer }}" style="min-height: 40px; padding: 0 14px; border: 1px solid #B08A5E; background: #FBF4EA; color: #3B2418">Pārnest uz vietni</button></template><template data-if value="{{ b.canEdit }}" hint-placeholder-val="{{ true }}"><button type="button" class="btn" onClick="{{ b.edit }}" style="min-height: 40px; padding: 0 14px; border: 1px solid #B08A5E; background: #FBF4EA; color: #3B2418">Labot</button></template><template data-if value="{{ b.active }}" hint-placeholder-val="{{ true }}"><button type="button" class="btn" onClick="{{ b.cancel }}" style="min-height: 40px; padding: 0 14px; border: 1px solid #3B2418; background: transparent; color: #3B2418">Atcelt</button></template></div></td></tr>
 </template>
 </tbody>
 </table>
 </div>
 <template data-if value="{{ noBookings }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 15px; color: #7A5240">Pagaidām nav nevienas nākamās rezervācijas.</p></template>
-<template data-if value="{{ msg }}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0; font-size: 14px; color: #A23B2A">{{ msg }}</p></template>
+<template data-if value="{{ msg }}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0; font-size: 14px; color: #A23B2A">{{ msg }}</p></template><template data-if value="{{ smsOk }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 14px; color: #3F6B45">✓ {{ smsOk }}</p></template>
 </div>
 </template>
 
@@ -664,6 +664,24 @@ class Component extends DCLogic {
     this.load();
   }
   // Drošības jautājums pirms rezervācijas atcelšanas
+  // Jaunas rezervācijas apstiprināšana vai noraidīšana + SMS klientei
+  async decideBooking(b, kind) {
+    const d = b.day.split('-'), when = d[2] + '.' + d[1] + '. plkst. ' + b.start_time.slice(0, 5);
+    const q = (kind === 'confirm' ? 'Apstiprināt rezervāciju?' : 'Noraidīt rezervāciju? Laiks atkal būs brīvs.') + '\n\n' + (b.client_name || 'Kliente') + ' — ' + b.service + '\n' + when + '\n\nKlientei tiks nosūtīta SMS uz ' + (b.phone || '—') + '.';
+    if (!window.confirm(q)) return;
+    this.setState({ msg: '', smsOk: '' });
+    const { error } = await window.DC_DB.from('bookings').update({ status: kind === 'confirm' ? 'confirmed' : 'cancelled' }).eq('id', b.id);
+    if (error) { this.setState({ msg: 'Neizdevās mainīt statusu: ' + error.message }); return; }
+    await this.load();
+    try {
+      const { data } = await window.DC_DB.auth.getSession();
+      const tok = data && data.session ? data.session.access_token : '';
+      const r = await fetch('/api/sms', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify({ id: b.id, kind }) });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok && j.ok) this.setState({ smsOk: (kind === 'confirm' ? 'Apstiprināta' : 'Noraidīta') + ' — SMS nosūtīta uz ' + j.to });
+      else this.setState({ msg: (kind === 'confirm' ? 'Apstiprināta' : 'Noraidīta') + ', bet SMS netika nosūtīta: ' + (j.error || ('kļūda ' + r.status)) + '. Paziņo klientei pati.' });
+    } catch (e) { this.setState({ msg: 'Statuss nomainīts, bet SMS netika nosūtīta. Paziņo klientei pati.' }); }
+  }
   async cancelBooking(b) {
     const d = b.day.split('-'), when = d[2] + '.' + d[1] + '. plkst. ' + b.start_time.slice(0, 5);
     if (!window.confirm('Vai tiešām atcelt rezervāciju?\n\n' + (b.client_name || 'Kliente') + ' — ' + b.service + '\n' + when + '\n\nKlientei paziņojums netiek sūtīts automātiski.')) return;
@@ -1410,7 +1428,7 @@ class Component extends DCLogic {
         place: b.place === 'visit' ? ('Izbraukums: ' + (b.address || '')) : 'Studijā', note: b.comment || '',
         price: b.price_eur != null ? String(b.price_eur).replace('.00', '').replace('.', ',') + ' €' + (b.place === 'visit' ? ' + ceļš' : '') : '',
         status: statusLv[b.status] || b.status, isNew: b.status === 'new', isCancelled: b.status === 'cancelled', notCancelled: b.status !== 'cancelled', active: b.status !== 'cancelled',
-        confirm: () => this.setStatus(b.id, 'confirmed'), cancel: () => this.cancelBooking(b),
+        confirm: () => this.decideBooking(b, 'confirm'), reject: () => this.decideBooking(b, 'reject'), cancel: () => this.cancelBooking(b),
         canEdit: true, edit: () => this.startEdit(b)
       })).concat((st.gcal || []).filter((g) => !st.bookings.some((b) => b.status !== 'cancelled' && b.day === g.day && b.start_time.slice(0, 5) === g.start)).map((g) => ({
         sort: g.day + ' ' + g.start, date: fmtDate(g.day), time: g.start === '00:00' && g.end === '24:00' ? 'Visa diena' : g.start + '–' + g.end,
@@ -1445,6 +1463,7 @@ class Component extends DCLogic {
           upload: (e) => this.siteUpload(path, e), reset: () => this.siteReset(path) };
       }) })),
       gcalOff: st.gcalState === 'off', gcalErr: st.gcalState === 'err', gcalOk: st.gcalState === 'ok',
+      smsOk: st.smsOk || '',
       noBookings: st.bookings.length === 0 && !(st.gcal || []).length,    };
   }
 }
