@@ -218,28 +218,28 @@ a{color:#2A1910}a:hover{opacity:.8}
 </div>
 </div>
 </section>
-<section id="atsauksmes" style="background: #231C18; color: #F3ECE4; font-family: Inter, sans-serif; padding: 96px 6vw">
+<section id="atsauksmes" style="background: #2A1910; color: #F6E9E4; font-family: Inter, sans-serif; padding: 96px 6vw">
 <div style="max-width: 1180px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 56px; align-items: flex-start">
 <div style="flex: 1 1 300px; display: flex; flex-direction: column; gap: 20px">
-<p style="margin: 0; font-size: 12px; letter-spacing: .22em; text-transform: uppercase; color: #BFB1A4">Atsauksmes</p>
-<h2 style="margin: 0; font-family: 'Bodoni Moda', serif; font-weight: 400; font-size: clamp(36px, 4vw, 44px); line-height: 1.05">Ko saka<br><em style="color: #D9B99A">manas klientes</em></h2>
-<div style="display: flex; align-items: center; gap: 16px; padding: 20px 0; border-top: 1px solid #4A3B32; border-bottom: 1px solid #4A3B32">
+<p style="margin: 0; font-size: 12px; letter-spacing: .22em; text-transform: uppercase; color: #CDB8AA">Atsauksmes</p>
+<h2 style="margin: 0; font-family: 'Bodoni Moda', serif; font-weight: 400; font-size: clamp(36px, 4vw, 44px); line-height: 1.05">Ko saka<br><em style="color: #D6B98C">manas klientes</em></h2>
+<div style="display: flex; align-items: center; gap: 16px; padding: 20px 0; border-top: 1px solid #5A3826; border-bottom: 1px solid #5A3826">
 <span style="font-family: 'Bodoni Moda', serif; font-size: 46px; line-height: 1">{{ revRating }}</span>
-<div style="display: flex; flex-direction: column; gap: 6px"><span style="color: #D9B99A; font-size: 18px; letter-spacing: 3px" aria-label="{{ revStarsLabel }}">★★★★★</span><span style="font-size: 14px; color: #BFB1A4">{{ revCountLabel }}</span></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><span style="color: #D6B98C; font-size: 18px; letter-spacing: 3px" aria-label="{{ revStarsLabel }}">★★★★★</span><span style="font-size: 14px; color: #CDB8AA">{{ revCountLabel }}</span></div>
 </div>
 <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center">
-<a href="{{ revWrite }}" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 28px; background: #F3ECE4; color: #231C18; text-decoration: none; font-size: 12px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase">Uzrakstīt atsauksmi</a>
-<a href="{{ revUrl }}" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 4px; color: #F3ECE4; font-size: 12px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; text-underline-offset: 6px">Visas Google</a>
+<a href="{{ revWrite }}" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 28px; background: #F6E9E4; color: #2A1910; text-decoration: none; font-size: 12px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase">Uzrakstīt atsauksmi</a>
+<a href="{{ revUrl }}" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 4px; color: #F6E9E4; font-size: 12px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; text-underline-offset: 6px">Visas Google</a>
 </div>
 </div>
 <div style="flex: 999 1 560px; min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 20px">
 <template data-for list="{{ revs }}" as="r" hint-placeholder-count="3">
-<article style="background: #2F2621; padding: 32px 28px; display: flex; flex-direction: column; gap: 18px">
-<div style="display: flex; justify-content: space-between; align-items: center"><span style="color: #D9B99A; font-size: 15px; letter-spacing: 2px" aria-label="5 zvaigznes">★★★★★</span><span style="font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: #BFB1A4">Google</span></div>
+<article style="background: #3B2418; padding: 32px 28px; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; justify-content: space-between; align-items: center"><span style="color: #D6B98C; font-size: 15px; letter-spacing: 2px" aria-label="5 zvaigznes">★★★★★</span><span style="font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: #CDB8AA">Google</span></div>
 <blockquote style="margin: 0; font-family: 'Bodoni Moda', serif; font-size: 17px; line-height: 1.55">„{{ r.text }}”</blockquote>
-<div style="display: flex; align-items: center; gap: 12px; margin-top: auto; padding-top: 16px; border-top: 1px solid #4A3B32">
-<span aria-hidden="true" style="width: 40px; height: 40px; flex: none; border-radius: 50%; background: #4A3B32; display: flex; align-items: center; justify-content: center; font-size: 15px">{{ r.init }}</span>
-<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 500">{{ r.name }}</span><template data-if value="{{ r.when }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #BFB1A4">{{ r.when }}</span></template></div>
+<div style="display: flex; align-items: center; gap: 12px; margin-top: auto; padding-top: 16px; border-top: 1px solid #5A3826">
+<span aria-hidden="true" style="width: 40px; height: 40px; flex: none; border-radius: 50%; background: #5A3826; display: flex; align-items: center; justify-content: center; font-size: 15px">{{ r.init }}</span>
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 500">{{ r.name }}</span><template data-if value="{{ r.when }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #CDB8AA">{{ r.when }}</span></template></div>
 </div>
 </article>
 </template>
@@ -375,9 +375,9 @@ class Component extends DCLogic {
 </div>
 <nav style="flex: 0 1 200px; display: flex; flex-direction: column; gap: 10px; font-size: 15px">
 <span style="font-weight: 500; font-size: 13px; letter-spacing: .12em; text-transform: uppercase">Pakalpojumi</span>
-<a href="Pakalpojumi.dc.html" style="color: #2B1D16; text-decoration: none">Make-up</a>
-<a href="Pakalpojumi.dc.html" style="color: #2B1D16; text-decoration: none">Laminēšana</a>
-<a href="Pakalpojumi.dc.html" style="color: #2B1D16; text-decoration: none">Sejas procedūras</a>
+<a href="Pakalpojumi.dc.html#makeup" style="color: #2B1D16; text-decoration: none">Make-up</a>
+<a href="Pakalpojumi.dc.html#laminesana" style="color: #2B1D16; text-decoration: none">Laminēšana</a>
+<a href="Pakalpojumi.dc.html#seja" style="color: #2B1D16; text-decoration: none">Sejas procedūras</a>
 <a href="Ligavam.dc.html" style="color: #2B1D16; text-decoration: none">Līgavām</a>
 <a href="Meistarklase.dc.html" style="color: #2B1D16; text-decoration: none">Meistarklase</a>
 </nav>

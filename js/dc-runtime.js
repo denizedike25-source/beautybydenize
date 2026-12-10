@@ -380,11 +380,29 @@
     app.innerHTML = '';
     new Mount('page', {}, app);
     if (/^#media=/.test(location.hash)) setTimeout(highlightMedia, 400);
-    else if (location.hash) {
-      var t = document.getElementById(location.hash.slice(1));
-      if (t) setTimeout(function () { t.scrollIntoView(); }, 50);
-    }
+    else if (location.hash) goHash(location.hash.slice(1), false);
   }
+
+  // Saite uz konkrētu sadaļu (piem. Pakalpojumi#laminesana): aizved tieši līdz tai.
+  // Otrreiz pārbauda pēc brīža, jo bildes un dati var vēl nobīdīt lapu.
+  function goHash(id, smooth) {
+    var t = document.getElementById(id);
+    if (!t) return;
+    var y0;
+    setTimeout(function () { t.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' }); y0 = window.scrollY; }, 50);
+    if (!smooth) setTimeout(function () { var tt = document.getElementById(id); if (tt && Math.abs(window.scrollY - y0) < 4 && Math.abs(tt.getBoundingClientRect().top - 12) > 4) tt.scrollIntoView({ block: 'start' }); }, 700);
+  }
+  // Saites uz sadaļu tajā pašā lapā — maigi noskrollo
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[href*="#"]') : null;
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    var u; try { u = new URL(a.href, location.href); } catch (er) { return; }
+    if (u.origin !== location.origin || u.pathname !== location.pathname || !u.hash || /^#media=/.test(u.hash)) return;
+    if (!document.getElementById(u.hash.slice(1))) return;
+    e.preventDefault();
+    history.replaceState(null, '', u.hash);
+    goHash(u.hash.slice(1), true);
+  });
 
   // Pirms lapas atveidošanas ielādē nomainīto bilžu sarakstu (ne ilgāk par 0,8 s)
   function start() {
