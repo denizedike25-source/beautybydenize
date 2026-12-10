@@ -355,7 +355,7 @@
       if (src) { v.__later = src; v.removeAttribute('src'); try { v.load(); } catch (e) {} }
       if (!vidObs) vidObs = new IntersectionObserver(function (es) {
         es.forEach(function (e) { if (e.isIntersecting) { wakeVideo(e.target); vidObs.unobserve(e.target); } });
-      }, { rootMargin: '400px 0px' });
+      }, { rootMargin: '400px 4000px' }); // horizontāli neierobežo (slīdošā lente)
       vidObs.observe(v);
     }
   }
