@@ -314,17 +314,55 @@
     setTimeout(function () { target.style.boxShadow = ''; }, 2500);
   }
 
+  // Video: uzreiz ielādē tikai redzamos (pirmo ekrānu), pārējos — kad pietuvojas ekrānam.
+  // Rāda pirmā kadra bildi (poster), kamēr video ielādējas, un mēģina atskaņot vēlreiz,
+  // ja telefons pirmo reizi neļāva (piem. iPhone enerģijas taupīšanas režīmā — pēc pirmā pieskāriena).
+  var vidObs = null, allVids = [];
+  function tryPlay(v) {
+    if (!v.paused || !v.hasAttribute('autoplay')) return;
+    v.muted = true;
+    var p = v.play(); if (p && p.catch) p.catch(function () {});
+  }
+  function wakeVideo(v) {
+    if (v.__woke) return;
+    v.__woke = true;
+    v.preload = 'auto';
+    if (v.__later) { if (!v.getAttribute('src')) { v.setAttribute('src', v.__later); try { v.load(); } catch (e) {} } v.__later = null; }
+    tryPlay(v);
+  }
+  function nearScreen(v) {
+    var r = v.getBoundingClientRect();
+    return r.bottom > -200 && r.top < (window.innerHeight || 800) + 400;
+  }
   function startVideos(root) {
     var vids = root.querySelectorAll('video');
     for (var i = 0; i < vids.length; i++) {
       var v = vids[i];
       if (v.__started) continue;
       v.__started = true;
+      allVids.push(v);
       if (v.hasAttribute('muted')) v.muted = true;
       if (v.hasAttribute('playsinline')) v.playsInline = true;
-      if (v.hasAttribute('autoplay')) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+      // pirmā kadra bilde vietnes video (assets/video/x.mp4 → assets/video/posters/x.jpg)
+      var src = v.getAttribute('src') || '';
+      var pm = src.match(/^\/?assets\/video\/([\w-]+)\.mp4/);
+      if (pm && !v.getAttribute('poster')) v.setAttribute('poster', 'assets/video/posters/' + pm[1] + '.jpg');
+      if (!v.hasAttribute('autoplay')) continue;
+      v.addEventListener('canplay', function () { tryPlay(this); });
+      if (nearScreen(v) || !('IntersectionObserver' in window)) { wakeVideo(v); continue; }
+      // vēl nav redzams — atliek ielādi, lai netraucē pirmā ekrāna video
+      v.preload = 'none';
+      if (src) { v.__later = src; v.removeAttribute('src'); try { v.load(); } catch (e) {} }
+      if (!vidObs) vidObs = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { if (e.isIntersecting) { wakeVideo(e.target); vidObs.unobserve(e.target); } });
+      }, { rootMargin: '400px 0px' });
+      vidObs.observe(v);
     }
   }
+  // Ja telefons neļāva atskaņot automātiski — sāk pie pirmā pieskāriena vai klikšķa
+  function kickAll() { allVids.forEach(function (v) { if (v.__woke) tryPlay(v); }); }
+  ['touchstart', 'click', 'keydown'].forEach(function (ev) { document.addEventListener(ev, kickAll, { passive: true }); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) kickAll(); });
 
   function boot() {
     var app = document.getElementById('app');
@@ -338,13 +376,13 @@
     }
   }
 
-  // Pirms lapas atveidošanas ielādē nomainīto bilžu sarakstu (ne ilgāk par 1,5 s)
+  // Pirms lapas atveidošanas ielādē nomainīto bilžu sarakstu (ne ilgāk par 0,8 s)
   function start() {
     var base = window.DC_SUPABASE_URL;
     if (!base || !window.fetch) { boot(); return; }
     var done = false;
     var go = function () { if (!done) { done = true; boot(); } };
-    setTimeout(go, 1500);
+    setTimeout(go, 800);
     fetch(base + '/storage/v1/object/public/site-media/site-media.json?v=' + Math.floor(Date.now() / 60000))
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) { if (j && typeof j === 'object') window.DC_MEDIA = j; go(); })
