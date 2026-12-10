@@ -76,7 +76,7 @@ a{color:#F6E9E4}a:hover{color:#D6B98C}
 <strong style="font-weight: 500; color: #F6E9E4">Kas ietilpst 70 €?</strong>
 <div><strong style="font-weight: 500; color: #F6E9E4">1. Iepazīšanās</strong> — mierīgā gaisotnē izrunājam visas kāzu grima detaļas.</div>
 <div><strong style="font-weight: 500; color: #F6E9E4">2. Izmēģinājuma grims</strong> — redzi savu vēlmju rezultātu, grima noturību un to, kā kosmētika draudzējas ar Tavu ādu.</div>
-<div><strong style="font-weight: 500; color: #F6E9E4">3. Kāzu rīts</strong> — 75 minūtes tikai Tev, bez steigas, lai diena sākas mierīgi un skaisti.</div>
+<div><strong style="font-weight: 500; color: #F6E9E4">3. Kāzu rīts</strong> — 90 minūtes tikai Tev, bez steigas, lai diena sākas mierīgi un skaisti.</div>
 </div>
 </template>
 </div>
@@ -251,7 +251,7 @@ class Component extends DCLogic {
   renderVals() {
     const st = this.state, set = (o) => this.setState(o);
     const svcs = [
-      ['Make-up', 'Soft Glam / Glamour make-up', '75 min', 40], ['Make-up', 'Bridal morning ritual', '75 min', 70], ['Make-up', 'Meistarklase', '3 h', 80],
+      ['Make-up', 'Soft Glam / Glamour make-up', '75 min', 40], ['Make-up', 'Bridal morning ritual', '90 min', 70], ['Make-up', 'Meistarklase', '3 h', 80],
       ['Laminēšana', 'Uzacu laminēšana', '30–35 min', 35], ['Laminēšana', 'Skropstu laminēšana', '30 min', 35], ['Laminēšana', 'Skropstu & uzacu laminēšana', '60 min', 65],
       ['Sejas procedūras', 'Sebo Balance Therapy', '75 min', 35], ['Sejas procedūras', 'Glow Energy Facial', '75 min', 40], ['Sejas procedūras', 'Triple Acid Custom Peel', '75 min', 35]
     ];
@@ -282,7 +282,7 @@ class Component extends DCLogic {
     const monthOpts = []; for (let i = 0; i <= 24; i++) { const d = new Date(base.getFullYear(), base.getMonth() + i, 1); monthOpts.push({ v: String(i), label: monFull[d.getMonth()] + ' ' + d.getFullYear() }); }
     const dayDate = st.day === null ? null : (() => { const [y, m, dd] = st.day.split('-').map(Number); return new Date(y, m - 1, dd); })();
     const sv = st.svc === null ? null : svcs[st.svc];
-    const durMin = [75, 75, 180, 35, 30, 60, 75, 75, 75];
+    const durMin = [75, 90, 180, 35, 30, 60, 75, 75, 75];
     const dur = st.svc === null ? 60 : durMin[st.svc];
     const fmt = (m) => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
     const w = dayDate ? whOf(dayDate) : null;

@@ -578,7 +578,7 @@ class Component extends DCLogic {
   transferDraft(g) {
     const t = g.title || '';
     const svcRules = [[/skrop.*uzac|uzac.*skrop/i, 'Skropstu & uzacu laminēšana', 60], [/skrop|lash/i, 'Skropstu laminēšana', 30], [/uzac|brow/i, 'Uzacu laminēšana', 35],
-      [/bridal|līgav|ligav|kāz|kaz/i, 'Bridal morning ritual', 75], [/meistarklas|masterclass/i, 'Meistarklase', 180], [/sebo/i, 'Sebo Balance Therapy', 75],
+      [/bridal|līgav|ligav|kāz|kaz/i, 'Bridal morning ritual', 90], [/meistarklas|masterclass/i, 'Meistarklase', 180], [/sebo/i, 'Sebo Balance Therapy', 75],
       [/glow/i, 'Glow Energy Facial', 75], [/peel|acid/i, 'Triple Acid Custom Peel', 75], [/make\s?-?\s?up|meikap|grim/i, 'Soft Glam / Glamour make-up', 75]];
     const hit = svcRules.find(([re]) => re.test(t));
     const phoneM = t.match(/\+?\d[\d\s]{6,}\d/);
@@ -1441,13 +1441,13 @@ class Component extends DCLogic {
       editing: !!st.editId && !!st.ed, edTitle: st.editId === 'new' ? (st.edFrom ? 'Pārnest uz vietni' : 'Jauna rezervācija') : 'Labot rezervāciju', addBooking: () => this.startNew(), transferAll: () => this.transferAll(), bulkBusy: !!st.bulkBusy, hasGoogle: (st.gcal || []).length > 0, edIsNew: st.editId === 'new', edSave: st.editId === 'new' ? (st.edFrom ? 'Saglabāt kā vietnes rezervāciju' : 'Pievienot rezervāciju') : 'Saglabāt izmaiņas', edErr: st.edErr, edBusy: !!st.edBusy, cancelEdit: () => set({ editId: null, ed: null, edFrom: null, edErr: '' }), saveEdit: (e) => this.saveEdit(e),
       edTimes: (() => { const t = []; for (let m = 300; m <= 1410; m += 15) t.push(String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0')); if (st.ed && !t.includes(st.ed.time)) t.unshift(st.ed.time); return t; })(),
       edServices: (() => {
-        const list = [['Soft Glam / Glamour make-up', 75], ['Bridal morning ritual', 75], ['Meistarklase', 180], ['Uzacu laminēšana', 35], ['Skropstu laminēšana', 30], ['Skropstu & uzacu laminēšana', 60], ['Sebo Balance Therapy', 75], ['Glow Energy Facial', 75], ['Triple Acid Custom Peel', 75]];
+        const list = [['Soft Glam / Glamour make-up', 75], ['Bridal morning ritual', 90], ['Meistarklase', 180], ['Uzacu laminēšana', 35], ['Skropstu laminēšana', 30], ['Skropstu & uzacu laminēšana', 60], ['Sebo Balance Therapy', 75], ['Glow Energy Facial', 75], ['Triple Acid Custom Peel', 75]];
         if (st.ed && !list.some(([n]) => n === st.ed.service)) list.unshift([st.ed.service, parseInt(st.ed.dur, 10) || 60]);
         return list.map(([n, d]) => ({ name: n, label: n + ' · ' + d + ' min' }));
       })(),
       ed: st.ed ? (() => {
         const ed = st.ed, up = (patch) => set({ ed: { ...st.ed, ...patch }, edErr: '' });
-        const durOf = { 'Soft Glam / Glamour make-up': 75, 'Bridal morning ritual': 75, 'Meistarklase': 180, 'Uzacu laminēšana': 35, 'Skropstu laminēšana': 30, 'Skropstu & uzacu laminēšana': 60, 'Sebo Balance Therapy': 75, 'Glow Energy Facial': 75, 'Triple Acid Custom Peel': 75 };
+        const durOf = { 'Soft Glam / Glamour make-up': 75, 'Bridal morning ritual': 90, 'Meistarklase': 180, 'Uzacu laminēšana': 35, 'Skropstu laminēšana': 30, 'Skropstu & uzacu laminēšana': 60, 'Sebo Balance Therapy': 75, 'Glow Energy Facial': 75, 'Triple Acid Custom Peel': 75 };
         return { ...ed, isVisit: ed.place === 'visit',
           setDay: (e) => up({ day: e.target.value }), setTime: (e) => up({ time: e.target.value }),
           setService: (e) => up({ service: e.target.value, dur: durOf[e.target.value] ? String(durOf[e.target.value]) : ed.dur }),
