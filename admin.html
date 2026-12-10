@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Admin panelis — Beauty by Denize</title>
 <meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="/admin.webmanifest">
+<link rel="apple-touch-icon" href="/assets/app/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BbD Admin">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#2B1D16">
 <meta property="og:title" content="Admin panelis — Beauty by Denize">
 <meta property="og:image" content="https://www.beautybydenize.com/assets/img/denize.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -383,6 +389,11 @@ body{margin:0;background:#F4ECE3}
 <template data-if value="{{ tabBookings }}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; flex-direction: column; gap: 24px">
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px"><div><span class="cap" style="color: #7A5240">Pārskats</span><h1 class="disp" style="font-size: clamp(28px, 11vw, 44px); margin-top: 8px">Rezervācijas</h1></div><div style="display: flex; flex-wrap: wrap; gap: 10px"><template data-if value="{{ hasGoogle }}" hint-placeholder-val="{{ false }}"><button type="button" class="btn" onClick="{{ transferAll }}" disabled="{{ bulkBusy }}" style="border: 1px solid #B08A5E; background: #FBF4EA; color: #3B2418">Pārnest visus uz vietni</button></template><button type="button" class="btn addb" onClick="{{ addBooking }}" style="border: 0; background: #3B2418; color: #F6E9E4">+ Pievienot rezervāciju</button></div></div>
+<div class="card" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px">
+<div style="display: flex; flex-direction: column; gap: 4px; flex: 1 1 260px"><strong style="font-weight: 600; font-size: 15px; color: #3B2418">🔔 Paziņojumi telefonā</strong><span style="font-size: 14px; line-height: 1.5; color: #7A5240">{{ pushText }}</span></div>
+<template data-if value="{{ pushCanOn }}" hint-placeholder-val="{{ false }}"><button type="button" class="btn" onClick="{{ pushOn }}" disabled="{{ pushBusy }}" style="min-height: 40px; padding: 0 16px; border: 0; background: #3B2418; color: #F6E9E4">Ieslēgt paziņojumus</button></template>
+<template data-if value="{{ pushIsOn }}" hint-placeholder-val="{{ false }}"><button type="button" class="btn" onClick="{{ pushTest }}" style="min-height: 40px; padding: 0 16px; border: 1px solid #B08A5E; background: #FBF4EA; color: #3B2418">Izmēģināt</button></template>
+</div>
 <template data-if value="{{ gcalErr }}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0; font-size: 14px; color: #A23B2A">Neizdevās nolasīt Google kalendāru. Pārbaudi kalendāra saiti Vercel iestatījumos (GOOGLE_ICS_URL).</p></template>
 <template data-if value="{{ editing }}" hint-placeholder-val="{{ false }}">
 <form class="card" onSubmit="{{ saveEdit }}" style="display: flex; flex-direction: column; gap: 18px; border-color: #B08A5E">
@@ -437,6 +448,8 @@ class Component extends DCLogic {
   }
   // ---------- pieteikšanās ----------
   componentDidMount() {
+    this.pushInit();
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && this.state.authed && this.loaded) this.load(); });
     if (window.BBDServices) window.BBDServices.load().then((d) => { if (!this.state.svcEd) this.setState({ svcEd: d }); });
     const db = window.DC_DB;
     if (!db) { this.setState({ checking: false, err: 'Neizdevās pieslēgties datubāzei. Atsvaidzini lapu.' }); return; }
@@ -1167,6 +1180,44 @@ class Component extends DCLogic {
       else this.setState({ igMsg: 'Šī ierīce neatbalsta tiešu kopīgošanu — lejupielādē bildi.' });
     } catch (e) { if (e && e.name !== 'AbortError') this.setState({ igMsg: 'Neizdevās atvērt kopīgošanu — lejupielādē bildi.' }); }
   }
+  // ---------- paziņojumi telefonā (push) + sarkanais skaitlis uz ikonas ----------
+  pushSupported() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
+  isStandalone() { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
+  isIOS() { return /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
+  async pushInit() {
+    if (!('serviceWorker' in navigator)) { this.setState({ pushState: 'nosupport' }); return; }
+    try {
+      const reg = await navigator.serviceWorker.register('/sw.js');
+      if (!this.pushSupported()) { this.setState({ pushState: this.isIOS() && !this.isStandalone() ? 'ios-home' : 'nosupport' }); return; }
+      const sub = await reg.pushManager.getSubscription();
+      if (sub && Notification.permission === 'granted') { this.setState({ pushState: 'on' }); this.pushSave(sub); }
+      else this.setState({ pushState: Notification.permission === 'denied' ? 'denied' : 'off' });
+    } catch (e) { this.setState({ pushState: 'nosupport' }); }
+  }
+  async pushSave(sub) {
+    const j = sub.toJSON();
+    await window.DC_DB.from('push_subs').upsert({ endpoint: j.endpoint, sub: j }, { onConflict: 'endpoint' });
+  }
+  async pushEnable() {
+    this.setState({ pushBusy: true, pushErr: '' });
+    try {
+      const perm = await Notification.requestPermission();
+      if (perm !== 'granted') { this.setState({ pushBusy: false, pushState: perm === 'denied' ? 'denied' : 'off' }); return; }
+      const reg = await navigator.serviceWorker.ready;
+      const key = 'BGT4UMdkb-aPR8H19Da00IaXBVfe0AXZXwOAFfuqAxEp4DmA3GT_p7LfbDz-wocTUPwVvhtisAlyI1cohs6ROT4';
+      const raw = atob(key.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - key.length % 4) % 4));
+      const appKey = Uint8Array.from(raw, (c) => c.charCodeAt(0));
+      const sub = (await reg.pushManager.getSubscription()) || (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: appKey }));
+      await this.pushSave(sub);
+      this.setState({ pushBusy: false, pushState: 'on' });
+    } catch (e) { this.setState({ pushBusy: false, pushErr: 'Neizdevās ieslēgt: ' + (e.message || e) }); }
+  }
+  async pushTestShow() {
+    try { const reg = await navigator.serviceWorker.ready; await reg.showNotification('Jauna rezervācija · Paraugs', { body: 'Soft Glam / Glamour make-up\nS, 19. dec. plkst. 10:00', icon: '/assets/app/icon-192.png', tag: 'test' }); } catch (e) {}
+  }
+  setBadge(n) {
+    try { if (navigator.setAppBadge) { if (n > 0) navigator.setAppBadge(n); else navigator.clearAppBadge(); } } catch (e) {}
+  }
   // ---------- pakalpojumi un cenas (mājaslapas cenrādis + rezervācija) ----------
   svcData() { return this.state.svcEd || (window.BBDServices ? window.BBDServices.def() : { groups: [] }); }
   svcList() { return this.svcData().groups.flatMap((g) => g.items.map((it) => ({ ...it, group: g.name }))); }
@@ -1372,6 +1423,8 @@ class Component extends DCLogic {
     const isBooked = (m) => dayBk.some(([a, b]) => m < b && m + 30 > a);
     const statusLv = { new: 'Jauna', confirmed: 'Apstiprināta', cancelled: 'Atcelta' };
     const pendingN = (st.bookings || []).filter((b) => b.status === 'new').length;
+    if (st.authed && this.lastBadge !== pendingN) { this.lastBadge = pendingN; this.setBadge(pendingN); }
+    const ps = st.pushState;
     return {
       checking: st.checking, locked: !st.authed && !st.checking, authed: st.authed,
       email: st.email, setEmail: (e) => set({ email: e.target.value, err: '' }),
@@ -1382,6 +1435,14 @@ class Component extends DCLogic {
       np1: st.np1, np2: st.np2, setNp1: (e) => set({ np1: e.target.value, npErr: '', npOk: '' }), setNp2: (e) => set({ np2: e.target.value, npErr: '', npOk: '' }),
       npErr: st.npErr, npOk: st.npOk, saveNewPass: (e) => this.saveNewPass(e), userEmail: st.userEmail, tabAcc: st.tab === 'acc',
       login: (e) => this.login(e), logout: () => this.logout(),
+      pushText: st.pushErr || ({
+        on: 'Ieslēgti šajā ierīcē. Par katru jaunu rezervāciju saņemsi paziņojumu, un uz ikonas būs sarkans skaitlis.',
+        off: 'Saņem paziņojumu, tiklīdz kliente rezervē laiku, un sarkanu skaitli uz ikonas.',
+        denied: 'Paziņojumi šajā ierīcē ir aizliegti. Atļauj tos telefona iestatījumos (Iestatījumi → Paziņojumi → BbD Admin).',
+        'ios-home': 'iPhone: Safari apakšā spied Kopīgot ⬆︎ → „Pievienot sākuma ekrānam”. Atver admin paneli no jaunās ikonas un spied šeit „Ieslēgt paziņojumus”.',
+        nosupport: 'Šī pārlūkprogramma paziņojumus neatbalsta. iPhone izmanto Safari un pievieno admin paneli sākuma ekrānam.'
+      })[ps] || 'Pārbauda…',
+      pushCanOn: ps === 'off', pushIsOn: ps === 'on', pushBusy: !!st.pushBusy, pushOn: () => this.pushEnable(), pushTest: () => this.pushTestShow(),
       pendingShow: pendingN > 0, pendingTitle: pendingN === 1 ? '1 jauna rezervācija gaida apstiprinājumu' : pendingN + ' jaunas rezervācijas gaida apstiprinājumu',
       pendingNotHere: st.tab !== 'bookings', pendingGo: () => set({ tab: 'bookings' }),
       tabs: tabsDef.map(([k, l]) => ({ label: l + (k === 'bookings' && pendingN ? ' (' + pendingN + (pendingN === 1 ? ' jauna)' : ' jaunas)') : ''), on: st.tab === k, off: st.tab !== k, pick: () => { set({ tab: k }); if (k === 'insta') { this.igRender(); if (!this.igOwnLoaded) { this.igOwnLoaded = true; this.igLoadOwn(); } } if (k === 'site') this.siteLoad(); if (k === 'price') { this.prLoad(); if (!this.igOwnLoaded) { this.igOwnLoaded = true; this.igLoadOwn(); } } } })),
