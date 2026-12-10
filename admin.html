@@ -307,6 +307,44 @@ body{margin:0;background:#F4ECE3}
 </div>
 </template>
 
+<template data-if value="{{ tabSvc }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 10px"><span class="cap" style="color: #7A5240">Mājaslapa</span><h1 class="disp" style="font-size: clamp(28px, 11vw, 44px)">Pakalpojumi un cenas</h1><p style="margin: 0; font-size: 15px; line-height: 1.6; color: #5A3826">Šeit maini cenas, ilgumu un aprakstus vai pievieno jaunu pakalpojumu. Kad nospied „Saglabāt”, izmaiņas parādās mājaslapā: cenrādī (Pakalpojumi) un rezervācijā. Ilgums nosaka, kādus laikus redz klientes.</p></div>
+<template data-for list="{{ svcGroups }}" as="g" hint-placeholder-count="3">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<h2 class="disp" style="font-size: 28px; margin: 8px 0 0">{{ g.name }}</h2>
+<template data-for list="{{ g.items }}" as="s" hint-placeholder-count="3">
+<div class="card" style="display: flex; flex-direction: column; gap: 12px; opacity: {{ s.op }}">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap"><span class="cap" style="font-size: 10px; color: #7A5240">{{ s.n }}. pakalpojums{{ s.hiddenTxt }}</span>
+<div style="display: flex; gap: 14px; align-items: center">
+<button type="button" onClick="{{ s.up }}" aria-label="Pārvietot augstāk" style="font: inherit; font-size: 18px; color: #7A5240; background: none; border: 0; cursor: pointer; padding: 0 4px">↑</button>
+<button type="button" onClick="{{ s.down }}" aria-label="Pārvietot zemāk" style="font: inherit; font-size: 18px; color: #7A5240; background: none; border: 0; cursor: pointer; padding: 0 4px">↓</button>
+<button type="button" onClick="{{ s.del }}" style="font: inherit; font-size: 13px; color: #A23B2A; background: none; border: 0; text-decoration: underline; cursor: pointer; padding: 0">Dzēst</button></div></div>
+<label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; color: #5A3826">Nosaukums</span><input class="sel" type="text" value="{{ s.name }}" onInput="{{ s.setName }}"></label>
+<label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; color: #5A3826">Īss apraksts (nav obligāts)</span><input class="sel" type="text" value="{{ s.desc }}" onInput="{{ s.setDesc }}" placeholder="piem. Nogurušai, blāvai ādai"></label>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px">
+<label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; color: #5A3826">Ilgums (min)</span><input class="sel" type="number" inputmode="numeric" min="15" max="600" step="5" value="{{ s.dur }}" onInput="{{ s.setDur }}"></label>
+<label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; color: #5A3826">Cena (€)</span><input class="sel" type="number" inputmode="decimal" min="0" step="1" value="{{ s.price }}" onInput="{{ s.setPrice }}"></label>
+</div>
+<label style="display: flex; gap: 10px; align-items: center; font-size: 14px; color: #3B2418"><input type="checkbox" checked="{{ s.visit }}" onChange="{{ s.setVisit }}" style="width: 20px; height: 20px; margin: 0; accent-color: #7A5240">Klientes var izvēlēties izbraukumu</label>
+<label style="display: flex; gap: 10px; align-items: center; font-size: 14px; color: #3B2418"><input type="checkbox" checked="{{ s.nobook }}" onChange="{{ s.setNobook }}" style="width: 20px; height: 20px; margin: 0; accent-color: #7A5240">Rādīt tikai cenrādī (nevar rezervēt online)</label>
+<label style="display: flex; gap: 10px; align-items: center; font-size: 14px; color: #3B2418"><input type="checkbox" checked="{{ s.hide }}" onChange="{{ s.setHide }}" style="width: 20px; height: 20px; margin: 0; accent-color: #7A5240">Paslēpt no mājaslapas</label>
+</div>
+</template>
+<button type="button" onClick="{{ g.add }}" class="btn" style="border: 1px dashed #B08A5E; background: #FBF7F2; color: #3B2418">+ Pievienot pakalpojumu ({{ g.name }})</button>
+</div>
+</template>
+<div class="card" style="display: flex; flex-direction: column; gap: 12px; position: sticky; bottom: 12px; box-shadow: 0 6px 20px rgba(43,29,22,.12)">
+<div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+<button type="button" class="btn" onClick="{{ svcSave }}" disabled="{{ svcSaving }}" style="border: 0; background: #3B2418; color: #F6E9E4">{{ svcSaveLabel }}</button>
+<template data-if value="{{ svcDirty }}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #8A5A3C">Ir nesaglabātas izmaiņas</span></template>
+</div>
+<template data-if value="{{ svcOk }}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; color: #3F6B45">✓ {{ svcOk }}</span></template>
+<template data-if value="{{ svcMsg }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 14px; color: #A23B2A">{{ svcMsg }}</span></template>
+</div>
+</div>
+</template>
+
 <template data-if value="{{ tabSite }}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; flex-direction: column; gap: 24px">
 <div><span class="cap" style="color: #7A5240">Mājaslapa</span><h1 class="disp" style="font-size: clamp(28px, 11vw, 44px); margin-top: 8px">Vietnes bildes</h1></div>
@@ -393,6 +431,7 @@ class Component extends DCLogic {
   }
   // ---------- pieteikšanās ----------
   componentDidMount() {
+    if (window.BBDServices) window.BBDServices.load().then((d) => { if (!this.state.svcEd) this.setState({ svcEd: d }); });
     const db = window.DC_DB;
     if (!db) { this.setState({ checking: false, err: 'Neizdevās pieslēgties datubāzei. Atsvaidzini lapu.' }); return; }
     db.auth.getSession().then(({ data }) => this.onSession(data.session));
@@ -1122,6 +1161,21 @@ class Component extends DCLogic {
       else this.setState({ igMsg: 'Šī ierīce neatbalsta tiešu kopīgošanu — lejupielādē bildi.' });
     } catch (e) { if (e && e.name !== 'AbortError') this.setState({ igMsg: 'Neizdevās atvērt kopīgošanu — lejupielādē bildi.' }); }
   }
+  // ---------- pakalpojumi un cenas (mājaslapas cenrādis + rezervācija) ----------
+  svcData() { return this.state.svcEd || (window.BBDServices ? window.BBDServices.def() : { groups: [] }); }
+  svcList() { return this.svcData().groups.flatMap((g) => g.items.map((it) => ({ ...it, group: g.name }))); }
+  svcEdit(fn) { const d = JSON.parse(JSON.stringify(this.svcData())); fn(d); this.setState({ svcEd: d, svcDirty: true, svcOk: '', svcMsg: '' }); }
+  async svcSave() {
+    const S = window.BBDServices, d = this.svcData();
+    const bad = d.groups.flatMap((g) => g.items).find((it) => !String(it.name || '').trim());
+    if (bad) { this.setState({ svcMsg: 'Katram pakalpojumam vajag nosaukumu.' }); return; }
+    this.setState({ svcSaving: true, svcMsg: '', svcOk: '' });
+    const clean = S ? S.clean(d) : d;
+    const blob = new Blob([JSON.stringify({ ...clean, saved: new Date().toISOString() })], { type: 'application/json' });
+    const { error } = await window.DC_DB.storage.from('site-media').upload('pakalpojumi.json', blob, { upsert: true, contentType: 'application/json', cacheControl: '30' });
+    if (error) { this.setState({ svcSaving: false, svcMsg: 'Neizdevās saglabāt: ' + error.message }); return; }
+    this.setState({ svcSaving: false, svcDirty: false, svcEd: clean, svcOk: 'Saglabāts! Mājaslapā izmaiņas redzamas pēc ~1 minūtes (atsvaidzini lapu).' });
+  }
   // ---------- cenrādis ----------
   prData() { return this.state.prData || (window.BBDPriceList ? window.BBDPriceList.clone() : null); }
   async prLoad() {
@@ -1240,7 +1294,7 @@ class Component extends DCLogic {
     const hours = [];
     for (let m = 360; m <= 1320; m += 30) hours.push(String(Math.floor(m / 60)).padStart(2, '0') + ':' + (m % 60 ? '30' : '00'));
     const upd = (i, patch) => set({ week: st.week.map((d, j) => (j === i ? { ...d, ...patch } : d)), saved: false });
-    const tabsDef = [['slots', 'Dienu grafiks'], ['insta', 'Instagram'], ['price', 'Cenrādis'], ['bookings', 'Rezervācijas'], ['site', 'Vietnes bildes']];
+    const tabsDef = [['slots', 'Dienu grafiks'], ['insta', 'Instagram'], ['price', 'Cenrādis'], ['bookings', 'Rezervācijas'], ['svc', 'Pakalpojumi'], ['site', 'Vietnes bildes']];
     const base = new Date(); base.setHours(0, 0, 0, 0);
     const todayIso = this.iso(base);
     const wdShort = ['Sv', 'P', 'O', 'T', 'C', 'Pk', 'S'];
@@ -1322,6 +1376,25 @@ class Component extends DCLogic {
       npErr: st.npErr, npOk: st.npOk, saveNewPass: (e) => this.saveNewPass(e), userEmail: st.userEmail, tabAcc: st.tab === 'acc',
       login: (e) => this.login(e), logout: () => this.logout(),
       tabs: tabsDef.map(([k, l]) => ({ label: l, on: st.tab === k, off: st.tab !== k, pick: () => { set({ tab: k }); if (k === 'insta') { this.igRender(); if (!this.igOwnLoaded) { this.igOwnLoaded = true; this.igLoadOwn(); } } if (k === 'site') this.siteLoad(); if (k === 'price') { this.prLoad(); if (!this.igOwnLoaded) { this.igOwnLoaded = true; this.igLoadOwn(); } } } })),
+      tabSvc: st.tab === 'svc', svcSaving: !!st.svcSaving, svcSaveLabel: st.svcSaving ? 'Saglabā…' : 'Saglabāt', svcSave: () => this.svcSave(),
+      svcOk: st.svcOk, svcMsg: st.svcMsg, svcDirty: !!st.svcDirty,
+      svcGroups: this.svcData().groups.map((g, gi) => ({ name: g.name,
+        add: () => this.svcEdit((d) => { d.groups[gi].items.push({ name: 'Jauns pakalpojums', desc: '', dur: 60, price: 0, visit: false }); }),
+        items: g.items.map((it, i) => {
+          const ed = (fn) => this.svcEdit((d) => fn(d.groups[gi].items[i]));
+          return { n: i + 1, name: it.name, desc: it.desc || '', dur: String(it.dur), price: String(it.price), visit: !!it.visit, hide: !!it.hide, nobook: !!it.nobook,
+            op: it.hide ? '.55' : '1', hiddenTxt: it.hide ? ' · paslēpts' : (it.nobook ? ' · tikai cenrādī' : ''),
+            setName: (e) => { const v = e.target.value; ed((x) => { x.name = v; }); },
+            setDesc: (e) => { const v = e.target.value; ed((x) => { x.desc = v; }); },
+            setDur: (e) => { const v = e.target.value; ed((x) => { x.dur = v; }); },
+            setPrice: (e) => { const v = e.target.value; ed((x) => { x.price = v; }); },
+            setVisit: (e) => { const v = e.target.checked; ed((x) => { x.visit = v; }); },
+            setHide: (e) => { const v = e.target.checked; ed((x) => { x.hide = v; }); },
+            setNobook: (e) => { const v = e.target.checked; ed((x) => { x.nobook = v; }); },
+            up: () => { if (i > 0) this.svcEdit((d) => { const a = d.groups[gi].items; [a[i - 1], a[i]] = [a[i], a[i - 1]]; }); },
+            down: () => { if (i < g.items.length - 1) this.svcEdit((d) => { const a = d.groups[gi].items; [a[i + 1], a[i]] = [a[i], a[i + 1]]; }); },
+            del: () => { if (window.confirm('Dzēst „' + it.name + '”? (Mājaslapā mainīsies tikai pēc „Saglabāt”.)')) this.svcEdit((d) => { d.groups[gi].items.splice(i, 1); }); } };
+        }) })),
       tabPr: st.tab === 'price', prNeedsDb: !!st.prNeedsDb,
       prBgs: [['light', 'Gaišs'], ['dark', 'Tumšs'], ['media', 'Foto vai video']].map(([k, l]) => ({ label: l, on: (st.prBg || 'light') === k, off: (st.prBg || 'light') !== k, pick: () => { set({ prBg: k }); this.prRender(); } })),
       prShowMedia: st.prBg === 'media',
@@ -1441,13 +1514,13 @@ class Component extends DCLogic {
       editing: !!st.editId && !!st.ed, edTitle: st.editId === 'new' ? (st.edFrom ? 'Pārnest uz vietni' : 'Jauna rezervācija') : 'Labot rezervāciju', addBooking: () => this.startNew(), transferAll: () => this.transferAll(), bulkBusy: !!st.bulkBusy, hasGoogle: (st.gcal || []).length > 0, edIsNew: st.editId === 'new', edSave: st.editId === 'new' ? (st.edFrom ? 'Saglabāt kā vietnes rezervāciju' : 'Pievienot rezervāciju') : 'Saglabāt izmaiņas', edErr: st.edErr, edBusy: !!st.edBusy, cancelEdit: () => set({ editId: null, ed: null, edFrom: null, edErr: '' }), saveEdit: (e) => this.saveEdit(e),
       edTimes: (() => { const t = []; for (let m = 300; m <= 1410; m += 15) t.push(String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0')); if (st.ed && !t.includes(st.ed.time)) t.unshift(st.ed.time); return t; })(),
       edServices: (() => {
-        const list = [['Soft Glam / Glamour make-up', 75], ['Bridal morning ritual', 90], ['Izmēģinājuma grims (līgavām)', 75], ['Meistarklase', 180], ['Uzacu laminēšana', 35], ['Skropstu laminēšana', 30], ['Skropstu & uzacu laminēšana', 60], ['Sebo Balance Therapy', 75], ['Glow Energy Facial', 75], ['Triple Acid Custom Peel', 75]];
+        const list = this.svcList().map((x) => [x.name, parseInt(x.dur, 10) || 60]);
         if (st.ed && !list.some(([n]) => n === st.ed.service)) list.unshift([st.ed.service, parseInt(st.ed.dur, 10) || 60]);
         return list.map(([n, d]) => ({ name: n, label: n + ' · ' + d + ' min' }));
       })(),
       ed: st.ed ? (() => {
         const ed = st.ed, up = (patch) => set({ ed: { ...st.ed, ...patch }, edErr: '' });
-        const durOf = { 'Soft Glam / Glamour make-up': 75, 'Bridal morning ritual': 90, 'Izmēģinājuma grims (līgavām)': 75, 'Meistarklase': 180, 'Uzacu laminēšana': 35, 'Skropstu laminēšana': 30, 'Skropstu & uzacu laminēšana': 60, 'Sebo Balance Therapy': 75, 'Glow Energy Facial': 75, 'Triple Acid Custom Peel': 75 };
+        const durOf = {}; this.svcList().forEach((x) => { durOf[x.name] = parseInt(x.dur, 10) || 60; });
         return { ...ed, isVisit: ed.place === 'visit',
           setDay: (e) => up({ day: e.target.value }), setTime: (e) => up({ time: e.target.value }),
           setService: (e) => up({ service: e.target.value, dur: durOf[e.target.value] ? String(durOf[e.target.value]) : ed.dur }),
@@ -1612,6 +1685,7 @@ class Component extends DCLogic {
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/config.js"></script>
 <script src="js/cenradis.js"></script>
+<script src="js/pakalpojumi-data.js"></script>
 <script src="js/dc-runtime.js"></script>
 </body>
 </html>

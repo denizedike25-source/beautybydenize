@@ -192,10 +192,19 @@ class Component extends DCLogic {
   constructor(p) {
     super(p);
     this.state = { mo: 0, step: 1, svc: null, day: null, time: null, name: '', phone: '', place: 'studio', addr: '', km: '',
-      comment: '', consent: false, sending: false, sendErr: '', dayMsg: '', wh: null, off: [], closed: {}, dayHours: {}, dayStarts: {}, busy: {} };
+      comment: '', consent: false, sending: false, sendErr: '', dayMsg: '', svcData: window.BBDServices ? window.BBDServices.def() : { groups: [] }, wh: null, off: [], closed: {}, dayHours: {}, dayStarts: {}, busy: {} };
   }
   // ---------- dati no Supabase ----------
-  componentDidMount() { this.loadBase(); }
+  componentDidMount() {
+    this.loadBase();
+    // Pakalpojumi un cenas no admin paneļa (js/pakalpojumi-data.js)
+    if (window.BBDServices) window.BBDServices.load().then((d) => {
+      const pickedName = this.state.svc && this.state.svc.name;
+      const flat = this.svcFlat(d), idx = pickedName ? flat.findIndex((x) => x.name === pickedName) : -1;
+      this.setState({ svcData: d, svc: idx >= 0 ? flat[idx] : null });
+    });
+  }
+  svcFlat(d) { return ((d || {}).groups || []).flatMap((g) => g.items.filter((it) => !it.hide && !it.nobook).map((it) => ({ ...it, group: g.name }))); }
   async loadBase() {
     const db = window.DC_DB;
     if (!db) return;
@@ -250,18 +259,14 @@ class Component extends DCLogic {
   }
   renderVals() {
     const st = this.state, set = (o) => this.setState(o);
-    const svcs = [
-      ['Make-up', 'Soft Glam / Glamour make-up', '75 min', 40], ['Make-up', 'Bridal morning ritual', '90 min', 70], ['Make-up', 'Meistarklase', '3 h', 80],
-      ['Laminēšana', 'Uzacu laminēšana', '30–35 min', 35], ['Laminēšana', 'Skropstu laminēšana', '30 min', 35], ['Laminēšana', 'Skropstu & uzacu laminēšana', '60 min', 65],
-      ['Sejas procedūras', 'Sebo Balance Therapy', '75 min', 35], ['Sejas procedūras', 'Glow Energy Facial', '75 min', 40], ['Sejas procedūras', 'Triple Acid Custom Peel', '75 min', 35],
-      ['Make-up', 'Izmēģinājuma grims (līgavām)', '75 min', 40, 1.5]
-    ];
-    const groups = ['Make-up', 'Laminēšana', 'Sejas procedūras'].map((g) => ({
-      name: g,
-      items: svcs.map((s, i) => ({ s, i })).filter((x) => x.s[0] === g).sort((a, b) => (a.s[4] ?? a.i) - (b.s[4] ?? b.i)).map(({ s, i }) => ({
-        name: s[1], dur: s[2], price: s[3] + '€', on: st.svc === i, off: st.svc !== i, pick: () => set({ svc: i, time: null })
+    const S = window.BBDServices, flat = this.svcFlat(st.svcData);
+    const durTxt = (m) => (S ? S.durTxt(m) : m + ' min');
+    const groups = ((st.svcData || {}).groups || []).map((g) => ({
+      name: g.name,
+      items: flat.filter((x) => x.group === g.name).map((x) => ({
+        name: x.name, dur: durTxt(x.dur), price: String(x.price).replace('.', ',') + '€', on: !!st.svc && st.svc.name === x.name, off: !st.svc || st.svc.name !== x.name, pick: () => set({ svc: x, time: null })
       }))
-    }));
+    })).filter((g) => g.items.length);
     const wds = ['Sv', 'P', 'O', 'T', 'C', 'Pk', 'S'];
     const mons = ['janv.', 'febr.', 'marts', 'apr.', 'maijs', 'jūn.', 'jūl.', 'aug.', 'sept.', 'okt.', 'nov.', 'dec.'];
     const base = new Date(); base.setHours(0, 0, 0, 0);
@@ -282,9 +287,8 @@ class Component extends DCLogic {
     }
     const monthOpts = []; for (let i = 0; i <= 24; i++) { const d = new Date(base.getFullYear(), base.getMonth() + i, 1); monthOpts.push({ v: String(i), label: monFull[d.getMonth()] + ' ' + d.getFullYear() }); }
     const dayDate = st.day === null ? null : (() => { const [y, m, dd] = st.day.split('-').map(Number); return new Date(y, m - 1, dd); })();
-    const sv = st.svc === null ? null : svcs[st.svc];
-    const durMin = [75, 90, 180, 35, 30, 60, 75, 75, 75, 75];
-    const dur = st.svc === null ? 60 : durMin[st.svc];
+    const sv = st.svc || null;
+    const dur = sv ? sv.dur : 60;
     const fmt = (m) => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
     const w = dayDate ? whOf(dayDate) : null;
     const ranges = st.day !== null && st.dayHours[st.day] ? st.dayHours[st.day] : [];
@@ -334,17 +338,17 @@ class Component extends DCLogic {
       .map(([label, a, b]) => ({ label, times: all.filter((m) => m >= a && m < b).map(mk) }))
       .filter((g) => g.times.length);
     const noTimes = st.day !== null && busy !== undefined && !all.some((m) => !isTaken(m));
-    const noVisit = [3, 4, 5, 6, 7, 8].includes(st.svc);
+    const noVisit = !!sv && !sv.visit;
     const visit = st.place === 'visit' && !noVisit;
     const extra = !!sv && st.time !== null && isExtra(this.toMin(st.time));
-    const total = sv ? sv[3] + (extra ? 15 : 0) + (visit ? 30 : 0) : 0;
+    const total = sv ? sv.price + (extra ? 15 : 0) + (visit ? 30 : 0) : 0;
     const ready = !st.sending && ((st.step === 1 && sv !== null) || (st.step === 2 && st.time !== null) || (st.step === 3 && st.name.trim().length >= 2 && st.phone.trim().length >= 6 && st.consent && (!visit || st.addr.trim() !== '')));
     const labels = ['Pakalpojums', 'Datums un laiks', 'Tavi dati', 'Apstiprinājums'];
     const next = () => {
       if (!ready) return;
       if (st.step < 3) { set({ step: st.step + 1 }); return; }
       this.submit({
-        service: sv[1], duration_min: dur, day: st.day, start_time: st.time, place: visit ? 'visit' : 'studio',
+        service: sv.name, duration_min: dur, day: st.day, start_time: st.time, place: visit ? 'visit' : 'studio',
         address: visit ? st.addr.trim() : null, client_name: st.name.trim(), phone: st.phone.trim(),
         comment: st.comment.trim() || null, price_eur: total
       });
@@ -357,7 +361,7 @@ class Component extends DCLogic {
       canPrev: mo > 0, noPrev: mo === 0, canNext: mo < 24, noNext: mo >= 24,
       prevMo: () => set({ mo: Math.max(0, mo - 1) }), nextMo: () => set({ mo: Math.min(24, mo + 1) }),
       timeGroups, noDay: st.day === null, loadingTimes, noTimes, dayMsg: st.dayMsg,
-      hasTime: st.time !== null, isBridal: st.svc === 1, showPlace: st.time !== null && !noVisit,
+      hasTime: st.time !== null, isBridal: !!sv && /bridal/i.test(sv.name), showPlace: st.time !== null && !noVisit,
       name: st.name, phone: st.phone, comment: st.comment, consent: st.consent, sendErr: st.sendErr,
       setName: (e) => set({ name: e.target.value }), setPhone: (e) => set({ phone: e.target.value }),
       setComment: (e) => set({ comment: e.target.value }), setConsent: (e) => set({ consent: e.target.checked }),
@@ -373,7 +377,7 @@ class Component extends DCLogic {
       kmLabel: 'Ceļa izdevumi (0,40 €/km)',
       kmCost: 'pēc adreses',
       sumPlace: visit ? 'Izbraukums pie klientes' : 'Raudas iela 4, Tukums', sumPlace2: visit ? (st.addr.trim() || 'Adrese vēl nav norādīta') : '',
-      sumSvc: sv ? sv[1] : '—', sumDur: sv ? sv[2] : 'Vēl nav izvēlēts',
+      sumSvc: sv ? sv.name : '—', sumDur: sv ? durTxt(sv.dur) : 'Vēl nav izvēlēts',
       sumDate: dayDate ? (['Svētdiena', 'Pirmdiena', 'Otrdiena', 'Trešdiena', 'Ceturtdiena', 'Piektdiena', 'Sestdiena'][dayDate.getDay()] + ', ' + dayDate.getDate() + '. ' + ['janvāris', 'februāris', 'marts', 'aprīlis', 'maijs', 'jūnijs', 'jūlijs', 'augusts', 'septembris', 'oktobris', 'novembris', 'decembris'][dayDate.getMonth()] + ' ' + dayDate.getFullYear()) : '—', sumTime: st.time || '',
       hasExtra: extra,
       sumPrice: sv ? String(total).replace('.', ',') + ' €' + (visit ? ' + ceļš' : '') : '—'
@@ -521,6 +525,7 @@ class Component extends DCLogic {
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/config.js"></script>
+<script src="js/pakalpojumi-data.js"></script>
 <script src="js/dc-runtime.js"></script>
 </body>
 </html>

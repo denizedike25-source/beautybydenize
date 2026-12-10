@@ -56,10 +56,14 @@ a{color:#F6E9E4}a:hover{color:#D6B98C}
 <div style="padding: 32px; display: flex; flex-direction: column; gap: 6px; flex: 1 1 auto">
 <h2 class="disp" style="font-size: clamp(20px, 7.5vw, 40px); font-weight: 300">Make-up</h2>
 <p style="margin: 0 0 14px; font-size: 15px; color: #E6D3C8">Soft glam, glamour look un līgavu grims</p>
-<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 14px 0; border-top: 1px solid rgba(214,185,140,.25)"><div><div class="disp" style="font-size: 19px">Soft glam / glamour</div><span class="cap" style="font-size: 10px; color: #D6B98C">75 min</span></div><span class="disp" style="font-size: 24px">40€</span></div>
-<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 14px 0; border-top: 1px solid rgba(214,185,140,.25)"><div><div class="disp" style="font-size: 19px"><a href="Ligavam.dc.html" style="text-decoration: none">Bridal morning ritual</a></div><span style="font-size: 13px; color: #E6D3C8; display: block; margin-top: 4px">Dekoltē masāža, grims un dāvana līgavai (1h 30min)</span></div><span class="disp" style="font-size: 24px">70€</span></div>
-<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 14px 0; border-top: 1px solid rgba(214,185,140,.25)"><div><div class="disp" style="font-size: 19px"><a href="Ligavam.dc.html" style="text-decoration: none">Izmēģinājuma grims</a></div><span style="font-size: 13px; color: #E6D3C8; display: block; margin-top: 4px">Pirms kāzām, pēc izvēles (nav iekļauts bridal cenā)</span></div><span class="disp" style="font-size: 24px">40€</span></div>
-<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 14px 0; border-top: 1px solid rgba(214,185,140,.25); border-bottom: 1px solid rgba(214,185,140,.25)"><div><div class="disp" style="font-size: 19px"><a href="Meistarklase.dc.html" style="text-decoration: none">Meistarklase</a></div><span class="cap" style="font-size: 10px; color: #D6B98C">180 min</span></div><span class="disp" style="font-size: 24px">80€</span></div>
+<template data-for list="{{ mk }}" as="r" hint-placeholder-count="3">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 14px 0; border-top: 1px solid rgba(214,185,140,.25); border-bottom: {{ r.bb }}"><div>
+<template data-if value="{{ r.hasLink }}" hint-placeholder-val="{{ false }}"><div class="disp" style="font-size: 19px"><a href="{{ r.link }}" style="text-decoration: none">{{ r.name }}</a></div></template>
+<template data-if value="{{ r.noLink }}" hint-placeholder-val="{{ true }}"><div class="disp" style="font-size: 19px">{{ r.name }}</div></template>
+<span class="cap" style="font-size: 10px; color: #D6B98C">{{ r.dur }}</span>
+<template data-if value="{{ r.hasDesc }}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #E6D3C8; display: block; margin-top: 4px">{{ r.desc }}</span></template>
+</div><span class="disp" style="font-size: 24px">{{ r.price }}</span></div>
+</template>
 <a class="btn" href="Rezervacija.dc.html" style="background: #D6B98C; color: #2A1910; align-self: stretch; margin-top: 24px">Rezervēt make-up</a>
 </div>
 </article>
@@ -72,9 +76,14 @@ a{color:#F6E9E4}a:hover{color:#D6B98C}
 <div style="padding: 32px; display: flex; flex-direction: column; gap: 6px; flex: 1 1 auto">
 <h2 class="disp" style="font-size: clamp(20px, 7.5vw, 40px); font-weight: 300">Laminēšana</h2>
 <p style="margin: 0 0 14px; font-size: 15px; color: #E6D3C8">Uzacis, skropstas vai abas kopā</p>
-<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 14px 0; border-top: 1px solid rgba(214,185,140,.25)"><div><div class="disp" style="font-size: 19px">Uzacis</div><span class="cap" style="font-size: 10px; color: #D6B98C">30–35 min</span></div><span class="disp" style="font-size: 24px">35€</span></div>
-<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 14px 0; border-top: 1px solid rgba(214,185,140,.25)"><div><div class="disp" style="font-size: 19px">Skropstas</div><span class="cap" style="font-size: 10px; color: #D6B98C">30 min</span></div><span class="disp" style="font-size: 24px">35€</span></div>
-<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 14px 0; border-top: 1px solid rgba(214,185,140,.25); border-bottom: 1px solid rgba(214,185,140,.25)"><div><div class="disp" style="font-size: 19px">Skropstas &amp; uzacis</div><span class="cap" style="font-size: 10px; color: #D6B98C">60 min</span></div><span class="disp" style="font-size: 24px">65€</span></div>
+<template data-for list="{{ lam }}" as="r" hint-placeholder-count="3">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 14px 0; border-top: 1px solid rgba(214,185,140,.25); border-bottom: {{ r.bb }}"><div>
+<template data-if value="{{ r.hasLink }}" hint-placeholder-val="{{ false }}"><div class="disp" style="font-size: 19px"><a href="{{ r.link }}" style="text-decoration: none">{{ r.name }}</a></div></template>
+<template data-if value="{{ r.noLink }}" hint-placeholder-val="{{ true }}"><div class="disp" style="font-size: 19px">{{ r.name }}</div></template>
+<span class="cap" style="font-size: 10px; color: #D6B98C">{{ r.dur }}</span>
+<template data-if value="{{ r.hasDesc }}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #E6D3C8; display: block; margin-top: 4px">{{ r.desc }}</span></template>
+</div><span class="disp" style="font-size: 24px">{{ r.price }}</span></div>
+</template>
 <a class="btn" href="Rezervacija.dc.html" style="background: #D6B98C; color: #2A1910; align-self: stretch; margin-top: 24px">Rezervēt laminēšanu</a>
 </div>
 </article>
@@ -87,9 +96,14 @@ a{color:#F6E9E4}a:hover{color:#D6B98C}
 <div style="padding: 32px; display: flex; flex-direction: column; gap: 6px; flex: 1 1 auto">
 <h2 class="disp" style="font-size: clamp(20px, 7.5vw, 40px); font-weight: 300">Sejas procedūras</h2>
 
-<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 14px 0; border-top: 1px solid rgba(214,185,140,.25)"><div><div class="disp" style="font-size: 19px">Sebo Balance Therapy</div><span style="font-size: 13px; color: #E6D3C8">Sebuma un iekaisumu mazinoša</span></div><span class="disp" style="font-size: 24px">35€</span></div>
-<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 14px 0; border-top: 1px solid rgba(214,185,140,.25)"><div><div class="disp" style="font-size: 19px">Glow Energy Facial</div><span style="font-size: 13px; color: #E6D3C8">Nogurušai, blāvai ādai</span></div><span class="disp" style="font-size: 24px">40€</span></div>
-<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 14px 0; border-top: 1px solid rgba(214,185,140,.25); border-bottom: 1px solid rgba(214,185,140,.25)"><div><div class="disp" style="font-size: 19px">Triple Acid Custom Peel</div><span style="font-size: 13px; color: #E6D3C8">3 skābju kombinācija</span></div><span class="disp" style="font-size: 24px">35€</span></div>
+<template data-for list="{{ sej }}" as="r" hint-placeholder-count="3">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 14px 0; border-top: 1px solid rgba(214,185,140,.25); border-bottom: {{ r.bb }}"><div>
+<template data-if value="{{ r.hasLink }}" hint-placeholder-val="{{ false }}"><div class="disp" style="font-size: 19px"><a href="{{ r.link }}" style="text-decoration: none">{{ r.name }}</a></div></template>
+<template data-if value="{{ r.noLink }}" hint-placeholder-val="{{ true }}"><div class="disp" style="font-size: 19px">{{ r.name }}</div></template>
+<span class="cap" style="font-size: 10px; color: #D6B98C">{{ r.dur }}</span>
+<template data-if value="{{ r.hasDesc }}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #E6D3C8; display: block; margin-top: 4px">{{ r.desc }}</span></template>
+</div><span class="disp" style="font-size: 24px">{{ r.price }}</span></div>
+</template>
 <a class="btn" href="Rezervacija.dc.html" style="background: #D6B98C; color: #2A1910; align-self: stretch; margin-top: 24px">Rezervēt procedūru</a>
 </div>
 </article>
@@ -102,7 +116,19 @@ a{color:#F6E9E4}a:hover{color:#D6B98C}
 </template>
 <script type="text/x-dc" data-name="page">
 class Component extends DCLogic {
-  renderVals() { return {}; }
+  // Cenrādis nāk no admin paneļa (cilne „Pakalpojumi”) — js/pakalpojumi-data.js
+  constructor(p) { super(p); this.state = { svc: window.BBDServices ? window.BBDServices.def() : { groups: [] } }; }
+  componentDidMount() { if (window.BBDServices) window.BBDServices.load().then((d) => this.setState({ svc: d })); }
+  renderVals() {
+    const S = window.BBDServices, gs = (this.state.svc || {}).groups || [];
+    const rows = (id) => {
+      const g = gs.find((x) => x.id === id), list = g ? g.items.filter((it) => !it.hide) : [];
+      return list.map((it, i) => { const link = S ? S.link(it.name) : ''; return {
+        name: it.name, desc: it.desc, hasDesc: !!it.desc, dur: S ? S.durTxt(it.dur) : it.dur + ' min', price: S ? S.priceTxt(it.price) : it.price + '€',
+        link, hasLink: !!link, noLink: !link, bb: i === list.length - 1 ? '1px solid rgba(214,185,140,.25)' : '0' }; });
+    };
+    return { mk: rows('makeup'), lam: rows('laminesana'), sej: rows('seja') };
+  }
 }
 </script>
 
@@ -244,6 +270,7 @@ class Component extends DCLogic {
 </script>
 
 <script src="js/config.js"></script>
+<script src="js/pakalpojumi-data.js"></script>
 <script src="js/dc-runtime.js"></script>
 </body>
 </html>
