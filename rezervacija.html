@@ -253,11 +253,12 @@ class Component extends DCLogic {
     const svcs = [
       ['Make-up', 'Soft Glam / Glamour make-up', '75 min', 40], ['Make-up', 'Bridal morning ritual', '90 min', 70], ['Make-up', 'Meistarklase', '3 h', 80],
       ['Laminēšana', 'Uzacu laminēšana', '30–35 min', 35], ['Laminēšana', 'Skropstu laminēšana', '30 min', 35], ['Laminēšana', 'Skropstu & uzacu laminēšana', '60 min', 65],
-      ['Sejas procedūras', 'Sebo Balance Therapy', '75 min', 35], ['Sejas procedūras', 'Glow Energy Facial', '75 min', 40], ['Sejas procedūras', 'Triple Acid Custom Peel', '75 min', 35]
+      ['Sejas procedūras', 'Sebo Balance Therapy', '75 min', 35], ['Sejas procedūras', 'Glow Energy Facial', '75 min', 40], ['Sejas procedūras', 'Triple Acid Custom Peel', '75 min', 35],
+      ['Make-up', 'Izmēģinājuma grims (līgavām)', '75 min', 75, 1.5]
     ];
     const groups = ['Make-up', 'Laminēšana', 'Sejas procedūras'].map((g) => ({
       name: g,
-      items: svcs.map((s, i) => ({ s, i })).filter((x) => x.s[0] === g).map(({ s, i }) => ({
+      items: svcs.map((s, i) => ({ s, i })).filter((x) => x.s[0] === g).sort((a, b) => (a.s[4] ?? a.i) - (b.s[4] ?? b.i)).map(({ s, i }) => ({
         name: s[1], dur: s[2], price: s[3] + '€', on: st.svc === i, off: st.svc !== i, pick: () => set({ svc: i, time: null })
       }))
     }));
@@ -282,7 +283,7 @@ class Component extends DCLogic {
     const monthOpts = []; for (let i = 0; i <= 24; i++) { const d = new Date(base.getFullYear(), base.getMonth() + i, 1); monthOpts.push({ v: String(i), label: monFull[d.getMonth()] + ' ' + d.getFullYear() }); }
     const dayDate = st.day === null ? null : (() => { const [y, m, dd] = st.day.split('-').map(Number); return new Date(y, m - 1, dd); })();
     const sv = st.svc === null ? null : svcs[st.svc];
-    const durMin = [75, 90, 180, 35, 30, 60, 75, 75, 75];
+    const durMin = [75, 90, 180, 35, 30, 60, 75, 75, 75, 75];
     const dur = st.svc === null ? 60 : durMin[st.svc];
     const fmt = (m) => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
     const w = dayDate ? whOf(dayDate) : null;
