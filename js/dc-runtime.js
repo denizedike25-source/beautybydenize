@@ -317,7 +317,7 @@
   // Video: uzreiz ielādē tikai redzamos (pirmo ekrānu), pārējos — kad pietuvojas ekrānam.
   // Rāda pirmā kadra bildi (poster), kamēr video ielādējas, un mēģina atskaņot vēlreiz,
   // ja telefons pirmo reizi neļāva (piem. iPhone enerģijas taupīšanas režīmā — pēc pirmā pieskāriena).
-  var vidObs = null, allVids = [];
+  var waiting = [], allVids = [], watching = false;
   function tryPlay(v) {
     if (!v.paused || !v.hasAttribute('autoplay')) return;
     v.muted = true;
@@ -349,15 +349,25 @@
       if (pm && !v.getAttribute('poster')) v.setAttribute('poster', 'assets/video/posters/' + pm[1] + '.jpg');
       if (!v.hasAttribute('autoplay')) continue;
       v.addEventListener('canplay', function () { tryPlay(this); });
-      if (nearScreen(v) || !('IntersectionObserver' in window)) { wakeVideo(v); continue; }
+      if (nearScreen(v)) { wakeVideo(v); continue; }
       // vēl nav redzams — atliek ielādi, lai netraucē pirmā ekrāna video
       v.preload = 'none';
       if (src) { v.__later = src; v.removeAttribute('src'); try { v.load(); } catch (e) {} }
-      if (!vidObs) vidObs = new IntersectionObserver(function (es) {
-        es.forEach(function (e) { if (e.isIntersecting) { wakeVideo(e.target); vidObs.unobserve(e.target); } });
-      }, { rootMargin: '400px 4000px' }); // horizontāli neierobežo (slīdošā lente)
-      vidObs.observe(v);
+      waiting.push(v);
+      watchScroll();
     }
+  }
+  // Atliktos video pamodina, kad tie pietuvojas ekrānam (skatās tikai vertikāli — der arī slīdošajai lentei)
+  function checkWaiting() {
+    waiting = waiting.filter(function (v) { if (!v.isConnected) return false; if (nearScreen(v)) { wakeVideo(v); return false; } return true; });
+  }
+  function watchScroll() {
+    if (watching) return;
+    watching = true;
+    var busy = false;
+    var on = function () { if (busy) return; busy = true; requestAnimationFrame(function () { busy = false; checkWaiting(); }); };
+    window.addEventListener('scroll', on, { passive: true });
+    window.addEventListener('resize', on);
   }
   // Ja telefons neļāva atskaņot automātiski — sāk pie pirmā pieskāriena vai klikšķa
   function kickAll() { allVids.forEach(function (v) { if (v.__woke) tryPlay(v); }); }
