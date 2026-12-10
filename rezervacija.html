@@ -20,6 +20,7 @@ a{color:#F6E9E4}a:hover{color:#D6B98C}
 .cap{font-family:Manrope,sans-serif;text-transform:uppercase;letter-spacing:.28em;font-size:12px;font-weight:500}
 .disp{font-family:'Cormorant Garamond',serif;font-weight:400;text-transform:uppercase;letter-spacing:.1em;margin:0;line-height:1.1}
 .opt{width:100%;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 22px;font:inherit;text-align:left;cursor:pointer;border-radius:4px;min-height:44px}
+.opt>span:last-child{white-space:nowrap;flex:none}
 .day{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px;font:inherit;cursor:pointer;border-radius:4px;min-width:64px}
 .tm{min-height:52px;padding:4px 10px;line-height:1.2;font:inherit;font-size:15px;cursor:pointer;border-radius:4px}
 .fld{min-height:48px;border:1px solid rgba(214,185,140,.35);background:#2B1D16;padding:0 14px;font:inherit;color:#F6E9E4;box-sizing:border-box;width:100%}
@@ -371,7 +372,7 @@ class Component extends DCLogic {
       nextLabel: st.sending ? 'Sūta…' : (st.step === 3 ? 'Apstiprināt rezervāciju' : 'Tālāk'),
       next, back: () => set({ step: st.step - 1, sendErr: '' }),
       restart: () => set({ step: 1, svc: null, day: null, time: null, name: '', phone: '', place: 'studio', addr: '', km: '', comment: '', consent: false, sendErr: '', dayMsg: '' }),
-      places: [['studio', 'Pie manis', 'Raudas iela 4, Tukums', 'bez maksas'], ['visit', 'Atbraukšu pie Tevis', 'Ballītēm un pasākumiem · + ceļa izdevumi 0,40 €/km', '+30 €']].map(([k, name, sub, price]) => { const locked = k === 'visit' && noVisit; const on = !locked && (k === 'visit' ? visit : !visit); return { name, sub, price, locked, on, off: !locked && !on, pick: () => set({ place: k }) }; }),
+      places: [['studio', 'Pie manis', 'Raudas iela 4, Tukums', 'bez maksas'], ['visit', 'Atbraukšu pie Tevis', 'Kāzām un pasākumiem · + ceļa izdevumi 0,40 €/km', '+30 €']].map(([k, name, sub, price]) => { const locked = k === 'visit' && noVisit; const on = !locked && (k === 'visit' ? visit : !visit); return { name, sub, price, locked, on, off: !locked && !on, pick: () => set({ place: k }) }; }),
       visit, addr: st.addr, setAddr: (e) => set({ addr: e.target.value }),
       km: st.km, setKm: (e) => set({ km: e.target.value }),
       kmLabel: 'Ceļa izdevumi (0,40 €/km)',
