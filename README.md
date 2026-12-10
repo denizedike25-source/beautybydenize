@@ -93,7 +93,7 @@ Vairākiem kalendāriem: katram savs mainīgais — `GOOGLE_ICS_URL`, `GOOGLE_IC
 
 ## Rezervāciju kopija Google kalendārā
 
-Kad kliente vietnē rezervē laiku, datubāze (trigeris, `supabase/2026-12-google-kopija.sql`) izsauc `api/booking-to-gcal.js`, kas ieraksta notikumu Denizes Google kalendārā. Tikai pievienošana: admin panelis Google kalendāru nekad nemaina un nedzēš; Denizes pašas pievienotās/pārnestās rezervācijas uz Google netiek sūtītas.
+Kad Denize admin panelī apstiprina klientes rezervāciju, datubāze (trigeris, `supabase/2026-12-gcal-pec-apstiprinasanas.sql`) izsauc `api/booking-to-gcal.js`, kas ieraksta notikumu Denizes Google kalendārā. Tikai pievienošana: admin panelis Google kalendāru nekad nemaina un nedzēš; Denizes pašas pievienotās/pārnestās rezervācijas uz Google netiek sūtītas.
 
 Iestatīšana (vienreiz): Google Cloud → projekts → ieslēgt „Google Calendar API” → izveidot servisa kontu → atslēga (JSON).
 Google kalendāra iestatījumos kalendāru kopīgot ar servisa konta e-pastu ar tiesībām „Veikt izmaiņas notikumos”.

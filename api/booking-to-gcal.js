@@ -1,5 +1,6 @@
-// Jaunu vietnes rezervāciju kopija Google kalendārā (tikai pievienošana).
-// Funkciju izsauc datubāze (Supabase trigeris ar pg_net) uzreiz pēc tam, kad kliente vietnē ir rezervējusi laiku.
+// Vietnes rezervāciju kopija Google kalendārā (tikai pievienošana).
+// Funkciju izsauc datubāze (Supabase trigeris ar pg_net), kad Denize admin panelī klientes rezervāciju APSTIPRINA
+// (supabase/2026-12-gcal-pec-apstiprinasanas.sql). Neapstiprinātas rezervācijas Google kalendārā nenonāk.
 // Admin panelis Google kalendāru NEKAD nemaina un nedzēš; Denizes pašas pievienotās rezervācijas uz šejieni netiek sūtītas.
 //
 // Vercel → Settings → Environment Variables:
@@ -8,7 +9,7 @@
 // Kalendārs jākopīgo ar servisa konta e-pastu ar tiesībām „Veikt izmaiņas notikumos”.
 //
 // POST /api/booking-to-gcal  { "id": "<rezervācijas uuid>" }
-// Rezervācijas datus funkcija pati nolasa no datubāzes (tikai svaigas, ne vecākas par 15 min, un tikai klientu rezervācijas).
+// Rezervācijas datus funkcija pati nolasa no datubāzes (tikai tikko apstiprinātas, ne vecāk par 15 min, un tikai klientu rezervācijas).
 const crypto = require('crypto');
 
 const SUPABASE_URL = process.env.SUPABASE_URL || 'https://yqdighkicockedvglrjy.supabase.co';
